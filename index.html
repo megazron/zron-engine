@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Zron Engine: a browser-first game engine and editor</title>
+  <meta name="description" content="Zron Engine is an open-source TypeScript game engine and editor for the web: PBR rendering, physics, animation, audio, a visual editor in the browser and one-click static builds." />
+  <link rel="icon" href="brand/favicon.svg" type="image/svg+xml" />
+  <meta property="og:title" content="Zron Engine" />
+  <meta property="og:description" content="A browser-first 3D game engine and editor. Open source, MIT." />
+  <meta property="og:image" content="brand/og.png" />
+  <link rel="stylesheet" href="./site/site.css" />
+</head>
+<body>
+  <nav class="top"><div class="wrap">
+    <a class="logo" href="./"><img src="brand/logo-dark.svg" alt="Zron Engine" /></a>
+    <div class="links">
+      <a href="#features">Features</a>
+      <a href="#samples">Samples</a>
+      <a href="docs/index.html">Docs</a>
+      <a href="api/index.html" class="hide-sm">API</a>
+      <a href="#roadmap" class="hide-sm">Roadmap</a>
+      <a href="https://github.com/megazron/zron-engine">GitHub</a>
+    </div>
+    <a class="btn sm primary" href="editor/index.html">Open the editor</a>
+  </div></nav>
+
+  <header class="hero">
+    <canvas id="demo"></canvas>
+    <div class="shade"></div>
+    <div class="wrap"><div class="copy">
+      <span class="tag">v0.1 · open source · MIT</span>
+      <h1>Make 3D games that <em>live in the browser.</em></h1>
+      <p class="lead">Zron Engine is a TypeScript game engine and visual editor built for the web first. Physically based rendering, physics, skinned animation, spatial audio and an editor that runs in a tab. A build is just a folder of static files.</p>
+      <div class="cta">
+        <a class="btn primary" href="editor/index.html">Open the editor</a>
+        <a class="btn" href="#samples">Play the samples</a>
+        <a class="btn" href="docs/getting-started.html">Get started</a>
+      </div>
+      <p class="note">The scene behind this text is running live on the engine: the robot is a skinned character on a blend tree, the crates are Rapier physics. Click it to drop more.</p>
+    </div></div>
+    <div class="demo-hint" id="demo-stats"></div>
+  </header>
+
+  <section id="features"><div class="wrap">
+    <div class="eyebrow">What is in v0.1</div>
+    <h2>A focused engine, not a wrapper.</h2>
+    <p class="sub">Rendering is three.js and physics is Rapier, both excellent and both credited below. On top of them I built the parts that make it an engine: the entity system, the editor, the asset pipeline, and the tooling games need to ship.</p>
+    <div class="grid" id="feature-grid"></div>
+  </div></section>
+
+  <section id="editor"><div class="wrap two">
+    <div>
+      <div class="eyebrow">The editor</div>
+      <h2>Build the scene, press Play, ship it.</h2>
+      <p class="sub" style="margin-bottom:22px">The editor runs in the same tab as your game. Hierarchy, inspector, asset browser, move, rotate and scale gizmos, undo and redo, play mode that restores your scene when you stop, projects saved in the browser and exported as one file, and a Build button that downloads a zip you can upload anywhere.</p>
+      <a class="btn primary" href="editor/index.html">Open the editor</a>
+    </div>
+    <div><img src="brand/editor-shot.jpg" alt="The Zron editor with the starter scene" style="width:100%;border-radius:14px;border:1px solid var(--line2);display:block" onerror="this.style.display='none'" /></div>
+  </div></section>
+
+  <section id="samples"><div class="wrap">
+    <div class="eyebrow">Samples</div>
+    <h2>Two small games made with it.</h2>
+    <p class="sub">Both are in the repo as plain TypeScript, use only built-in shapes and procedural textures (no downloaded art), and run here on GitHub Pages. Keyboard and mouse, gamepad or touch.</p>
+    <div class="samples">
+      <div class="sample"><div class="shot" style="background-image:url(brand/shot-courtyard.jpg)"></div><div class="body">
+        <h3>The Courtyard</h3><p>Third-person exploration in a sunlit stone courtyard. Push crates and barrels, listen to the fountain, find six energy cells to open the gate. Your best time is saved.</p>
+        <div class="row"><a class="btn primary sm" href="samples/courtyard/index.html">Play</a><a class="btn sm" href="https://github.com/megazron/zron-engine/blob/main/samples/courtyard/main.ts">Source</a></div>
+      </div></div>
+      <div class="sample"><div class="shot" style="background-image:url(brand/shot-vault.jpg)"></div><div class="body">
+        <h3>The Vault</h3><p>A short platform and puzzle run: a moving bridge, a door that needs weight on its plate, a jump pad and a lift. Checkpoints save to the browser.</p>
+        <div class="row"><a class="btn primary sm" href="samples/vault/index.html">Play</a><a class="btn sm" href="https://github.com/megazron/zron-engine/blob/main/samples/vault/main.ts">Source</a></div>
+      </div></div>
+    </div>
+  </div></section>
+
+  <section id="start"><div class="wrap two">
+    <div>
+      <div class="eyebrow">Use it</div>
+      <h2>Three commands.</h2>
+      <p class="sub" style="margin-bottom:18px">The CLI makes a project, runs a dev server where scripts hot-reload without restarting the game, and builds a static bundle. Vite does the bundling underneath.</p>
+      <p style="color:var(--muted);font-size:14.5px">Not on npm yet: the CLI and the engine install straight from this GitHub repo. Or skip installing and use the <a href="editor/index.html">editor in the browser</a>, which builds games on its own.</p>
+      <a class="btn" href="docs/getting-started.html">Getting started guide</a>
+    </div>
+    <pre class="code"><span class="c"># make a game</span>
+npx github:megazron/zron-engine <span class="k">new</span> my-game
+cd my-game && npm install
+
+<span class="c"># dev server with hot reload</span>
+npx zron <span class="k">dev</span>
+
+<span class="c"># static web bundle in dist/</span>
+npx zron <span class="k">build</span>
+
+<span class="c"># src/main.ts</span>
+<span class="k">import</span> * <span class="k">as</span> Z <span class="k">from</span> <span class="s">'zron-engine'</span>;
+<span class="k">const</span> app = <span class="k">await</span> Z.createApp({ canvas });
+<span class="k">const</span> box = app.world.create(<span class="s">'Crate'</span>);
+app.world.add(box, Z.Transform, { position: [<span class="n">0</span>, <span class="n">4</span>, <span class="n">0</span>] });
+app.world.add(box, Z.MeshRenderer, { shape: <span class="s">'box'</span> });
+app.world.add(box, Z.RigidBody, {});
+app.world.add(box, Z.Collider, {});
+<span class="k">await</span> app.prewarm(); app.start();</pre>
+  </div></section>
+
+  <section id="honest"><div class="wrap">
+    <div class="honest">
+      <h3>Where Zron stands today</h3>
+      <p>Zron is a young, solo-built engine. It is not a replacement for the big commercial engines and does not try to match their feature lists. What it aims to be is the best place to make a 3D game that runs in a browser: fast to load, nothing to install, built from web technology all the way down.</p>
+      <ul>
+        <li>The WebGL2 renderer is the default and has the full post-processing chain. The WebGPU path draws scenes but does not have post effects yet.</li>
+        <li>The editor edits scenes, components and scripts; there is no visual material graph, terrain tool or animation timeline yet.</li>
+        <li>Physics is Rapier. Animation covers glTF skinned clips, 1D blend trees, two-bone IK and a name-based retarget helper, not full-body IK or motion matching.</li>
+        <li>The API will change before 1.0.</li>
+      </ul>
+    </div>
+  </div></section>
+
+  <section id="roadmap"><div class="wrap">
+    <div class="eyebrow">Roadmap</div>
+    <h2>Where it goes next.</h2>
+    <p class="sub">Plans, not promises. Order follows what the samples and early users run into.</p>
+    <div class="road">
+      <div class="card now"><h3>v0.1 <span class="pill">now</span></h3><ul>
+        <li class="done">ECS, scenes, prefabs</li><li class="done">PBR, IBL, shadows, post</li><li class="done">Rapier physics, character controller</li><li class="done">Skinned animation, blend trees, IK</li><li class="done">Audio mixer, input maps, saves</li><li class="done">Shader prewarm, perf tools</li><li class="done">Browser editor, CLI, two samples</li></ul></div>
+      <div class="card"><h3>v0.2 <span class="pill">next</span></h3><ul>
+        <li>Publish to npm</li><li>WebGPU post chain (node-based)</li><li>Editor: prefab overrides, multi-select</li><li>Animation state machine asset</li><li>Texture compression in the build (KTX2)</li></ul></div>
+      <div class="card"><h3>v0.3</h3><ul>
+        <li>Terrain and foliage</li><li>Navmesh and AI steering</li><li>Particle system with editor preview</li><li>UI toolkit for menus and HUDs</li></ul></div>
+      <div class="card"><h3>Later</h3><ul>
+        <li>Visual material editor</li><li>Multiplayer transport (WebRTC / WebTransport)</li><li>Timeline for cutscenes</li><li>Desktop wrapper for offline builds</li></ul></div>
+    </div>
+  </div></section>
+
+  <section id="license"><div class="wrap">
+    <div class="eyebrow">Licence and credits</div>
+    <h2>MIT. Use it for anything.</h2>
+    <p class="sub">Zron Engine is MIT licensed, including the editor and samples. It stands on these open-source projects:</p>
+    <table class="lic">
+      <tr><th>Project</th><th>Used for</th><th>Licence</th></tr>
+      <tr><td><a href="https://threejs.org">three.js</a></td><td>Rendering, loaders, post-processing passes</td><td>MIT</td></tr>
+      <tr><td><a href="https://rapier.rs">Rapier</a></td><td>Physics (WASM build)</td><td>Apache-2.0</td></tr>
+      <tr><td><a href="https://google.github.io/draco/">Draco</a></td><td>Mesh decompression</td><td>Apache-2.0</td></tr>
+      <tr><td><a href="https://github.com/BinomialLLC/basis_universal">Basis Universal</a></td><td>KTX2 texture transcoding</td><td>Apache-2.0</td></tr>
+      <tr><td><a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a></td><td>Meshopt decoding</td><td>MIT</td></tr>
+      <tr><td><a href="https://vite.dev">Vite</a></td><td>Dev server and builds in the CLI</td><td>MIT</td></tr>
+    </table>
+  </div></section>
+
+  <footer><div class="wrap">
+    <img src="brand/logo-dark.svg" alt="Zron Engine" />
+    <span>Made by <a href="https://github.com/megazron">megazron</a>. MIT licensed.</span>
+    <a href="https://github.com/megazron/zron-engine">GitHub</a>
+    <a href="docs/index.html">Docs</a>
+    <a href="brand/index.html">Brand</a>
+  </div></footer>
+  <script type="module" src="./site/main.ts"></script>
+</body>
+</html>

@@ -1,0 +1,53 @@
+{
+  "name": "zron-engine",
+  "version": "0.1.0",
+  "description": "Zron Engine: a browser-first 3D game engine and editor, built on three.js, Rapier and Web Audio.",
+  "license": "MIT",
+  "author": "megazron",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/megazron/zron-engine.git"
+  },
+  "homepage": "https://megazron.github.io/zron-engine/",
+  "bin": {
+    "zron": "cli/zron.mjs"
+  },
+  "main": "lib/zron.js",
+  "types": "lib/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./lib/types/index.d.ts",
+      "import": "./lib/zron.js"
+    }
+  },
+  "files": [
+    "lib",
+    "cli",
+    "templates",
+    "src/engine"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "node tools/copy-libs.mjs && node tools/build-docs.mjs && typedoc && vite build",
+    "build:lib": "vite build --config vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "docs:api": "typedoc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "smoke": "node tests/smoke/smoke.mjs",
+    "prepare": "node tools/prepare.mjs",
+    "build:site": "node tools/copy-libs.mjs && node tools/build-docs.mjs && vite build"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.21.0",
+    "three": "^0.187.0",
+    "vite": "^8.4.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "playwright": "^1.65.1",
+    "typedoc": "^0.28.20",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

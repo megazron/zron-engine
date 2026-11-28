@@ -1,0 +1,13 @@
+{
+  "entryPoints": ["src/engine/index.ts"],
+  "out": "public/api",
+  "name": "Zron Engine API",
+  "readme": "none",
+  "tsconfig": "tsconfig.lib.json",
+  "excludePrivate": true,
+  "excludeInternal": true,
+  "hideGenerator": true,
+  "customCss": "site/typedoc.css",
+  "navigationLinks": { "Home": "../index.html", "Docs": "../docs/index.html", "GitHub": "https://github.com/megazron/zron-engine" },
+  "favicon": "brand/favicon.svg"
+}

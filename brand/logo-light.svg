@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 64" width="608" height="128">
+  <title>Zron Engine</title>
+  <defs><linearGradient id="zg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3DFA9A"/><stop offset="1" stop-color="#2BB8FF"/></linearGradient></defs>
+  <rect x="3" y="3" width="58" height="58" rx="15" fill="url(#zg)"/><path d="M15 15H49V23L29.5 41H49V49H15V41L34.5 23H15Z" fill="#07090F"/><path d="M43.2 21.6L20.8 42.4" stroke="url(#zg)" stroke-width="2.4"/>
+  <path d="M82 17H106L82 47H106 M116 47V17H131A8 8 0 0 1 131 33H116M128 33L139 47 M158 17H162A10 10 0 0 1 172 27V37A10 10 0 0 1 162 47H158A10 10 0 0 1 148 37V27A10 10 0 0 1 158 17Z M182 47V17L206 47V17" fill="none" stroke="#0B0E15" stroke-width="6.5" stroke-linejoin="miter" stroke-miterlimit="2" stroke-linecap="square"/>
+  <path d="M229 33H220V47H229M220 40.0H227 M234.5 47V33L243.5 47V33 M258.0 33H249.0V47H258.0V40.0H254.0 M265.5 33V47 M273.0 47V33L282.0 47V33 M296.5 33H287.5V47H296.5M287.5 40.0H294.5" fill="none" stroke="#5B6678" stroke-width="2.6" stroke-linejoin="miter" stroke-miterlimit="2" stroke-linecap="square"/>
+</svg>

@@ -1,0 +1,11 @@
+:root {
+  --dark-color-background: #07090f;
+  --dark-color-background-secondary: #0d1119;
+  --dark-color-accent: #1d2533;
+  --dark-color-text: #e6ecf2;
+  --dark-color-text-aside: #8a96a8;
+  --dark-color-link: #2bb8ff;
+  --dark-color-ts-function: #3dfa9a;
+  --dark-color-ts-class: #2bb8ff;
+  --dark-color-ts-interface: #ffc23d;
+}

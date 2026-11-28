@@ -1,0 +1,19 @@
+{
+  "name": "my-zron-game",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "scripts": {
+    "dev": "zron dev",
+    "build": "zron build",
+    "preview": "zron preview"
+  },
+  "dependencies": {
+    "zron-engine": "github:megazron/zron-engine",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0"
+  }
+}

@@ -1,0 +1,16 @@
+node_modules/
+dist/
+lib/
+*.log
+HANDOFF.md
+.notes/
+capture/
+public/zron-libs/
+public/api/
+.vite/
+public/brand/
+public/docs/
+public/samples-assets/
+public/site.css
+smoke-*.png
+public/

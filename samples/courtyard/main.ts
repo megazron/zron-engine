@@ -10,6 +10,7 @@ const hud = new Hud('The Courtyard', 'Walk the courtyard, push the crates about 
   '<kbd>WASD</kbd> move &nbsp; <kbd>Mouse</kbd> look &nbsp; <kbd>Shift</kbd> run &nbsp; <kbd>Space</kbd> jump &nbsp; <kbd>F3</kbd> perf &nbsp; gamepad and touch work too');
 
 const quality = new URLSearchParams(location.search).get('q') ?? 'high';
+const low = quality === 'low';
 const app = await Z.createApp({
   canvas: document.getElementById('game') as HTMLCanvasElement,
   libPath: '../../zron-libs/',
@@ -20,10 +21,12 @@ const app = await Z.createApp({
     envIntensity: 0.9,
     sky: { sun: [215, 24], zenith: '#3f6fb5', horizon: '#f2d6b0', ground: '#5a4c3d', sunColor: '#ffe0b0', sunIntensity: 60 },
     bloom: { enabled: true, strength: 0.45, radius: 0.55, threshold: 0.95 },
+    msaa: low ? 0 : 4,
+    pixelRatio: low ? 0.75 : 1,
     ao: { enabled: quality === 'high', radius: 0.6, intensity: 0.9 },
     grade: { contrast: 1.06, saturation: 1.08, temperature: 0.25, tint: 0, vignette: 0.28, lift: 0.01 },
     fog: { enabled: true, color: '#d9c7ad', near: 45, far: 140 },
-    shadowMapSize: quality === 'high' ? 4096 : 2048,
+    shadowMapSize: quality === 'high' ? 4096 : low ? 1024 : 2048,
   },
 });
 Z.registerBuiltinScripts();

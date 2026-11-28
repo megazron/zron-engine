@@ -10,6 +10,7 @@ const hud = new Hud('The Vault', 'Climb through the vault to the exit ring. The 
   '<kbd>WASD</kbd> move &nbsp; <kbd>Mouse</kbd> look &nbsp; <kbd>Space</kbd> jump (hold for higher) &nbsp; <kbd>Shift</kbd> run &nbsp; <kbd>R</kbd> back to checkpoint');
 
 const quality = new URLSearchParams(location.search).get('q') ?? 'high';
+const low = quality === 'low';
 const app = await Z.createApp({
   canvas: document.getElementById('game') as HTMLCanvasElement,
   libPath: '../../zron-libs/',
@@ -20,6 +21,8 @@ const app = await Z.createApp({
     envIntensity: 0.55,
     sky: { sun: [150, 40], zenith: '#04050b', horizon: '#1b2a4a', ground: '#030409', sunColor: '#9fc2ff', sunIntensity: 25, sunSize: 0.05 },
     bloom: { enabled: true, strength: 0.7, radius: 0.6, threshold: 0.85 },
+    msaa: low ? 0 : 4,
+    pixelRatio: low ? 0.75 : 1,
     ao: { enabled: quality === 'high', radius: 0.5, intensity: 1 },
     grade: { contrast: 1.1, saturation: 1.1, temperature: -0.3, tint: 0, vignette: 0.35, lift: 0.015 },
     fog: { enabled: true, color: '#0b1222', near: 25, far: 110 },

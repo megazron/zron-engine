@@ -221,9 +221,11 @@ export class ParticleRenderer {
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = r.blend === 'alpha' ? 10 : 11;
     // per-emitter uniforms go in onBeforeRender, because the material is shared
-    this.mesh.onBeforeRender = (_r, _s, _c, _g, mat: any) => {
-      mat.uniforms.uStretch.value = r.stretch ?? 0;
-      mat.uniforms.uSoft.value = r.soft ?? 0.5;
+    // (the material argument is the override material during depth or shadow passes, so use our own)
+    this.mesh.onBeforeRender = () => {
+      const u = this.material.uniforms;
+      u.uStretch.value = r.stretch ?? 0;
+      u.uSoft.value = r.soft ?? 0.5;
     };
     this.group.add(this.mesh);
     if (sim.trailLen) {

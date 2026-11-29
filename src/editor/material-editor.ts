@@ -152,7 +152,7 @@ export class MaterialEditor {
       h('h4', {}, 'This scene'),
       ...Object.keys(scene).map((n) => item(n, Z.MATERIAL_PRESETS[n] ? 'edited' : '')),
       h('h4', {}, 'Starter library'),
-      ...Z.PRESET_NAMES.filter((n) => !scene[n]).map((n) => item(n, 'starter')),
+      ...Z.MATERIAL_PRESET_NAMES.filter((n) => !scene[n]).map((n) => item(n, 'starter')),
     );
     this.titleEl.textContent = this.name + (scene[this.name] ? '' : '  (starter: edits save a copy into this scene)');
   }

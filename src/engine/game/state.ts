@@ -166,32 +166,38 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
       const vy = g.player?.body.velocity.y ?? 0;
       // coming down past the edge it took off from (a long bounce off an enemy, say) with nothing ahead to land on:
       // steer back onto that platform instead of dropping into the gap, then jump again from its edge
-      if (vy < -0.5 && !floorAt(0, 1.6) && !floorAt(dir.x * 0.8, 8) && floorAt(-dir.x * 1.2, 4)) dir.x = -dir.x;
-      // jump over gaps: no floor just ahead (close to the edge, so the whole arc is used for the gap)
-      else if (!floorAt(dir.x * 0.9, 3.5)) {
-        // at the edge with a walker on the far side: a jump lands about 4.5 m on, so wait while it is 5 to 7.5 m away
-        // (we would come down just in front of it) until it walks into the 3.6 to 5 m window (we come down on it)
-        hold = g.threats.some((h) => { const dx = (h.x - pos.x) * dir.x; return dx > 5 && dx < 7.5 && Math.abs(h.y - (pos.y - 0.9)) < 2.5; }) && floorAt(0, 1.2);
-        const mm = m as typeof m & { holdT?: number };
+      const turned = vy < -0.5 && !floorAt(0, 1.6) && !floorAt(dir.x * 0.8, 8) && floorAt(-dir.x * 1.2, 4);
+      if (turned) dir.x = -dir.x;
+      // a jump comes down on a walker of our level when it is this far ahead: nearer from a standstill (the run-up
+      // speed builds in the air), further at a run
+      const vx = Math.abs(g.player?.body.velocity.x ?? 0);
+      const [w0, w1] = vx < 3 ? [2.2, 3.7] : [3.6, 5];
+      const walkers = (dy: number) => g.threats.filter((h) => Math.abs(h.y - (pos.y - 0.9)) < dy).map((h) => (h.x - pos.x) * dir.x);
+      const grounded = floorAt(0, 1.2);
+      const ledge = !turned && !floorAt(dir.x * 0.9, 3.5);
+      const mm = m as typeof m & { holdT?: number };
+      if (ledge) {
+        // jump over the gap close to the edge, so the whole arc is used for it; with a walker on the far side, wait
+        // until the fall would land on it (a stomp) rather than just in front of it (3 s at most)
+        hold = grounded && walkers(2.5).some((dx) => (dx > 0.3 && dx < w0) || (dx > w1 && dx < w1 + 3));
         mm.holdT = hold ? (mm.holdT ?? 0) + dt : 0;
-        if (mm.holdT > 3) hold = false; // it is not moving: go anyway
+        if (mm.holdT > 3) hold = false;
         jump = !hold;
+      } else if (!turned) {
+        mm.holdT = 0;
+        // a walker on open floor ahead: jump when the fall lands on it; nearer than that, back off first (a hop from
+        // close by comes down on its side, which is a hit)
+        for (const dx of walkers(1.2)) {
+          if (dx >= w0 && dx <= w1) jump = true;
+          else if (dx > -0.5 && dx < w0 && grounded) {
+            if (floorAt(-dir.x * 0.9, 3.5)) { dir.x = -dir.x; jump = false; } else jump = true;
+            break;
+          }
+        }
       }
       if (target && target.y > pos.y + 0.8 && Math.abs(target.x - pos.x) < 4) jump = true;
       // hop over hazards just ahead
       for (const h of g.hazards) { const dx = (h.x - pos.x) * dir.x; if (dx > 0.2 && dx < 2.4 && Math.abs(h.y - (pos.y - 0.9)) < 1.2) jump = true; }
-      // a walker on our level: jump from 3.6 to 5 m away so the fall lands on it (a stomp); closer than that on
-      // open floor, back off first (a hop from close by comes down on its side, which is a hit)
-      const grounded = floorAt(0, 1.2);
-      for (const h of g.threats) {
-        if (Math.abs(h.y - (pos.y - 0.9)) > 1.2) continue;
-        const dx = (h.x - pos.x) * dir.x;
-        if (dx > 3.6 && dx < 5) jump = true;
-        else if (dx > -0.5 && dx <= 3.6 && grounded) {
-          if (floorAt(-dir.x * 0.9, 3.5)) { dir.x = -dir.x; jump = false; } else jump = true;
-          break;
-        }
-      }
     }
   }
   // stuck: nudge sideways and hop

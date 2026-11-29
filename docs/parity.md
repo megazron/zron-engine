@@ -16,16 +16,16 @@ Where Zron Engine stands, area by area, against the feature areas a mature gener
 | Animation state machine editor | partial | Animation graphs: layered state machines (parameters bool/float/int/trigger, transitions with conditions, exit times, cross-fades, offsets, interruption, any-state), 1D and 2D blend trees, override layers with bone masks, additive layers, clip events, root motion, two-bone IK hooks; graph editor window with live state display. No sub-state machines, no per-track mask weights, two-bone IK only. |
 | Sequencing / cutscene timeline | planned | |
 | Rendering: PBR, IBL, shadows, post (AO, bloom, grade) | done | WebGL2 is the full path; WebGPU draws without post. |
-| Shader / material graph editor | planned | Materials are parameter-based (standard PBR). |
+| Shader / material graph editor | partial | Node graph editor with live preview, about 60 node types, PBR and unlit outputs, vertex offset, parameters and material instances, 8 starter materials. Compiles to GLSL for the WebGL2 path (not WebGPU/TSL yet); no subgraphs, no custom-code node, no true refraction. |
 | Lighting: baked GI, light probes | planned | Real-time lights plus IBL only. |
-| Terrain: sculpt, paint, foliage | planned | Text-to-game levels use flat ground plus scenery. |
+| Terrain: sculpt, paint, foliage | partial | Quadtree LOD terrain (one draw), 5 sculpt brushes, 8 splat layers with triplanar cliffs, holes, painted foliage with instancing, LODs, impostors and wind, heightfield collider, PNG/RAW heightmaps. No terrain streaming or multi-tile worlds, no detail-mesh collision, impostors do not relight. |
 | Navigation mesh and pathfinding | partial | Recast/Detour (WASM, loaded on first use): navmesh baked from static colliders in tiles, A* path queries, crowd agents with steering and avoidance, carved moving obstacles, jump links, behaviours (patrol, wander, chase, flee, guard with sight and memory), debug drawing, Navigation window with path tester. Text to Game enemies follow the mesh. One agent size per mesh; no flying or swimming agents; links cross in a straight line with an arc. |
 | Particles / VFX | partial | Instanced particle system: emitter shapes, rate, rate over distance, bursts, over-life curves (size, speed) and colour gradients, gravity, drag, wind, noise, attraction, vortex, plane and collider collisions, sub-emitters, trails, soft particles, texture sheets, prewarm; seven presets; Particles window with curve and gradient editors. CPU simulation (no GPU compute path), particles unlit, no mesh particles. Text to Game weather still uses its own point weather. |
 | Audio: mixer buses, spatial audio, synth | partial | Buses, limiter, HRTF sources, generated music; no mixer UI. |
 | Input: action maps, gamepad, touch | done | Keyboard, mouse, gamepad and touch through one action map. |
 | In-game UI system (layout, widgets, localisation) | partial | GameShell gives menus, pause, HUD chips, end screen and local high scores. No general widget layout system or localisation. |
 | Asset pipeline: glTF, Draco, meshopt, KTX2, streaming | partial | Loading and streaming done; no import settings UI or compression step in the build. |
-| LODs and instancing | planned | |
+| LODs and instancing | partial | Generated LODs (meshoptimizer) with screen-size switching and cross-fade, batching of repeated static meshes, instance fields with cell culling and impostors, optional CPU occlusion culling, counters in the overlay. No skinned-mesh LODs, no per-instance colours, no GPU occlusion queries. |
 | Profiler | partial | F3 overlay: frame-time graph, draws, triangles, long-frame log naming the cause. No profiler panel. |
 | Builds: web | done | One-click static zip from the editor; CLI build. |
 | Builds: mobile / desktop packaging | planned | Web builds run on mobile browsers with touch; no app store packaging. |

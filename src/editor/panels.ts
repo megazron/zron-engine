@@ -56,6 +56,8 @@ export const ADD_ITEMS = (ed: Editor) => [
   { label: 'Sun (directional)', icon: 'light', run: () => ed.addEntity('sun') },
   { label: 'Camera', icon: 'camera', run: () => ed.addEntity('camera') },
   { label: 'Player (third person)', icon: 'player', run: () => ed.addEntity('player') },
+  'World',
+  { label: 'Terrain', icon: 'plane', run: () => addTerrain(ed) },
   '2D',
   { label: 'Sprite', icon: 'plane', run: () => ed.addEntity('sprite') },
   { label: 'Tilemap', icon: 'plane', run: () => ed.addEntity('tilemap') },
@@ -63,6 +65,15 @@ export const ADD_ITEMS = (ed: Editor) => [
   { label: '2D camera', icon: 'camera', run: () => ed.addEntity('camera2d') },
   { label: '2D physics box', icon: 'cube', run: () => ed.addEntity('box2d') },
 ];
+
+function addTerrain(ed: Editor) {
+  ed.change(() => {
+    const e = ed.world.create('Terrain');
+    ed.world.add(e, Transform, { position: [0, 0, 0] });
+    ed.world.add(e, Z.Terrain);
+    ed.select(e);
+  });
+}
 
 // ---------------- hierarchy ----------------
 export class Hierarchy {

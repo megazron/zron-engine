@@ -34,12 +34,13 @@
     "docs:api": "typedoc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "smoke": "node tests/smoke/smoke.mjs && node tests/smoke/textgame.mjs && node tests/smoke/parity.mjs && node tests/smoke/examples.mjs",
+    "smoke": "node tests/smoke/smoke.mjs && node tests/smoke/b-features.mjs && node tests/smoke/textgame.mjs && node tests/smoke/parity.mjs && node tests/smoke/examples.mjs",
     "prepare": "node tools/prepare.mjs",
     "build:site": "node tools/copy-libs.mjs && node tools/build-docs.mjs && vite build"
   },
   "dependencies": {
     "@dimforge/rapier3d-compat": "^0.21.0",
+    "meshoptimizer": "^1.3.0",
     "recast-navigation": "^0.44.0",
     "three": "^0.187.0",
     "vite": "^8.4.0"

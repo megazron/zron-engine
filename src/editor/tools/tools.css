@@ -1,6 +1,6 @@
 /* Tool windows (Navigation, Particles, Animator): frosted glass, green on black, compact. */
 .zt-win { position: fixed; display: none; flex-direction: column; z-index: 45; min-width: 280px; min-height: 160px; resize: both; overflow: hidden;
-  background: rgba(6, 11, 9, 0.8); border: 1px solid rgba(61, 250, 154, 0.22); border-radius: 14px;
+  background: rgba(6, 11, 9, 0.93); border: 1px solid rgba(61, 250, 154, 0.22); border-radius: 14px;
   backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%);
   box-shadow: 0 18px 50px rgba(0, 0, 0, 0.5); color: #e6ecf2; font: 12px/1.4 'Inter', 'Segoe UI', system-ui, sans-serif; }
 .zt-win.on { display: flex; }

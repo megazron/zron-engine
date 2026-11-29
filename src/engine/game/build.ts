@@ -35,7 +35,7 @@ const TIMES: Record<GameSpec['world']['time'], TimeP> = {
   dawn: { sun: [80, 10], sunColor: '#ffc8a0', sunI: 2.4, hemi: 0.55, exposure: 1.0, skyMul: 0.85, skyTint: '#f8b8a0' },
   day: { sun: [215, 48], sunColor: '#fff1dc', sunI: 3.4, hemi: 0.6, exposure: 1.0, skyMul: 1, skyTint: '#ffffff' },
   dusk: { sun: [250, 9], sunColor: '#ffa868', sunI: 2.6, hemi: 0.5, exposure: 1.0, skyMul: 0.8, skyTint: '#ff9a6a' },
-  night: { sun: [160, 32], sunColor: '#9fb4ff', sunI: 0.9, hemi: 0.45, exposure: 1.05, skyMul: 0.16, skyTint: '#5a6aa8' },
+  night: { sun: [160, 32], sunColor: '#9fb4ff', sunI: 1.4, hemi: 0.75, exposure: 1.25, skyMul: 0.2, skyTint: '#5a6aa8' },
 };
 
 const PALETTES: Record<GameSpec['world']['palette'], { contrast: number; saturation: number; temperature: number; tint: number; vignette: number; lift: number; accent: string; bloom: number }> = {
@@ -440,14 +440,16 @@ export function buildGame(input: unknown): BuildResult {
   if (spec.world.weather !== 'clear' && spec.world.weather !== 'fog') add('Weather', { Transform: tf([0, 0, 0]), Script: { name: 'Weather', props: { kind: spec.world.weather, amount: 1 } } });
 
   // ---------------- render settings ----------------
-  const fogNear = { clear: H * 1.2, mist: 14, fog: 6, rain: 30, snow: 22, dust: 18, embers: 40 }[spec.world.weather];
-  const fogFar = { clear: H * 3.2 + 60, mist: 75, fog: 45, rain: 120, snow: 90, dust: 80, embers: 150 }[spec.world.weather];
+  const fogNear = { clear: H * 1.2, mist: 14, fog: 6, rain: 30, snow: 34, dust: 18, embers: 40 }[spec.world.weather];
+  const fogFar = { clear: H * 3.2 + 60, mist: 75, fog: 45, rain: 120, snow: 140, dust: 80, embers: 150 }[spec.world.weather];
   const zenith = mixHex(B.zenith, T.skyTint, spec.world.time === 'day' ? 0 : 0.25);
   const sky = { sun: T.sun, zenith: shadeHex(zenith, T.skyMul), horizon: shadeHex(mixHex(B.horizon, T.skyTint, spec.world.time === 'day' ? 0 : 0.45), Math.max(0.22, T.skyMul)), ground: shadeHex(B.ground, Math.max(0.3, T.skyMul)), sunColor: T.sunColor, sunIntensity: night ? 6 : 50, sunSize: night ? 0.05 : 0.03 };
   const fogColor = indoor ? B.fog : shadeHex(mixHex(B.fog, T.skyTint, spec.world.time === 'day' ? 0 : 0.35), Math.max(0.25, T.skyMul));
+  // white worlds (snow, desert, mist) already sit near the top of the tone curve: full bloom washed them out
+  const bright = !night && (spec.world.biome === 'snow' || spec.world.biome === 'desert' || ['snow', 'mist', 'fog', 'dust'].includes(spec.world.weather));
   const render = {
     toneMapping: 'agx', exposure: T.exposure * (indoor ? 1.1 : 1), environment: 'sky', envIntensity: night || indoor ? 0.55 : 0.95, background: 'environment', sky,
-    shadows: true, shadowMapSize: 2048, bloom: { enabled: true, strength: PAL.bloom, radius: 0.5, threshold: 0.92 }, ao: { enabled: false, radius: 0.5, intensity: 1 },
+    shadows: true, shadowMapSize: 2048, bloom: { enabled: true, strength: bright ? PAL.bloom * 0.45 : PAL.bloom, radius: 0.5, threshold: bright ? 1.0 : 0.92 }, ao: { enabled: false, radius: 0.5, intensity: 1 },
     grade: { contrast: PAL.contrast, saturation: PAL.saturation, temperature: PAL.temperature + (spec.world.time === 'dusk' || spec.world.time === 'dawn' ? 0.15 : 0), tint: PAL.tint, vignette: PAL.vignette, lift: PAL.lift },
     fog: { enabled: true, color: fogColor, near: fogNear, far: fogFar }, pixelRatio: 1, msaa: 4,
   };

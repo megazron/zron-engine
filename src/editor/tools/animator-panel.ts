@@ -312,12 +312,18 @@ export class AnimatorPanel {
   }
 
   private fit() {
+    // bounds from the real (unscaled) node boxes; padding is in screen pixels so a small panel keeps the graph large
     const L = this.L();
-    const ps = L.states.map((s) => s.pos ?? [0, 0]).concat([(L as any).anyPos ?? [-200, -120]]);
-    const minX = Math.min(...ps.map((p) => p[0])), maxX = Math.max(...ps.map((p) => p[0])) + 140;
-    const minY = Math.min(...ps.map((p) => p[1])), maxY = Math.max(...ps.map((p) => p[1])) + 50;
-    const W = this.graphEl.clientWidth, H = this.graphEl.clientHeight;
-    this.zoom = Math.min(1.4, Math.max(0.4, Math.min(W / (maxX - minX + 80), H / (maxY - minY + 80))));
+    const pad = 28, W = this.graphEl.clientWidth, H = this.graphEl.clientHeight;
+    if (W < 40 || H < 40) { requestAnimationFrame(() => this.fit()); return; }
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    for (const [name, n] of this.nodes) {
+      const p = name === ANY ? (L as any).anyPos ?? [-200, -120] : L.states.find((x) => x.name === name)?.pos ?? [0, 0];
+      minX = Math.min(minX, p[0]); minY = Math.min(minY, p[1]);
+      maxX = Math.max(maxX, p[0] + (n.offsetWidth || 130) + 8); maxY = Math.max(maxY, p[1] + (n.offsetHeight || 40));
+    }
+    if (!isFinite(minX)) return;
+    this.zoom = Math.min(1.25, Math.max(0.35, Math.min((W - pad * 2) / (maxX - minX), (H - pad * 2) / (maxY - minY))));
     this.pan = { x: (W - (maxX - minX) * this.zoom) / 2 - minX * this.zoom, y: (H - (maxY - minY) * this.zoom) / 2 - minY * this.zoom };
     this.layoutNodes();
   }

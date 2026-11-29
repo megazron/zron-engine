@@ -693,7 +693,7 @@ export function registerActors() {
     props: { index: { kind: 'int', default: 0 }, radius: { kind: 'number', default: 2.6 } },
     start(ctx) {
       ctx.state.cool = 0;
-      ctx.state.off = ctx.world.on('game:gate', (n: any) => { const l = ctx.world.get(ctx.entity, Look); if (!l) return; l.pulse = n === ctx.props.index ? 1.2 : 0; l.color = n > ctx.props.index ? '#5b6678' : ''; });
+      ctx.state.off = ctx.world.on('game:gate', (n: any) => { const l = ctx.world.get(ctx.entity, Look); if (!l) return; l.pulse = n === ctx.props.index ? 1.2 : 0; l.color = n > ctx.props.index ? '#262c38' : ''; });
       const l = ctx.world.get(ctx.entity, Look);
       if (l && ctx.world.withTag('goal').length && ctx.props.index === 0) l.pulse = 1.2;
     },
@@ -741,7 +741,7 @@ export function registerActors() {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       const color = { rain: '#9fb4d8', snow: '#ffffff', dust: '#d8c08e', embers: '#ff8a3d', mist: '#dfe6ee' }[kind] ?? '#fff';
-      const mat = new THREE.PointsMaterial({ map: softDot(), alphaTest: 0.001, color, size: kind === 'rain' ? 0.06 : kind === 'mist' ? 6 : kind === 'snow' ? 0.12 : 0.08, transparent: true, opacity: kind === 'mist' ? 0.05 : kind === 'rain' ? 0.55 : 0.8, depthWrite: false, blending: kind === 'embers' ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true, fog: true });
+      const mat = new THREE.PointsMaterial({ map: softDot(), alphaTest: 0.001, color, size: kind === 'rain' ? 0.06 : kind === 'mist' ? 4 : kind === 'snow' ? 0.12 : 0.08, transparent: true, opacity: kind === 'mist' ? 0.05 : kind === 'rain' ? 0.55 : 0.8, depthWrite: false, blending: kind === 'embers' ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true, fog: true });
       if (kind === 'rain') { mat.size = 0.05; }
       const pts = new THREE.Points(geo, mat);
       pts.frustumCulled = false;
@@ -766,6 +766,11 @@ export function registerActors() {
         const cx = cam.position.x, cz = cam.position.z;
         if (x - cx > W.R) x -= W.R * 2; else if (x - cx < -W.R) x += W.R * 2;
         if (z - cz > W.R) z -= W.R * 2; else if (z - cz < -W.R) z += W.R * 2;
+        if (W.kind === 'mist') {
+          // a 4 m soft sprite right in front of the lens covered a third of the screen: a puff closer than 9 m moves to the far side
+          const dx = x - cx, dz = z - cz, d = Math.hypot(dx, dz);
+          if (d < 9) { const k = d > 0.01 ? (W.R - 1) / d : 0; x = cx - (d > 0.01 ? dx * k : W.R - 1); z = cz - dz * k; }
+        }
         a.setXYZ(i, x, y, z);
       }
       a.needsUpdate = true;

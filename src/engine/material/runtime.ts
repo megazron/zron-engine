@@ -124,7 +124,8 @@ const VERT_BEGIN = /* glsl */ `
     mat4 zM = modelMatrix;
   #endif
   vec3 zWPos0 = (zM * vec4(zObjPos, 1.0)).xyz;
-  vec3 zWNrm0 = normalize(mat3(zM) * objectNormal);
+  // the unlit material has no objectNormal, so read the attribute
+  vec3 zWNrm0 = normalize(mat3(zM) * normal);
 `;
 const VERT_END = /* glsl */ `
   transformed += zOffset;

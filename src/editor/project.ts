@@ -143,7 +143,8 @@ export async function buildBundle(ed: Editor, onProgress: (r: number, msg: strin
     for (const c of m.css ?? []) need.add(c);
     for (const a of m.assets ?? []) need.add(a);
     for (const i of m.imports ?? []) walk(i);
-    for (const i of m.dynamicImports ?? []) walk(i);
+    // the WebGPU renderer is only loaded on request (createWebGPURenderer); leave its 1.5 MB out of game builds
+    for (const i of m.dynamicImports ?? []) if (!/webgpu/i.test(i)) walk(i);
   };
   walk(Object.keys(manifest).find((k) => manifest[k] === entry)!);
   // the player's index.html sits in player/; its asset paths are relative (../assets/...), rewrite them to ./

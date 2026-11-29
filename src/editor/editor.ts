@@ -54,7 +54,7 @@ export class Editor {
     Z.registerBuiltinScripts();
     const r = this.app.renderer;
     this.editCam = new THREE.PerspectiveCamera(55, 1, 0.05, 1000);
-    this.editCam.position.set(9, 7, 11);
+    this.editCam.position.set(7.5, 5.5, 9.5);
     r.setCamera(this.editCam);
     this.app.sync.useSceneCamera = false;
     this.orbit = new OrbitControls(this.editCam, canvas);
@@ -62,7 +62,7 @@ export class Editor {
     this.orbit.dampingFactor = 0.12;
     this.orbit.target.set(0, 1, 0);
     this.gizmo = new TransformControls(this.editCam, canvas);
-    this.gizmo.setSize(0.9);
+    this.gizmo.setSize(1.1);
     r.scene.add(this.gizmo.getHelper());
     this.gizmo.addEventListener('dragging-changed', (e: any) => {
       this.orbit.enabled = !e.value;
@@ -370,6 +370,13 @@ export class Editor {
     // start from a clean world so scripts start, bodies are built and nothing from edit mode leaks
     this.restore(this.playSnapshot, false);
     this.app.input.enabled = true;
+    this.app.resetClock();
+    // compile what play mode will draw (scripts may add objects on their first frame, so run one first)
+    this.app.frame(performance.now());
+    void this.app.prewarm().then((r) => {
+      this.app.resetClock();
+      this.log('i', `prewarmed ${r.programsAfter} shader programs in ${r.ms.toFixed(0)} ms`);
+    });
     this.log('ok', 'play mode: scripts and physics running (Esc or Stop to return)');
     this.emit('play');
   }

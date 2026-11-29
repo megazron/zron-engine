@@ -87,6 +87,8 @@ export class Renderer {
     this.settings = { ...defaultRenderSettings(), ...settings };
     this.three = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', stencil: false });
     this.three.outputColorSpace = THREE.SRGBColorSpace;
+    // the post chain renders several passes per frame; count the whole frame, not just the last pass
+    this.three.info.autoReset = false;
     this.three.shadowMap.type = THREE.PCFSoftShadowMap;
     this.camera = new THREE.PerspectiveCamera(55, 1, 0.1, 500);
     this.camera.position.set(6, 5, 8);

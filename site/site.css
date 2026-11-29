@@ -14,7 +14,7 @@ code, pre { font-family: var(--mono); }
 nav.top { position: sticky; top: 0; z-index: 20; background: rgba(7,9,15,.82); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 nav.top .wrap { display: flex; align-items: center; gap: 26px; height: 60px; }
 nav.top .logo { display: flex; align-items: center; }
-nav.top .logo img { height: 28px; display: block; }
+nav.top .logo img { height: 34px; display: block; }
 nav.top .links { display: flex; gap: 22px; margin-left: auto; font-size: 14px; }
 nav.top .links a { color: var(--muted); }
 nav.top .links a:hover, nav.top .links a.on { color: var(--text); text-decoration: none; }

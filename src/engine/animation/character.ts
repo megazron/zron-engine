@@ -48,7 +48,7 @@ function worldPos(name: string): THREE.Vector3 {
 function part(g: THREE.BufferGeometry, bone: string, offset: [number, number, number], group: number): THREE.BufferGeometry {
   const idx = ROBOT_BONES.indexOf(bone);
   const p = worldPos(bone).add(new THREE.Vector3(...offset));
-  g = g.toNonIndexed();
+  // geometry stays indexed (all built-in shapes are), which keeps the mesh and its glTF small
   g.translate(p.x, p.y, p.z);
   const n = g.attributes.position.count;
   const si = new Uint16Array(n * 4), sw = new Float32Array(n * 4);

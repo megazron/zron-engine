@@ -56,7 +56,7 @@ async function hero() {
       envIntensity: 0.5,
       background: '#07090f',
       sky: { zenith: '#0b1630', horizon: '#24344f', ground: '#06070b', sun: [120, 30], sunColor: '#cfe3ff', sunIntensity: 20 },
-      bloom: { enabled: true, strength: 0.6, radius: 0.6, threshold: 0.8 },
+      bloom: { enabled: true, strength: 0.35, radius: 0.5, threshold: 0.95 },
       grade: { contrast: 1.08, saturation: 1.1, temperature: -0.1, tint: 0, vignette: 0.15, lift: 0 },
       fog: { enabled: true, color: '#07090f', near: 14, far: 34 },
     },
@@ -83,7 +83,7 @@ async function hero() {
   add('Stage top', [0, 0.02, 0], [12.9, 0.03, 12.9], { shape: 'cylinder', color: '#121824', roughness: 0.4, metalness: 0.6 });
   // the Z mark as three glowing bars on the floor
   const glyph = (pos: [number, number, number], scale: [number, number, number], rotY: number) => {
-    const e = add('Glyph', pos, scale, { shape: 'box', color: '#000', emissive: '#3dfa9a', emissiveIntensity: 4, castShadow: false });
+    const e = add('Glyph', pos, scale, { shape: 'box', color: '#000', emissive: '#3dfa9a', emissiveIntensity: 1.6, castShadow: false });
     w.get(e, Transform)!.rotation = [0, rotY, 0];
   };
   glyph([0, 0.05, -1.3], [3, 0.04, 0.5], 0);
@@ -121,9 +121,12 @@ async function hero() {
     const tr = w.get(bot, Transform)!;
     tr.position = [Math.cos(ang) * r, 0.03, Math.sin(ang) * r];
     tr.rotation = [0, (-ang * 180) / Math.PI, 0];
+    // orbit slowly; the stage sits right of centre so the headline on the left stays readable
     const ca = 0.6 + t * 0.04;
-    cam.position.set(Math.cos(ca) * 12 - 3.5, 5.2, Math.sin(ca) * 12);
-    cam.lookAt(-2.2, 0.8, 0);
+    const wide = canvas.clientWidth > 900;
+    cam.position.set(Math.cos(ca) * 11, 4.6, Math.sin(ca) * 11);
+    const right = new THREE.Vector3(-Math.sin(ca), 0, Math.cos(ca)).multiplyScalar(wide ? 5.2 : 0);
+    cam.lookAt(right.x, 0.6, right.z);
     if (Math.random() < dt * 0.8) drop();
   });
   canvas.addEventListener('click', () => { for (let i = 0; i < 6; i++) drop(); });

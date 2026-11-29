@@ -160,6 +160,12 @@ export class App {
     this.raf = requestAnimationFrame(loop);
   }
 
+  /** Restarts frame timing (after the loop was driven by someone else, e.g. the editor). */
+  resetClock() {
+    this.last = performance.now();
+    this.acc = 0;
+  }
+
   stop() {
     this.running = false;
     cancelAnimationFrame(this.raf);

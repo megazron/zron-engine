@@ -15,8 +15,8 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
@@ -31,7 +31,7 @@ jobs:
           node cli/zron.mjs new /tmp/tpl-game --engine "file:$GITHUB_WORKSPACE"
           cd /tmp/tpl-game && npm install --no-audit --no-fund && npx zron build
           test -f dist/index.html && test -d dist/zron-libs/draco
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v4
         if: github.ref == 'refs/heads/main'
         with:
           path: dist

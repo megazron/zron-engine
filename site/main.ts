@@ -91,15 +91,15 @@ async function hero() {
   glyph([0, 0.05, 0], [3.4, 0.04, 0.5], 41);
   const colors = ['#d9534f', '#e8a33d', '#3c8dbc', '#c8ccd4', '#3dfa9a'];
   let n = 0;
-  const drop = (x = (Math.random() - 0.5) * 6, z = (Math.random() - 0.5) * 6) => {
+  const drop = (x = (Math.random() - 0.5) * 4.5, z = (Math.random() - 0.5) * 4.5) => {
     const s = 0.4 + Math.random() * 0.45;
     const sphere = Math.random() < 0.3;
     add('Drop', [x, 6 + Math.random() * 3, z], [s, s, s], { shape: sphere ? 'sphere' : 'box', color: colors[n++ % colors.length], roughness: 0.35, metalness: sphere ? 0.8 : 0.1 }, 'dynamic');
     // keep the pile bounded
     const drops = w.entities.filter((e) => w.name(e) === 'Drop');
-    if (drops.length > 60) w.destroy(drops[0]);
+    if (drops.length > 40) w.destroy(drops[0]);
   };
-  for (let i = 0; i < 18; i++) drop();
+  for (let i = 0; i < 14; i++) drop();
   // the robot walks a circle, blending idle/walk/run with its speed
   const robot = Z.createRobot({ glow: '#3dfa9a' });
   const bot = w.create('Robot');
@@ -116,7 +116,7 @@ async function hero() {
     const speed = Math.max(0, Math.sin(t * 0.35) * 2.6 + 1.2);
     anim.set('speed', speed);
     anim.applyBlend(tree);
-    const r = 4.2;
+    const r = 5.6;
     ang += (speed / r) * dt;
     const tr = w.get(bot, Transform)!;
     tr.position = [Math.cos(ang) * r, 0.03, Math.sin(ang) * r];

@@ -582,6 +582,8 @@ export class AnimatorPanel {
     const tick = () => {
       this.raf = requestAnimationFrame(tick);
       const p = this.player();
+      // the model loads after the graph is added: once its player exists, redraw so the live controls appear
+      if (!!p !== (this as any).hadPlayer) { (this as any).hadPlayer = !!p; if (p && this.entity && this.graph() && this.side.isConnected) this.drawSide(); }
       if (!p || !this.entity) return;
       const rt = p.runtime;
       const cur = (rt.layers[this.layer] as any)?.cur?.state?.name;

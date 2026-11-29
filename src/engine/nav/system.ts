@@ -39,6 +39,8 @@ export class NavSystem implements System {
   private obstacles = new Map<Entity, ObstacleRec>();
   private steerCache = new Map<Entity, { goal: [number, number, number]; path: [number, number, number][]; i: number; t: number }>();
   private baking: Promise<BakeReport> | null = null;
+  private retryAt = 0;
+  private warned = false;
   private world!: World;
   /** Set by the editor while not playing: agents do not move, brains do not think. */
   editing = false;
@@ -218,7 +220,13 @@ export class NavSystem implements System {
       // auto-bake as soon as the library is in (normally prepare() already did it behind the loading screen)
       if (!this.baking && (world.query([NavAgent]).size || world.query([NavMeshSurface]).entities.some((e) => world.get(e, NavMeshSurface)!.autoBake))) {
         if (recastLoaded()) this.bakeNow(world);
-        else void this.prepare(world);
+        else if (world.time >= this.retryAt) {
+          // one attempt at a time; after a failed library load wait 2 s before the next (not once per frame)
+          this.prepare(world).catch((err: unknown) => {
+            this.retryAt = world.time + 2;
+            if (!this.warned) { this.warned = true; console.warn('[nav] could not load the navigation library, retrying:', err); }
+          });
+        }
       }
       if (!this.mesh.ready) return;
     }

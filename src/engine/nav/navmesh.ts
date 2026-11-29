@@ -25,6 +25,8 @@ export function loadRecast() {
     lib = { core, gen };
     return lib;
   })();
+  // a failed fetch (network blip, server restart) must not stick: forget it so a later call can try again
+  loading.catch(() => { loading = null; });
   return loading;
 }
 

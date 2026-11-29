@@ -151,4 +151,4 @@ export const MATERIAL_PRESETS: Record<string, MaterialGraph> = {
   ], ['pos.world > n.pos', 'n.out > wob.x', 'light.ndotl > nl.a', 'wob.out > nl.b', 'nl.out > ramp.t', 'pos.world > cells.pos', 'cells.id > stroke.x', 'ramp.rgb > col.a', 'stroke.out > col.b', 'col.out > out.color']),
 };
 
-export const PRESET_NAMES = Object.keys(MATERIAL_PRESETS);
+export const MATERIAL_PRESET_NAMES = Object.keys(MATERIAL_PRESETS);

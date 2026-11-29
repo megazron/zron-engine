@@ -38,7 +38,7 @@ async function check(name, path, fn) {
   await page.close();
 }
 const notBlank = async (page) => {
-  const shot = await page.screenshot();
+  const shot = await page.screenshot({ timeout: 90000 });
   if (shot.length < 20000) throw new Error('screen looks blank (' + shot.length + ' bytes)');
   return shot.length;
 };
@@ -56,7 +56,10 @@ await check('terrain', 'samples/terrain/index.html?q=low', async (page) => {
   await page.waitForTimeout(600);
   const b = await page.evaluate(() => window.__zron.pos());
   const moved = Math.hypot(b[0] - a[0], b[2] - a[2]);
-  if (moved < 1) throw new Error(`player did not walk (${moved.toFixed(2)} m)`);
+  if (moved < 1) {
+    const dbg = await page.evaluate(() => { const z = window.__zron, a = z.app, tp = a.scripts.instance(z.player)?.state.tp; return JSON.stringify({ ts: a.timeScale, frame: a.perf.frame, run: a.running, errs: a.scripts.errors.map((e) => String(e.error).slice(0, 160)), tp: tp ? { speed: tp.speed, grounded: tp.body.grounded, pos: tp.body.position, vel: tp.body.velocity } : null, held: a.input.isDown('KeyW') }); });
+    throw new Error(`player did not walk (${moved.toFixed(2)} m) ${dbg}`);
+  }
   const g1 = await page.evaluate(([x, z]) => window.__zron.ground(x, z), [b[0], b[2]]);
   if (Math.abs(b[1] - g1) > 1.5) throw new Error(`player left the ground after walking (y ${b[1].toFixed(2)}, ground ${g1.toFixed(2)})`);
   const info = await page.evaluate(() => window.__zron.info());
@@ -138,13 +141,16 @@ await check('editor-tools', 'editor/index.html', async (page) => {
     await new Promise((r) => setTimeout(r, 400));
     const mat = app.sync.object(cube).children.find((c) => c.isMesh)?.material;
     if (!mat?.userData?.zGraph) throw new Error('graph material not on the cube');
-    // LOD panel: generate LODs on the cube
+    // LOD panel: generate LODs on a sphere (a box has 12 triangles: nothing to simplify)
+    const ball = ed.addEntity('sphere');
+    ed.select(ball);
+    await new Promise((r) => setTimeout(r, 300));
     T.lodTool.toggle(true);
     const gen = [...document.querySelectorAll('#zron-lod-tool .btn')].find((b) => b.textContent === 'Generate LODs');
     if (!gen) throw new Error('LOD panel has no Generate LODs button');
     gen.click();
     await new Promise((r) => setTimeout(r, 1200));
-    const li = app.lod.info(cube);
+    const li = app.lod.info(ball);
     if (!li || li.levels < 3 || !(li.triangles[1] < li.triangles[0])) throw new Error('LODs not generated: ' + JSON.stringify(li));
     return { h0, h1, errs, lod: li.triangles.join('/') };
   });

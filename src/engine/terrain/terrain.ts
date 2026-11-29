@@ -185,7 +185,8 @@ const FRAG_MAP = /* glsl */ `
   diffuseColor.rgb *= zCol;
 `;
 const FRAG_NORMAL = /* glsl */ `
-  normal = normalize((viewMatrix * vec4(normalize(mat3(modelMatrix) * zN), 0.0)).xyz);
+  // terrains are never rotated (the system cancels the entity's rotation), so the map normal is the world normal
+  normal = normalize((viewMatrix * vec4(zN, 0.0)).xyz);
   nonPerturbedNormal = normal;
 `;
 

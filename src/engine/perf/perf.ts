@@ -27,6 +27,8 @@ export class PerfMonitor {
   geometries = 0;
   textures = 0;
   frame = 0;
+  /** Extra lines for the overlay, set by systems (LOD, instancing, occlusion...). */
+  readonly counters = new Map<string, string>();
   private lastPrograms = -1;
   private programIds = new Set<number>();
 
@@ -145,6 +147,7 @@ export class PerfOverlay {
       `${st.fps.toFixed(0)} fps  avg ${st.avg.toFixed(1)} ms  p95 ${st.p95.toFixed(1)}  max ${st.max.toFixed(0)}<br>` +
       `draws ${this.perf.calls}  tris ${(this.perf.triangles / 1000).toFixed(1)}k  programs ${this.perf.programs}<br>` +
       `geo ${this.perf.geometries}  tex ${this.perf.textures}  long frames ${this.perf.longFrames.length}` +
+      [...this.perf.counters].map(([k, v]) => `<br><span style="color:#8fe8bd">${k}</span> ${v}`).join('') +
       lf.map((f) => `<br><span style="color:#ff9b7d">#${f.frame} ${f.ms.toFixed(0)} ms ${f.marks.join(', ').slice(0, 60)}</span>`).join('');
   }
 }

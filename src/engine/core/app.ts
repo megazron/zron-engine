@@ -16,6 +16,9 @@ import { SpriteSystem, TilemapSystem, Camera2DSystem } from '../twod/twod';
 import { ParticleSystem } from '../vfx/system';
 import { AnimGraphSystem } from '../animgraph/system';
 import { NavSystem } from '../nav/system';
+import { TerrainSystem } from '../terrain/terrain';
+import { GraphMaterialSystem } from '../material/runtime';
+import { LODSystem } from '../lod/lod-system';
 
 export interface AppOptions {
   canvas: HTMLCanvasElement;
@@ -79,6 +82,12 @@ export class App {
   readonly animGraphs: AnimGraphSystem;
   /** Navigation: navmesh, crowd agents, obstacles, behaviours (loads its WASM on first use). */
   readonly nav: NavSystem;
+  /** Terrains (heights, splat layers, foliage, colliders). */
+  readonly terrain: TerrainSystem;
+  /** Graph materials from the material editor. */
+  readonly materials: GraphMaterialSystem;
+  /** LODs, batching, instance fields and culling. */
+  readonly lod: LODSystem;
   readonly input: Input;
   readonly perf = new PerfMonitor();
   readonly overlay: PerfOverlay;
@@ -155,6 +164,15 @@ export class App {
     this.nav.scene = this.renderer.scene;
     w.services.set('nav', this.nav);
     w.addSystem(this.nav);
+    this.lod = new LODSystem(this.renderer, this.sync, this.perf);
+    this.terrain = new TerrainSystem(this.renderer, this.sync, this.lod);
+    this.materials = new GraphMaterialSystem(this.renderer, this.sync);
+    w.services.set('lod', this.lod);
+    w.services.set('terrain', this.terrain);
+    w.services.set('materials', this.materials);
+    w.addSystem(this.terrain);
+    w.addSystem(this.materials);
+    w.addSystem(this.lod);
     if (opts.autoResize !== false) {
       const fit = () => {
         const r = (opts.canvas.parentElement ?? opts.canvas).getBoundingClientRect();

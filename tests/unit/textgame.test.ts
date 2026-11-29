@@ -103,6 +103,11 @@ describe('offline generator', () => {
 
 describe('reading beyond single words', () => {
   const ents = (p: string) => generateOffline(p).spec.entities;
+  test('a race takes the number of gates it is given', () => {
+    const e = ents('a kart race around a snowy track, 6 gates, 90 seconds');
+    const gates = e.filter((x) => x.kind === 'checkpoint').reduce((n, x) => n + (x.count ?? 1), 0);
+    expect(gates).toBe(6);
+  });
   test('negation leaves things out', () => {
     expect(ents('a fox collects berries in a forest, no wolves').some((e) => e.kind === 'enemy')).toBe(false);
     const calm = generateOffline('a calm meadow game without enemies where a rabbit gathers carrots');

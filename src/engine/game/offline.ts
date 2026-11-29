@@ -414,7 +414,11 @@ export function generateOffline(prompt: string): OfflineResult {
   if (sc && s.rules.goal === 'score') s.rules.target = Number(sc[1]);
   if (s.rules.goal === 'defeat') s.player.attack = true;
   if (s.rules.thenReach && !nGoal) ents.push({ name: s.world.biome === 'forest' || s.world.biome === 'meadow' ? 'Den' : 'Exit', kind: 'goal', look: s.world.biome === 'forest' || s.world.biome === 'meadow' ? 'den' : s.world.biome === 'space' ? 'ship' : 'portal', count: 1, placement: 'far' });
-  if (s.rules.goal === 'race' && !ents.some((e) => e.kind === 'checkpoint')) ents.push({ name: 'Gates', kind: 'checkpoint', look: 'ring', count: 8, placement: 'path' }, { name: 'Finish line', kind: 'goal', look: 'finish', count: 1, placement: 'path' });
+  // "6 gates" / "ten checkpoints" in a race sets how many gates the track gets (3 to 16; 8 when not said)
+  const gm = genre === 'race' ? text.match(/\b(\d+|[a-z]+)\s+(gates?|checkpoints?|rings?)\b/) : null;
+  const gates = gm ? Math.max(3, Math.min(16, Number(gm[1]) || NUMBERS[gm[1]] || 8)) : 8;
+  if (gm) note(`gates: ${gates}`);
+  if (s.rules.goal === 'race' && !ents.some((e) => e.kind === 'checkpoint')) ents.push({ name: 'Gates', kind: 'checkpoint', look: 'ring', count: gates, placement: 'path' }, { name: 'Finish line', kind: 'goal', look: 'finish', count: 1, placement: 'path' });
   if (genre === 'platformer' && !nGoal) ents.push({ name: 'Flag', kind: 'goal', look: 'flag', count: 1, placement: 'far' });
   if (noThreats && (genre === 'arena' || genre === 'survival' || genre === 'stealth')) { genre = s.genre = nPick ? 'collect' : 'adventure'; s.rules.goal = nPick ? 'collect' : 'reach'; if (!nPick && !nGoal) ents.push({ name: 'Beacon', kind: 'goal', look: 'beacon', count: 1, placement: 'far' }); }
   if (genre === 'arena' && !nEnemy) ents.push({ name: 'Drones', kind: 'enemy', look: 'drone', count: 6, behaviour: 'chase', placement: 'edges', value: 10 });

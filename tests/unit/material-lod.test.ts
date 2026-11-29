@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import * as THREE from 'three';
 import {
-  compileGraph, convert, defaultGraph, MATERIAL_PRESETS, PRESET_NAMES, NODE_DEFS, materialGraph, createGraphMaterial, setMaterialParams,
+  compileGraph, convert, defaultGraph, MATERIAL_PRESETS, MATERIAL_PRESET_NAMES, NODE_DEFS, materialGraph, createGraphMaterial, setMaterialParams,
   initSimplifier, simplifyGeometry, triangleCount, lodChain, distanceForScreenSize, screenSizeAt, InstanceField, OcclusionBuffer,
   World, Transform, MeshRenderer, LODGroup, Batched,
 } from '../../src/engine/index';
@@ -16,8 +16,8 @@ describe('material graphs', () => {
   });
 
   it('every starter material compiles with no errors', () => {
-    expect(PRESET_NAMES.length).toBeGreaterThanOrEqual(8);
-    for (const n of PRESET_NAMES) {
+    expect(MATERIAL_PRESET_NAMES.length).toBeGreaterThanOrEqual(8);
+    for (const n of MATERIAL_PRESET_NAMES) {
       const c = compileGraph(MATERIAL_PRESETS[n]);
       expect(c.errors, n).toEqual([]);
       expect(c.fragmentBody).toContain('zBase =');

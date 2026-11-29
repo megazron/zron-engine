@@ -11,6 +11,7 @@ import { AudioEngine, AudioSystem } from '../audio/audio';
 import { Input, type ActionMap } from '../input/input';
 import { ScriptSystem } from '../scripting/scripts';
 import { PerfMonitor, PerfOverlay } from '../perf/perf';
+import { LookSystem } from '../game/look-system';
 
 export interface AppOptions {
   canvas: HTMLCanvasElement;
@@ -62,6 +63,8 @@ export class App {
   readonly sync: RenderSync;
   readonly animation: AnimationSystem;
   readonly scripts: ScriptSystem;
+  /** Built-in procedural looks (the Look component). */
+  readonly looks: LookSystem;
   readonly input: Input;
   readonly perf = new PerfMonitor();
   readonly overlay: PerfOverlay;
@@ -117,6 +120,9 @@ export class App {
     w.addSystem(this.scripts);
     w.addSystem(this.sync);
     w.addSystem(this.animation);
+    this.looks = new LookSystem(this.sync);
+    w.services.set('looks', this.looks);
+    w.addSystem(this.looks);
     if (opts.autoResize !== false) {
       const fit = () => {
         const r = (opts.canvas.parentElement ?? opts.canvas).getBoundingClientRect();

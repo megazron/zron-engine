@@ -16,6 +16,7 @@
     <a class="logo" href="./"><img src="brand/logo-dark.svg" alt="Zron Engine" /></a>
     <div class="links">
       <a href="#features">Features</a>
+      <a href="#text-to-game">Text to Game</a>
       <a href="#samples">Samples</a>
       <a href="docs/index.html">Docs</a>
       <a href="api/index.html" class="hide-sm">API</a>
@@ -57,6 +58,21 @@
       <a class="btn primary" href="editor/index.html">Open the editor</a>
     </div>
     <div><img src="brand/editor-shot.jpg" alt="The Zron editor with the starter scene" style="width:100%;border-radius:14px;border:1px solid var(--line2);display:block" onerror="this.style.display='none'" /></div>
+  </div></section>
+
+  <section id="text-to-game"><div class="wrap">
+    <div class="eyebrow">Text to Game</div>
+    <h2>Describe a game. Play it. Then edit it.</h2>
+    <p class="sub">Type what you want and Zron builds a small playable game from it: the place, the character you control, things to find, things to avoid, a goal, a timer, a HUD and music. It runs entirely in your browser: no account, no key, nothing sent anywhere. When your description leaves something essential open, it asks a few quick questions first. Either way the result is a normal project you can change in the editor.</p>
+    <div class="tg-demo">
+      <div class="tg-in">
+        <textarea id="tg-prompt" rows="3">a third-person game where a fox collects glowing berries in a misty forest before nightfall, avoid wolves</textarea>
+        <div class="tg-chips" id="tg-chips"></div>
+        <div class="row"><button class="btn primary" id="tg-play">Make it and play here</button><a class="btn" id="tg-edit" href="editor/index.html?tg">Open in the editor</a></div>
+        <p class="tg-small">This demo runs the offline generator in your browser: free, no account, the same prompt gives the same game. It matches words to a template library; it does not invent new kinds of games or make art. <a href="docs/text-to-game.html">What it can and cannot do</a>.</p>
+      </div>
+      <div class="tg-frame"><iframe id="tg-frame" title="Generated game" allow="autoplay; fullscreen; gamepad" loading="lazy"></iframe><div class="tg-ph" id="tg-ph">Press <b>Make it and play here</b> to build the game in this box.</div></div>
+    </div>
   </div></section>
 
   <section id="samples"><div class="wrap">
@@ -112,7 +128,8 @@ app.world.add(box, Z.Collider, {});
         <li>The WebGL2 renderer is the default and has the full post-processing chain. The WebGPU path draws scenes but does not have post effects yet.</li>
         <li>The editor edits scenes, components and scripts; there is no visual material graph, terrain tool or animation timeline yet.</li>
         <li>Physics is Rapier. Animation covers glTF skinned clips, 1D blend trees, two-bone IK and a name-based retarget helper, not full-body IK or motion matching.</li>
-        <li>The API will change before 1.0.</li>
+        <li>Text to Game builds games from a fixed template library (eight genres, five control schemes, built-in looks and behaviours). It does not invent new kinds of games or make art, and the offline generator matches words rather than understanding them.</li>
+        <li>The API will change before 1.0. The full, honest <a href="docs/parity.html">feature map</a> lists every area a big engine covers and where Zron stands on each.</li>
       </ul>
     </div>
   </div></section>
@@ -123,7 +140,7 @@ app.world.add(box, Z.Collider, {});
     <p class="sub">Plans, not promises. Order follows what the samples and early users run into.</p>
     <div class="road">
       <div class="card now"><h3>v0.1 <span class="pill">now</span></h3><ul>
-        <li class="done">ECS, scenes, prefabs</li><li class="done">PBR, IBL, shadows, post</li><li class="done">Rapier physics, character controller</li><li class="done">Skinned animation, blend trees, IK</li><li class="done">Audio mixer, input maps, saves</li><li class="done">Shader prewarm, perf tools</li><li class="done">Browser editor, CLI, two samples</li></ul></div>
+        <li class="done">ECS, scenes, prefabs</li><li class="done">PBR, IBL, shadows, post</li><li class="done">Rapier physics, character controller</li><li class="done">Skinned animation, blend trees, IK</li><li class="done">Audio mixer, input maps, saves</li><li class="done">Shader prewarm, perf tools</li><li class="done">Browser editor, CLI, two samples</li><li class="done">Text to Game (offline, with questions)</li></ul></div>
       <div class="card"><h3>v0.2 <span class="pill">next</span></h3><ul>
         <li>Publish to npm</li><li>WebGPU post chain (node-based)</li><li>Editor: prefab overrides, multi-select</li><li>Animation state machine asset</li><li>Texture compression in the build (KTX2)</li></ul></div>
       <div class="card"><h3>v0.3</h3><ul>

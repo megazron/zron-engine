@@ -142,3 +142,36 @@ async function hero() {
   (window as any).__zron = { ready: true, app };
 }
 hero().catch((e) => console.warn('hero demo failed', e));
+
+// ---------------- text to game demo ----------------
+const TG_EXAMPLES = [
+  'a third-person game where a fox collects glowing berries in a misty forest before nightfall, avoid wolves',
+  'a kart race around a snowy track, 6 gates, 90 seconds',
+  'side-scrolling platformer: a robot jumps across platforms collecting coins to reach the flag, avoid slimes',
+  'first-person escape from a haunted dungeon: find the key and reach the exit before skeletons catch you',
+  'top-down arena where a knight defeats 8 goblins, 3 lives',
+  'a cozy farm where a dog catches 6 runaway chickens',
+];
+(() => {
+  const prompt = document.getElementById('tg-prompt') as HTMLTextAreaElement | null;
+  if (!prompt) return;
+  const chips = document.getElementById('tg-chips')!;
+  const frame = document.getElementById('tg-frame') as HTMLIFrameElement;
+  const edit = document.getElementById('tg-edit') as HTMLAnchorElement;
+  const sync = () => { edit.href = 'editor/index.html?gen=' + encodeURIComponent(prompt.value.trim()); };
+  for (const e of TG_EXAMPLES) {
+    const b = document.createElement('button');
+    b.textContent = e.length > 52 ? e.slice(0, 50) + '\u2026' : e;
+    b.title = e;
+    b.onclick = () => { prompt.value = e; sync(); };
+    chips.append(b);
+  }
+  prompt.oninput = sync;
+  sync();
+  document.getElementById('tg-play')!.onclick = () => {
+    frame.src = 'player/index.html?gen=' + encodeURIComponent(prompt.value.trim());
+    frame.style.display = 'block';
+    document.getElementById('tg-ph')!.style.display = 'none';
+    frame.focus();
+  };
+})();

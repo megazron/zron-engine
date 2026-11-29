@@ -6,6 +6,7 @@ import { icon } from './icons';
 import { starterScene } from './starter';
 import { addAssetFile, buildBundle, download, exportProject, importProject, lastProjectName, listProjects, openProject, resolveAsset, saveProject } from './project';
 import { allPrefabs, instantiate, Transform, MeshRenderer } from '../engine/index';
+import { TextToGamePanel, setKnownProjects } from './textgame';
 
 const ed = new Editor();
 (window as any).__zronEditor = ed;
@@ -52,6 +53,19 @@ const fileMenu = btn('Project', 'open', () => {
   })();
 });
 const bBuild = btn('Build', 'build', () => void build(), 'Build a static web bundle (.zip)', 'primary');
+const bGen = btn('Text to Game', 'spark', () => tg.toggle(), 'Describe a game and get a playable project', 'gen');
+const appEl = () => document.getElementById('app')!;
+const togglePanel = (k: 'left' | 'right' | 'bottom') => { appEl().classList.toggle('no-' + k); localStorage.setItem('zron.panels', appEl().className); };
+const bLeft = h('button', { class: 'btn icon', title: 'Show/hide hierarchy (Alt+1)' }, '\u25E7');
+bLeft.onclick = () => togglePanel('left');
+const bRight = h('button', { class: 'btn icon', title: 'Show/hide inspector (Alt+2)' }, '\u25E8');
+bRight.onclick = () => togglePanel('right');
+const bBottom = h('button', { class: 'btn icon', title: 'Show/hide assets and console (Alt+3)' }, '\u2B13');
+bBottom.onclick = () => togglePanel('bottom');
+const setTheme = (t: string) => { document.documentElement.dataset.theme = t; localStorage.setItem('zron.theme', t); };
+setTheme(localStorage.getItem('zron.theme') ?? 'dark');
+const bTheme = h('button', { class: 'btn icon', title: 'Light or dark theme' }, '\u25D0');
+bTheme.onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 const bPerf = ibtn('perf', () => ed.app.overlay.toggle(), 'Performance overlay (F3)');
 
 const top = h('div', { class: 'top' },
@@ -64,9 +78,12 @@ const top = h('div', { class: 'top' },
   bUndo, bRedo,
   h('div', { class: 'sep' }),
   bAdd,
+  h('div', { class: 'sep' }),
+  bGen,
   h('div', { class: 'grow' }),
   bPlay,
   h('div', { class: 'grow' }),
+  bLeft, bRight, bBottom, bTheme,
   bPerf,
   bBuild,
 );
@@ -105,7 +122,9 @@ const showTab = (t: string) => {
   if (t === 'Scripts') scripts.render();
 };
 const bottom = h('div', { class: 'panel bottom' }, tabBar, bottomBody);
-document.getElementById('app')!.append(top, left, view, right, bottom);
+const tg = new TextToGamePanel(ed, () => { renderAssets(); syncToolbar(); void save(); });
+document.getElementById('app')!.append(top, left, view, right, bottom, tg.el);
+{ const saved = localStorage.getItem('zron.panels'); if (saved) for (const c of saved.split(' ')) if (/^no-(left|right|bottom)$/.test(c)) appEl().classList.add(c); }
 showTab('Assets');
 
 const SHAPES: [string, string, string][] = [['box', 'Cube', 'cube'], ['sphere', 'Sphere', 'sphere'], ['capsule', 'Capsule', 'sphere'], ['cylinder', 'Cylinder', 'cube'], ['plane', 'Plane', 'plane'], ['light', 'Point light', 'light'], ['sun', 'Sun', 'light'], ['camera', 'Camera', 'camera'], ['player', 'Player', 'player'], ['empty', 'Empty', 'empty']];
@@ -265,6 +284,8 @@ window.addEventListener('keydown', (e) => {
   const t = e.target as HTMLElement;
   if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') return;
   const mod = e.ctrlKey || e.metaKey;
+  if (e.altKey && (e.code === 'Digit1' || e.code === 'Digit2' || e.code === 'Digit3')) { e.preventDefault(); togglePanel(e.code === 'Digit1' ? 'left' : e.code === 'Digit2' ? 'right' : 'bottom'); return; }
+  if (e.altKey && e.code === 'KeyG') { e.preventDefault(); tg.toggle(); return; }
   if (mod && e.code === 'KeyS') { e.preventDefault(); void save(); return; }
   if (mod && e.code === 'KeyP') { e.preventDefault(); ed.play(); return; }
   if (e.code === 'Escape' && ed.playing) { ed.stop(); return; }
@@ -294,6 +315,16 @@ window.addEventListener('beforeunload', (e) => { if (ed.dirty) e.preventDefault(
   }
   renderAssets();
   syncToolbar();
+  setKnownProjects(await listProjects());
+  // a Game Over card's "Play again" restarts play mode
+  ed.world.services.set('restart', () => { ed.stop(); ed.play(); });
+  const params = new URLSearchParams(location.search);
+  const genPrompt = params.get('gen');
+  if (genPrompt !== null) {
+    tg.toggle(true);
+    if (genPrompt.trim()) await tg.generate(genPrompt.trim());
+    if (params.has('play')) ed.play();
+  } else if (params.has('tg')) tg.toggle(true);
   setInterval(() => {
     const p = ed.app.perf;
     const st = p.stats();
@@ -301,5 +332,5 @@ window.addEventListener('beforeunload', (e) => { if (ed.dirty) e.preventDefault(
   }, 500);
   con.add('ok', `Zron Editor ready (WebGL2, ${ed.app.renderer.three.capabilities.maxSamples}x MSAA available)`);
   (window as any).__zronBuild = buildBundle;
-  (window as any).__zron = { ready: true, editor: ed, app: ed.app };
+  (window as any).__zron = { ready: true, editor: ed, app: ed.app, textToGame: tg };
 })();

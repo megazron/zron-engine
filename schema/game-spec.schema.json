@@ -1,0 +1,608 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://megazron.github.io/zron-engine/game-spec.schema.json",
+  "type": "object",
+  "properties": {
+    "format": {
+      "type": "string",
+      "const": "zron-game-spec"
+    },
+    "version": {
+      "type": "integer",
+      "const": 1
+    },
+    "title": {
+      "type": "string",
+      "description": "Short game title"
+    },
+    "prompt": {
+      "type": "string",
+      "description": "The prompt this spec came from"
+    },
+    "seed": {
+      "type": "integer",
+      "description": "Layout seed"
+    },
+    "genre": {
+      "type": "string",
+      "enum": [
+        "collect",
+        "survival",
+        "race",
+        "platformer",
+        "adventure",
+        "arena",
+        "escape",
+        "stealth"
+      ],
+      "description": "Template the game is built on"
+    },
+    "world": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "open",
+            "arena",
+            "rooms",
+            "track",
+            "platforms"
+          ]
+        },
+        "size": {
+          "type": "string",
+          "enum": [
+            "small",
+            "medium",
+            "large"
+          ]
+        },
+        "biome": {
+          "type": "string",
+          "enum": [
+            "forest",
+            "meadow",
+            "desert",
+            "snow",
+            "beach",
+            "swamp",
+            "volcano",
+            "city",
+            "space",
+            "cave",
+            "dungeon",
+            "lab"
+          ]
+        },
+        "time": {
+          "type": "string",
+          "enum": [
+            "dawn",
+            "day",
+            "dusk",
+            "night"
+          ]
+        },
+        "weather": {
+          "type": "string",
+          "enum": [
+            "clear",
+            "mist",
+            "fog",
+            "rain",
+            "snow",
+            "dust",
+            "embers"
+          ]
+        },
+        "palette": {
+          "type": "string",
+          "enum": [
+            "natural",
+            "warm",
+            "cool",
+            "neon",
+            "pastel",
+            "dark",
+            "vivid"
+          ]
+        },
+        "cycle": {
+          "type": "string",
+          "enum": [
+            "none",
+            "to-night",
+            "to-day"
+          ],
+          "description": "Light changes over the timer"
+        }
+      },
+      "required": [
+        "kind",
+        "size",
+        "biome",
+        "time",
+        "weather",
+        "palette",
+        "cycle"
+      ],
+      "additionalProperties": false
+    },
+    "player": {
+      "type": "object",
+      "properties": {
+        "controller": {
+          "type": "string",
+          "enum": [
+            "third-person",
+            "first-person",
+            "top-down",
+            "side-scroller",
+            "vehicle"
+          ]
+        },
+        "look": {
+          "type": "string",
+          "enum": [
+            "robot",
+            "fox",
+            "wolf",
+            "cat",
+            "dog",
+            "rabbit",
+            "deer",
+            "bear",
+            "boar",
+            "mouse",
+            "knight",
+            "wizard",
+            "explorer",
+            "goblin",
+            "skeleton",
+            "zombie",
+            "alien",
+            "penguin",
+            "ghost",
+            "slime",
+            "spider",
+            "bat",
+            "bird",
+            "bee",
+            "drone",
+            "dragon",
+            "chicken",
+            "car",
+            "kart",
+            "truck",
+            "hovercraft",
+            "spaceship"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "color": {
+          "type": "string",
+          "description": "CSS hex colour or empty"
+        },
+        "speed": {
+          "type": "string",
+          "enum": [
+            "slow",
+            "normal",
+            "fast"
+          ]
+        },
+        "jump": {
+          "type": "boolean"
+        },
+        "attack": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "controller",
+        "look",
+        "name",
+        "speed",
+        "jump",
+        "attack"
+      ],
+      "additionalProperties": false
+    },
+    "entities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Group name"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pickup",
+              "enemy",
+              "npc",
+              "prop",
+              "hazard",
+              "goal",
+              "checkpoint",
+              "powerup"
+            ]
+          },
+          "look": {
+            "type": "string",
+            "enum": [
+              "robot",
+              "fox",
+              "wolf",
+              "cat",
+              "dog",
+              "rabbit",
+              "deer",
+              "bear",
+              "boar",
+              "mouse",
+              "knight",
+              "wizard",
+              "explorer",
+              "goblin",
+              "skeleton",
+              "zombie",
+              "alien",
+              "penguin",
+              "ghost",
+              "slime",
+              "spider",
+              "bat",
+              "bird",
+              "bee",
+              "drone",
+              "dragon",
+              "chicken",
+              "car",
+              "kart",
+              "truck",
+              "hovercraft",
+              "spaceship",
+              "berry",
+              "gem",
+              "coin",
+              "star",
+              "orb",
+              "key",
+              "crystal",
+              "mushroom",
+              "flower",
+              "battery",
+              "apple",
+              "egg",
+              "shell",
+              "cell",
+              "heart",
+              "bolt",
+              "hourglass",
+              "pine",
+              "tree",
+              "dead-tree",
+              "palm",
+              "bush",
+              "rock",
+              "boulder",
+              "crate",
+              "barrel",
+              "pillar",
+              "ruin",
+              "lamp",
+              "house",
+              "tent",
+              "cactus",
+              "giant-mushroom",
+              "crystal-cluster",
+              "fence",
+              "statue",
+              "campfire",
+              "tower",
+              "sign",
+              "log",
+              "cone",
+              "ice",
+              "coral",
+              "antenna",
+              "machine",
+              "portal",
+              "flag",
+              "door",
+              "beacon",
+              "den",
+              "ship",
+              "chest",
+              "finish",
+              "spikes",
+              "lava",
+              "fire",
+              "mine",
+              "saw",
+              "laser",
+              "thorns",
+              "acid",
+              "banner",
+              "lantern",
+              "ring"
+            ]
+          },
+          "count": {
+            "type": "integer"
+          },
+          "color": {
+            "type": "string",
+            "description": "CSS hex colour or empty"
+          },
+          "glow": {
+            "type": "boolean"
+          },
+          "size": {
+            "type": "number",
+            "description": "Scale, 0.5 to 3"
+          },
+          "behaviour": {
+            "type": "string",
+            "enum": [
+              "idle",
+              "wander",
+              "patrol",
+              "chase",
+              "flee",
+              "shoot",
+              "guard"
+            ]
+          },
+          "speed": {
+            "type": "string",
+            "enum": [
+              "slow",
+              "normal",
+              "fast"
+            ]
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "scattered",
+              "ring",
+              "line",
+              "cluster",
+              "edges",
+              "center",
+              "far",
+              "path"
+            ]
+          },
+          "value": {
+            "type": "integer"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "speed",
+              "health",
+              "shield",
+              "time",
+              "jump"
+            ]
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "look",
+          "count"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "goal": {
+          "type": "string",
+          "enum": [
+            "collect",
+            "reach",
+            "survive",
+            "defeat",
+            "score",
+            "race"
+          ]
+        },
+        "target": {
+          "type": "integer"
+        },
+        "thenReach": {
+          "type": "boolean"
+        },
+        "timeLimit": {
+          "type": "integer",
+          "description": "Seconds, 0 for none"
+        },
+        "lives": {
+          "type": "integer"
+        },
+        "checkpoints": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "goal",
+        "target",
+        "thenReach",
+        "timeLimit",
+        "lives",
+        "checkpoints"
+      ],
+      "additionalProperties": false
+    },
+    "ui": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "hud": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "score",
+              "timer",
+              "lives",
+              "counter",
+              "objective",
+              "compass"
+            ]
+          }
+        },
+        "winText": {
+          "type": "string"
+        },
+        "loseText": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "subtitle",
+        "hud",
+        "winText",
+        "loseText"
+      ],
+      "additionalProperties": false
+    },
+    "audio": {
+      "type": "object",
+      "properties": {
+        "music": {
+          "type": "string",
+          "enum": [
+            "calm",
+            "tense",
+            "upbeat",
+            "eerie",
+            "heroic",
+            "none"
+          ]
+        },
+        "ambience": {
+          "type": "string",
+          "enum": [
+            "wind",
+            "water",
+            "hum",
+            "none"
+          ]
+        },
+        "sfx": {
+          "type": "string",
+          "enum": [
+            "soft",
+            "arcade"
+          ]
+        }
+      },
+      "required": [
+        "music",
+        "ambience",
+        "sfx"
+      ],
+      "additionalProperties": false
+    },
+    "scripts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "use": {
+            "type": "string",
+            "enum": [
+              "spin",
+              "bob",
+              "mover",
+              "pulse",
+              "spawner"
+            ]
+          },
+          "target": {
+            "type": "string",
+            "description": "Entity group name"
+          },
+          "params": {
+            "type": "object",
+            "properties": {
+              "speed": {
+                "type": "number"
+              },
+              "height": {
+                "type": "number"
+              },
+              "distance": {
+                "type": "number"
+              },
+              "axis": {
+                "type": "string",
+                "enum": [
+                  "x",
+                  "y",
+                  "z"
+                ]
+              },
+              "period": {
+                "type": "number"
+              },
+              "every": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "use",
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "format",
+    "version",
+    "title",
+    "seed",
+    "genre",
+    "world",
+    "player",
+    "entities",
+    "rules",
+    "ui",
+    "audio",
+    "scripts"
+  ],
+  "additionalProperties": false,
+  "description": "A Zron Engine game spec"
+}

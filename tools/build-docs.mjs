@@ -9,7 +9,8 @@ const out = join(root, 'public', 'docs');
 mkdirSync(out, { recursive: true });
 
 const ORDER = [
-  ['Start', ['index', 'getting-started', 'editor', 'ecs']],
+  ['Start', ['index', 'getting-started', 'editor', 'text-to-game', 'ecs']],
+  ['Status', ['parity']],
   ['Guides', ['rendering', 'physics', 'animation', 'audio', 'input', 'assets', 'prewarm', 'saves', 'scripting', 'performance', 'cli']],
 ];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -100,3 +101,5 @@ for (const p of pages) {
 // the docs pages are plain HTML, so they need the site stylesheet as a file next to them
 writeFileSync(join(root, 'public', 'site.css'), readFileSync(join(root, 'site', 'site.css')));
 console.log(`docs: ${pages.length} pages`);
+// the published game spec schema (kept in schema/, checked by the unit tests)
+writeFileSync(join(root, 'public', 'game-spec.schema.json'), readFileSync(join(root, 'schema', 'game-spec.schema.json')));

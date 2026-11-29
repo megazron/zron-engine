@@ -73,7 +73,9 @@ const door = block(w, 'Door', [0, 1.8 + 1.75, -56], [5, 3.5, 0.4], { map: HAZARD
 const doorY0 = 1.8 + 1.75;
 // beyond the door: jump pad up, then a lift to the exit
 plat('Corridor', 0, 1.8, -61, 6, 9);
-const pad = block(w, 'Jump pad', [0, 1.86, -63], [1.8, 0.12, 1.8], { shape: 'cylinder', color: '#000', emissive: '#3dfa9a', glow: 2.2, collider: false, shadow: false });
+// the pad sits right at the foot of the upper deck so walking onto it carries you up and over the edge (v3: from
+// the middle of the corridor a straight-up launch landed back on the pad and looped)
+const pad = block(w, 'Jump pad', [0, 1.86, -64.6], [1.8, 0.12, 1.8], { shape: 'cylinder', color: '#000', emissive: '#3dfa9a', glow: 1.2, collider: false, shadow: false });
 plat('Upper deck', 0, 5.4, -68.5, 6, 5);
 const lift = plat('Lift', 0, 5.4, -73.5, 3, 3, 0.4, '#3dfa9a', { body: 'kinematic', tags: ['platform'] });
 script(w, lift, 'Mover', { offset: [0, 4.2, 0], period: 2.6, pause: 1.4 });
@@ -170,14 +172,14 @@ app.onFrame.add((dt) => {
   if (before < 0.05 && doorOpen >= 0.05) app.audio?.synth('door', { at: new THREE.Vector3(0, 3, -56), volume: 0.6 });
   w.get(door, Transform)!.position[1] = doorY0 + doorOpen * 3.6;
   // the jump pad
-  if (Math.hypot(pos.x, pos.z + 63) < 0.95 && Math.abs(pos.y - 0.9 - 1.8) < 0.3 && s.body.velocity.y <= 0.5) {
+  if (Math.hypot(pos.x, pos.z + 64.6) < 0.95 && Math.abs(pos.y - 0.9 - 1.8) < 0.3 && s.body.velocity.y <= 0.5) {
     s.body.velocity.y = 13.5;
     s.body.airTime = 1;
     app.audio?.synth('jump', { pitch: 1.6, volume: 0.5 });
-    w.get(pad, MeshRenderer)!.emissiveIntensity = 6;
+    w.get(pad, MeshRenderer)!.emissiveIntensity = 3; // was 6: with the camera close it washed the screen green
   }
   const pm = w.get(pad, MeshRenderer)!;
-  pm.emissiveIntensity = Z.damp(pm.emissiveIntensity, 2.2, 4, dt);
+  pm.emissiveIntensity = Z.damp(pm.emissiveIntensity, 1.2, 4, dt);
   // the crate fell off the level: put it back on its ledge
   const ct = w.get(crate, Transform)!;
   if (ct.position[1] < -6) {

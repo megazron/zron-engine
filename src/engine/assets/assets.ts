@@ -4,6 +4,7 @@ import { DRACOLoader } from 'three/examples/jsm/loaders/DRACOLoader.js';
 import { KTX2Loader } from 'three/examples/jsm/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/examples/jsm/utils/SkeletonUtils.js';
+import { proceduralTexture } from '../game/textures';
 
 export type AssetKind = 'gltf' | 'texture' | 'audio' | 'json' | 'binary';
 
@@ -24,6 +25,7 @@ export interface Progress {
 
 export function kindOf(url: string): AssetKind {
   const u = url.split('?')[0].toLowerCase();
+  if (u.startsWith('proc:')) return 'texture';
   if (u.endsWith('.glb') || u.endsWith('.gltf')) return 'gltf';
   if (/\.(png|jpe?g|webp|avif|ktx2|gif)$/.test(u)) return 'texture';
   if (/\.(mp3|ogg|wav|m4a|opus|webm)$/.test(u)) return 'audio';
@@ -92,6 +94,8 @@ export class AssetManager {
       case 'gltf':
         return this.gltf.loadAsync(real);
       case 'texture': {
+        // procedural textures (proc:grass...) are drawn, not downloaded
+        if (url.startsWith('proc:')) return proceduralTexture(url);
         if (url.toLowerCase().endsWith('.ktx2')) {
           if (!this.ktx2) throw new Error('KTX2 needs a renderer: call attachRenderer first');
           return this.ktx2.loadAsync(real);

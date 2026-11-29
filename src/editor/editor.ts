@@ -19,6 +19,8 @@ export interface Project {
   name: string;
   scene: SceneData;
   scripts: Record<string, string>;
+  /** The game spec the scene was built from (Text to Game projects only). */
+  spec?: Z.GameSpec;
 }
 
 /**
@@ -33,6 +35,8 @@ export class Editor {
   playing = false;
   name = 'Untitled';
   scripts: Record<string, string> = {};
+  /** Game spec of a Text to Game project. */
+  spec: Z.GameSpec | undefined;
   assets: ProjectAsset[] = [];
   readonly listeners = new Map<string, Set<() => void>>();
   private undoStack: string[] = [];
@@ -400,7 +404,9 @@ export class Editor {
 
   // ---------------- project ----------------
   project(): Project {
-    return { format: 'zron-project', version: 1, name: this.name, scene: this.playSnapshot ? JSON.parse(this.playSnapshot) : this.scene(), scripts: { ...this.scripts } };
+    const p: Project = { format: 'zron-project', version: 1, name: this.name, scene: this.playSnapshot ? JSON.parse(this.playSnapshot) : this.scene(), scripts: { ...this.scripts } };
+    if (this.spec) p.spec = this.spec;
+    return p;
   }
 
   /** Runs every project script (they call zron.defineScript). Running one again hot-swaps it. */
@@ -419,6 +425,7 @@ export class Editor {
     if (this.playing) this.stop();
     this.name = p.name;
     this.scripts = { ...(p.scripts ?? {}) };
+    this.spec = p.spec;
     this.runScripts();
     this.restore(p.scene, false);
     this.clearHistory();

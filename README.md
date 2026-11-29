@@ -26,11 +26,13 @@ This is **v0.1**. It is young and solo-built, it is not a replacement for the la
 - **Shader prewarm**: compiles every material, shadow and post program behind the loading screen, so the first new effect does not freeze the game.
 - **Saves** with slots, versions and migrations; **scripting** with hot reload; **performance tools** (F3): frame-time graph, draw calls and triangles, and a long-frame log that names the cause.
 - **Editor**: hierarchy, inspector, asset browser, move/rotate/scale gizmos, undo/redo, play mode in the same tab, projects saved in IndexedDB and exported as one file, and one-click builds to a static zip.
-- **CLI**: `zron new`, `zron dev`, `zron build`, on top of Vite.
+- **CLI**: `zron new`, `zron dev`, `zron build`, `zron gen`, on top of Vite.
+- **Text to Game**: describe a game ("a fox collects glowing berries in a misty forest before nightfall, avoid wolves") and get a playable project you can then edit. A declarative [game spec](https://megazron.github.io/zron-engine/docs/text-to-game.html) is filled in by a rule-based reader of your words that runs in your browser (free, no account, no key; it asks a few questions when something essential is unclear), validated against a closed schema, and built from a template library of genres, controls, primitive-built looks and safe behaviours. It never runs generated code, and it does not invent new kinds of games.
 
 ## Try it
 
 - Open the [editor](https://megazron.github.io/zron-engine/editor/) and press Play.
+- Make a game from a sentence: the [Text to Game demo](https://megazron.github.io/zron-engine/#text-to-game), or **Text to Game** in the editor toolbar, or `npx zron gen "a kart race around a snowy track"`.
 - Play [The Courtyard](https://megazron.github.io/zron-engine/samples/courtyard/) and [The Vault](https://megazron.github.io/zron-engine/samples/vault/), the two sample games.
 
 ## Use it

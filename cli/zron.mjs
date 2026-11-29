@@ -4,6 +4,7 @@
 //   zron dev [dir] [--port 5173]          dev server with hot reload (scripts swap in place)
 //   zron build [dir] [--out dist]         static web bundle for any host
 //   zron preview [dir]                     serve a finished build
+//   zron gen "prompt" [--out dir]          text to game (offline): a game spec + an editor project file
 import { cpSync, existsSync, mkdirSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { dirname, join, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -30,6 +31,7 @@ function help() {
   ${c.b('zron dev')} [dir]         run the dev server (hot reload)   --port 5173 --host
   ${c.b('zron build')} [dir]       build a static web bundle         --out dist --base ./
   ${c.b('zron preview')} [dir]     serve the built bundle            --port 4173
+  ${c.b('zron gen')} "prompt"      text to game (offline)            --out dir --spec file
   ${c.b('zron version')}
 
   Docs: ${pkg.homepage}docs/
@@ -102,6 +104,7 @@ async function main() {
     console.log(`\n  made ${c.b(name)}\n\n  next:\n    cd ${name}\n    npm install\n    npx zron dev\n`);
     return;
   }
+  if (cmd === 'gen') return gen();
   const root = resolve(positional[0] ?? '.');
   const vite = await import('vite');
   if (cmd === 'dev') {
@@ -127,6 +130,41 @@ async function main() {
   }
   help();
   process.exitCode = 1;
+}
+
+/** Text to game. Loads the generator from the engine's TypeScript source through Vite (no build step needed). */
+async function gen() {
+  const prompt = positional.join(' ').trim();
+  const specFile = flag('spec');
+  if (!prompt && !specFile) throw new Error('usage: zron gen "a fox collects berries in a misty forest" [--out dir] [--spec file.json]');
+  const vite = await import('vite');
+  const server = await vite.createServer({ root: pkgRoot, configFile: false, logLevel: 'error', server: { middlewareMode: true, hmr: false, watch: null }, appType: 'custom', optimizeDeps: { noDiscovery: true, include: [] } });
+  try {
+    const G = await server.ssrLoadModule(join(pkgRoot, 'src/engine/game/index.ts'));
+    let spec, notes = [], repairs = [];
+    if (specFile) {
+      const v = G.validateSpec(JSON.parse(readFileSync(resolve(specFile), 'utf8')));
+      spec = v.spec; repairs = v.repairs;
+    } else {
+      const r = G.generateOffline(prompt);
+      spec = r.spec; notes = r.notes; repairs = r.repairs;
+    }
+    const p = G.buildProject(spec);
+    const slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'game';
+    const out = resolve(flag('out', slug));
+    mkdirSync(out, { recursive: true });
+    const { repairs: _r, ...project } = p;
+    writeFileSync(join(out, 'game.spec.json'), JSON.stringify(p.spec, null, 2) + '\n');
+    writeFileSync(join(out, slug + '.zron.json'), JSON.stringify(project) + '\n');
+    banner();
+    console.log(`\n  ${c.g(p.name)}  ${c.d(G.objectiveText(p.spec))}`);
+    for (const n of notes) console.log(c.d('  - ' + n));
+    for (const n of [...repairs, ...p.repairs]) console.log(c.d('  ~ repaired: ' + n));
+    console.log(`\n  wrote ${c.b(join(out, 'game.spec.json'))}\n        ${c.b(join(out, slug + '.zron.json'))} (${p.scene.entities.length} entities)`);
+    console.log(`\n  open the editor (${pkg.homepage}editor/), Project > Import project file, pick the .zron.json, press Play.\n`);
+  } finally {
+    await server.close();
+  }
 }
 
 main().catch((e) => {

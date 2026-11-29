@@ -26,6 +26,7 @@ const P: Record<string, string> = {
   upload: '<path d="M12 20V9M7 14l5-5 5 5M5 4h14"/>',
   build: '<path d="M14.5 4.5a4 4 0 0 0-5 5L4 15l5 5 5.5-5.5a4 4 0 0 0 5-5L17 12l-5-5z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',
+  spark: '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
   globe: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c3 3 3 14 0 17M12 3.5c-3 3-3 14 0 17"/>',
   perf: '<path d="M3 17h3l3-8 4 10 3-6h5"/>',
   new: '<path d="M6 3h8l4 4v14H6z"/><path d="M12 11v6M9 14h6"/>',

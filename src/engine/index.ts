@@ -29,3 +29,4 @@ export * from './scripting/builtin';
 export * from './perf/perf';
 export * from './math';
 export const VERSION = '0.1.0';
+export * from './game/index';

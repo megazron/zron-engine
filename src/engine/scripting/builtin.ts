@@ -11,6 +11,10 @@ import { createRobot } from '../animation/character';
 import type { AudioEngine } from '../audio/audio';
 import { clamp, damp, dampAngle } from '../math';
 import { Light, MeshRenderer, Script, Transform } from '../components';
+import { gameState, botSteer } from '../game/state';
+import { Look } from '../game/look-system';
+import { registerControllers } from '../game/controllers';
+import { registerActors } from '../game/actors';
 
 /**
  * Built-in scripts that ship with the engine and show up in the editor's script list.
@@ -98,6 +102,9 @@ export function registerBuiltinScripts() {
   });
 
   defineScript('ThirdPerson', thirdPerson);
+  // the game kit: controllers and the scripts text-to-game specs are built from
+  registerControllers();
+  registerActors();
 }
 
 interface TPState {
@@ -152,8 +159,12 @@ const thirdPerson = {
       platform: 0, platformPos: new THREE.Vector3(), camPos: new THREE.Vector3(), spawn: p.clone(), airPeak: p.y,
     };
     ctx.state.tp = st;
-    // the robot replaces any MeshRenderer shape on the player entity
+    gameState(ctx.world).player = { entity: ctx.entity, body, spawn: st.spawn, yaw: () => st.yaw };
+    // the robot replaces any MeshRenderer shape on the player entity (a Look other than 'robot' is used instead of it)
     ctx.world.remove(ctx.entity, MeshRenderer);
+    const look = ctx.world.get(ctx.entity, Look);
+    if (look && look.kind === 'robot') ctx.world.remove(ctx.entity, Look);
+    ctx.state.ownLook = !!(look && look.kind !== 'robot');
     if (ctx.props.pointerLock) {
       const canvas = r.canvas;
       ctx.state.lock = () => { if (document.pointerLockElement !== canvas) canvas.requestPointerLock?.()?.catch?.(() => {}); };
@@ -177,30 +188,38 @@ const thirdPerson = {
       st.platformPos.copy(pp);
     }
     st.platform = plat;
-    // movement relative to the camera
-    const mx = input.axis('moveX'), my = input.axis('moveY');
+    // movement relative to the camera (or from the bot / nothing while a title card is up)
+    const g = gameState(ctx.world);
+    let mx = g.playing ? input.axis('moveX') : 0, my = g.playing ? input.axis('moveY') : 0;
+    let run = g.playing && input.held('sprint'), jumpPress = g.playing && input.pressed('jump'), jumpHeld = g.playing && input.held('jump');
+    let dir: THREE.Vector3;
+    if (g.playing && g.autopilot) {
+      const b = botSteer(ctx.world, g, st.body.position, dt, ctx.entity);
+      dir = b.dir; mx = 0; my = 1; run = b.run; jumpPress = b.jump; jumpHeld = b.jump || st.body.velocity.y > 0;
+    } else {
+      const fwd = new THREE.Vector3(-Math.sin(st.yaw), 0, -Math.cos(st.yaw));
+      const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
+      dir = fwd.multiplyScalar(my).add(right.multiplyScalar(mx));
+      if (dir.lengthSq() > 1e-4) dir.normalize();
+    }
     const len = Math.min(1, Math.hypot(mx, my));
-    const fwd = new THREE.Vector3(-Math.sin(st.yaw), 0, -Math.cos(st.yaw));
-    const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
-    const dir = fwd.multiplyScalar(my).add(right.multiplyScalar(mx));
-    if (dir.lengthSq() > 1e-4) dir.normalize();
-    const target = len * (input.held('sprint') ? P.runSpeed : P.walkSpeed * (len > 0.85 ? 1.35 : 1));
+    const target = len * g.speedMul * (run ? P.runSpeed : P.walkSpeed * (len > 0.85 ? 1.35 : 1));
     st.speed = damp(st.speed, target, st.body.grounded ? 10 : 3, dt);
     if (len > 0.05) st.facing = dampAngle(st.facing, Math.atan2(dir.x, dir.z), 12, dt);
     const v = st.body.velocity;
     const hv = new THREE.Vector3(Math.sin(st.facing), 0, Math.cos(st.facing)).multiplyScalar(st.speed);
     v.x = hv.x; v.z = hv.z;
     // jumping: buffered presses and coyote time make it forgiving
-    if (input.pressed('jump')) st.jumpBuffer = 0.14;
+    if (jumpPress) st.jumpBuffer = 0.14;
     st.jumpBuffer -= dt;
-    if (st.jumpBuffer > 0 && st.body.airTime < 0.12 && v.y <= 0.5) {
-      v.y = P.jump;
+    if (P.jump > 0 && st.jumpBuffer > 0 && st.body.airTime < 0.12 && v.y <= 0.5) {
+      v.y = P.jump * g.jumpMul;
       st.jumpBuffer = 0;
       st.body.airTime = 1;
       (ctx.world.services.get('audio') as AudioEngine | undefined)?.synth('jump', { volume: 0.25 });
       ctx.world.emit('player:jump');
     }
-    if (!input.held('jump') && v.y > 2) v.y = damp(v.y, 2, 12, dt);
+    if (!jumpHeld && v.y > 2) v.y = damp(v.y, 2, 12, dt);
     st.body.move(dt, -P.gravity, carry);
     const pos = st.body.position;
     if (!st.body.grounded) st.airPeak = Math.max(st.airPeak, pos.y);
@@ -224,7 +243,7 @@ const thirdPerson = {
     const physics = ctx.get<Physics>('physics');
     const sync = ctx.get<RenderSync>('sync');
     // attach the robot once the entity has a scene node
-    if (!st.robot) {
+    if (!st.robot && !ctx.state.ownLook) {
       const obj = sync.object(ctx.entity);
       if (obj) {
         st.robot = createRobot({ glow: ctx.props.glow });
@@ -260,8 +279,10 @@ const thirdPerson = {
         st.stepPhase = ph;
       }
     }
-    // orbit camera
-    st.yaw -= input.axis('lookX') * (input.lastDevice === 'gamepad' ? 2.6 * dt : 0.02);
+    // orbit camera (the bot turns it to look where it walks)
+    const gs = gameState(ctx.world);
+    if (gs.autopilot && gs.playing && st.speed > 0.5) st.yaw = dampAngle(st.yaw, st.facing + Math.PI, 2.5, dt);
+    if (gs.playing) st.yaw -= input.axis('lookX') * (input.lastDevice === 'gamepad' ? 2.6 * dt : 0.02);
     st.pitch = clamp(st.pitch + input.axis('lookY') * (input.lastDevice === 'gamepad' ? 1.8 * dt : 0.015), -0.35, 1.1);
     st.dist = clamp(st.dist + input.wheel * 0.6, 2.2, 10);
     const head = new THREE.Vector3(p.x, p.y + 0.55, p.z);

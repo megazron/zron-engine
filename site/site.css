@@ -108,3 +108,32 @@ footer img { height: 22px; opacity: .8; }
   nav.top .links { gap: 14px; font-size: 13px; }
 }
 @media (max-width: 560px) { .grid, .road { grid-template-columns: 1fr; } nav.top .links a.hide-sm { display: none; } }
+
+.tg-demo { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: stretch; }
+.tg-in { display: flex; flex-direction: column; gap: 12px; }
+.tg-in textarea { width: 100%; background: var(--panel); border: 1px solid var(--line2); border-radius: 12px; color: var(--text); padding: 12px 14px; font: 15px/1.5 inherit; resize: vertical; min-height: 96px; }
+.tg-in textarea:focus { outline: none; border-color: #2bb8ff; }
+.tg-in .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.tg-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.tg-chips button { background: var(--panel); border: 1px solid var(--line2); border-radius: 16px; padding: 4px 11px; color: var(--muted); font: 12.5px inherit; cursor: pointer; }
+.tg-chips button:hover { color: var(--text); border-color: #2bb8ff; }
+.tg-small { color: var(--muted); font-size: 13px; margin: 0; }
+.tg-frame { position: relative; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--line2); background: #0a0e16; }
+.tg-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
+.tg-ph { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); padding: 20px; text-align: center; }
+@media (max-width: 900px) { .tg-demo { grid-template-columns: 1fr; } }
+
+/* ---------- v0.2 look: near-black, frosted glass, one green accent ---------- */
+:root { --void: #040605; --panel: rgba(14, 19, 16, 0.6); --panel2: rgba(255, 255, 255, 0.045); --line: rgba(255, 255, 255, 0.07); --line2: rgba(255, 255, 255, 0.12); --text: #e8efeb; --muted: #94a39b; --dim: #66736c; --ion: #3dfa9a; }
+body { background: radial-gradient(1200px 600px at 70% -10%, rgba(61, 250, 154, 0.06), transparent 60%), var(--void); }
+a { color: var(--volt); }
+nav.top { background: rgba(4, 6, 5, 0.6); backdrop-filter: blur(18px) saturate(140%); -webkit-backdrop-filter: blur(18px) saturate(140%); border-bottom: 1px solid var(--line); }
+.btn { background: var(--panel2); border-color: var(--line2); backdrop-filter: blur(12px); }
+.btn:hover { border-color: rgba(61, 250, 154, 0.5); background: rgba(61, 250, 154, 0.06); }
+.btn.primary { background: var(--volt); color: #03130b; }
+.btn:focus-visible, a:focus-visible, textarea:focus-visible, button:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
+.sample, .card, .honest, pre.code, .tg-in textarea, .tg-frame { background: var(--panel) !important; backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line) !important; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.35); }
+.honest { background: linear-gradient(135deg, rgba(61, 250, 154, 0.06), rgba(61, 250, 154, 0.02)) !important; }
+.tg-in textarea:focus { border-color: var(--volt) !important; }
+.tg-chips button:hover { border-color: var(--volt); }
+.docs aside a.on { color: var(--volt); }

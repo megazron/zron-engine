@@ -1,0 +1,124 @@
+import * as THREE from 'three';
+import type { Entity, World } from '../ecs/world';
+import type { CharacterBody, Physics } from '../physics/physics';
+
+/** What a player controller tells the game rules about itself. */
+export interface PlayerHandle {
+  entity: Entity;
+  body: CharacterBody;
+  /** Where to put the player after a hit or a fall. */
+  spawn: THREE.Vector3;
+  /** Camera yaw in radians (for the HUD compass). */
+  yaw(): number;
+}
+
+/** Per-world game state shared by the built-in game scripts (service name `game`). */
+export interface GameState {
+  player: PlayerHandle | null;
+  /** Multipliers set by powerups. */
+  speedMul: number;
+  jumpMul: number;
+  /** False until the title card is dismissed (and after the game ends): controllers ignore input then. */
+  playing: boolean;
+  /** When true, a simple bot drives the player towards the objectives (tests, demos, recordings). */
+  autopilot: boolean;
+  /** Seconds left of invulnerability after a hit. */
+  safe: number;
+  /** World positions the compass and the bot head for, best first. */
+  objectives: THREE.Vector3[];
+  /** Enemy positions the bot keeps away from. */
+  threats: THREE.Vector3[];
+  /** Hazard positions near the player (the bot steers round or jumps over them). */
+  hazards: THREE.Vector3[];
+  /** Room grid of a `rooms` layout, so the bot can go through doorways. */
+  rooms?: { n: number; R: number } | null;
+  /** 'side' worlds are played on the X axis only. */
+  layout: 'open' | 'side';
+}
+
+export function gameState(world: World): GameState {
+  let g = world.services.get('game') as GameState | undefined;
+  if (!g) {
+    g = { player: null, speedMul: 1, jumpMul: 1, playing: true, autopilot: false, safe: 0, objectives: [], threats: [], hazards: [], layout: 'open' };
+    world.services.set('game', g);
+  }
+  return g;
+}
+
+export const SPEED_TABLE = { slow: { walk: 3.0, run: 4.6 }, normal: { walk: 4.2, run: 6.6 }, fast: { walk: 5.4, run: 8.2 } };
+
+interface BotMemory { last: THREE.Vector3; stuck: number; side: number; t: number; jumpT: number }
+const bots = new WeakMap<object, BotMemory>();
+
+/**
+ * The bot: given the player's position, a world-space direction (xz, unit) to walk, whether to jump, and
+ * whether to run. It heads for the nearest objective, steers round obstacles it can see with a ray, keeps
+ * away from close threats when there is nothing to collect, and jumps when stuck or when the floor ahead
+ * ends (side-scrolling worlds). It is deliberately simple: good enough to prove a level can be finished.
+ */
+export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: number, exclude: Entity): { dir: THREE.Vector3; jump: boolean; run: boolean } {
+  const physics = world.services.get('physics') as Physics | undefined;
+  let m = bots.get(g);
+  if (!m) { m = { last: pos.clone(), stuck: 0, side: 1, t: 0, jumpT: 0 }; bots.set(g, m); }
+  m.t += dt;
+  m.jumpT -= dt;
+  let target = g.objectives[0];
+  // rooms: head for the doorway towards the target's room (every inner wall has a door in its middle)
+  if (target && g.rooms) {
+    const { n, R } = g.rooms, half = (n * R) / 2;
+    const cell = (v: number) => Math.max(0, Math.min(n - 1, Math.floor((v + half) / R)));
+    const ci = cell(pos.x), cj = cell(pos.z), ti = cell(target.x), tj = cell(target.z);
+    const centre = (i: number) => -half + (i + 0.5) * R;
+    if (ci !== ti) target = new THREE.Vector3(-half + (ci + (ti > ci ? 1 : 0)) * R + (ti > ci ? 1.5 : -1.5), target.y, centre(cj));
+    else if (cj !== tj) target = new THREE.Vector3(centre(ci), target.y, -half + (cj + (tj > cj ? 1 : 0)) * R + (tj > cj ? 1.5 : -1.5));
+    // line up with the doorway before going through it
+    if ((ci !== ti && Math.abs(pos.z - centre(cj)) > 1.0) || (ci === ti && cj !== tj && Math.abs(pos.x - centre(ci)) > 1.0)) {
+      const wallX = ci !== ti, door = wallX ? new THREE.Vector3(target.x - (ti > ci ? 2.5 : -2.5), target.y, centre(cj)) : new THREE.Vector3(centre(ci), target.y, target.z - (tj > cj ? 2.5 : -2.5));
+      target = door;
+    }
+  }
+  const dir = new THREE.Vector3();
+  if (target) dir.set(target.x - pos.x, 0, target.z - pos.z);
+  else dir.set(-pos.x, 0, -pos.z); // drift back to the middle
+  for (const t of g.threats) {
+    const d = new THREE.Vector3(pos.x - t.x, 0, pos.z - t.z);
+    const l = d.length();
+    if (l < 5 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 1.2 : 3) * (5 - l));
+  }
+  for (const h of g.hazards) {
+    const d = new THREE.Vector3(pos.x - h.x, 0, pos.z - h.z);
+    const l = d.length();
+    if (g.layout !== 'side' && l < 2.6 && l > 0.01) dir.addScaledVector(d.normalize(), 2.6 - l);
+  }
+  if (g.layout === 'side') { dir.z = 0; dir.x = Math.sign(dir.x || 1); }
+  if (dir.lengthSq() < 0.01) dir.set(1, 0, 0);
+  dir.normalize();
+  let jump = false;
+  if (physics) {
+    const eye = new THREE.Vector3(pos.x, pos.y - 0.4, pos.z);
+    const hit = physics.raycast(eye, dir, 1.4, exclude);
+    if (hit && !(target && hit.distance > eye.distanceTo(target))) {
+      if (g.layout === 'side') jump = true;
+      else dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), m.side * 1.2);
+    }
+    if (g.layout === 'side') {
+      // jump over gaps: no floor a little ahead
+      const ahead = new THREE.Vector3(pos.x + dir.x * 1.4, pos.y, pos.z);
+      if (!physics.raycast(ahead, new THREE.Vector3(0, -1, 0), 3.5, exclude)) jump = true;
+      if (target && target.y > pos.y + 0.8 && Math.abs(target.x - pos.x) < 4) jump = true;
+      // hop over hazards and enemies just ahead
+      for (const h of [...g.hazards, ...g.threats]) { const dx = (h.x - pos.x) * dir.x; if (dx > 0.2 && dx < 2.4 && Math.abs(h.y - (pos.y - 0.9)) < 1.2) jump = true; }
+    }
+  }
+  // stuck: nudge sideways and hop
+  if (m.t > 1.2) {
+    if (m.last.distanceTo(pos) < 0.5 && target) { m.stuck++; m.side = -m.side; jump = true; }
+    else m.stuck = 0;
+    m.last.copy(pos);
+    m.t = 0;
+  }
+  if (m.stuck > 1 && g.layout !== 'side') dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), m.side * 1.6);
+  if (jump && m.jumpT > 0) jump = false;
+  if (jump) m.jumpT = 0.5;
+  return { dir, jump, run: true };
+}

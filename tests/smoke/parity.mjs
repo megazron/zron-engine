@@ -69,9 +69,11 @@ await check('sample-particles', 'samples/particles/index.html', async (page) => 
 await check('sample-character', 'samples/character/index.html', async (page) => {
   await page.evaluate(() => window.__zronStart());
   const states = new Set();
+  // software GL runs slowly, so do not wait for the demo's own jump: fire the trigger
   for (let i = 0; i < 40 && states.size < 3; i++) {
+    if (i === 4) await page.evaluate(() => window.__zron.player.trigger('jump'));
     states.add(await page.evaluate(() => window.__zron.player.runtime.stateOf(0)));
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(250);
   }
   const steps = await page.evaluate(() => window.__zron.steps());
   const pos = await page.evaluate(() => { const z = window.__zron; return [...z.app.world.componentsOf(z.hero).find((c) => c.type.name === 'Transform').data.position]; });

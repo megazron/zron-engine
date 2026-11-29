@@ -132,17 +132,17 @@ function jump() {
   vy = 5.2; airborne = true;
   player.set('grounded', false);
 }
-// the demo: a timeline of what the robot does until a key is pressed
-const DEMO: [number, (t: number) => void][] = [
-  [3, () => player.set('speed', 0)],
+// the demo: a timeline of what the robot does until a key is pressed; each step's action runs once when it starts
+const DEMO: [number, () => void][] = [
+  [3, () => { player.set('speed', 0); reach = 0; }],
   [4, () => player.set('speed', 1.6)],
   [3, () => player.set('speed', 4.4)],
-  [0.1, () => jump()],
-  [3, () => player.set('speed', 4.4)],
+  [3, () => jump()],
   [2.5, () => player.set('speed', 1.2)],
   [4, () => { player.set('speed', 0); player.set('wave', true); }],
   [4, () => { player.set('wave', false); reach = 1; }],
 ];
+let demoStep = -1;
 let demoT = 0, yaw = 0, speed = 0;
 const orbPos = new THREE.Vector3();
 app.onFrame.add((dt) => {
@@ -150,12 +150,10 @@ app.onFrame.add((dt) => {
   const t = w.get(hero, Transform)!;
   if (!manual) {
     demoT += dt;
-    let acc = 0, total = DEMO.reduce((s, d) => s + d[0], 0);
-    const k = demoT % total;
-    let step = DEMO[0];
-    for (const d of DEMO) { if (k < acc + d[0]) { step = d; break; } acc += d[0]; }
-    if (step[0] === 0.1) { if (!airborne && k - acc < dt * 1.5) step[1](k); } else step[1](k);
-    if (step !== DEMO[7]) reach = 0;
+    const total = DEMO.reduce((sum, d) => sum + d[0], 0);
+    let k = demoT % total, i = 0;
+    while (k >= DEMO[i][0]) { k -= DEMO[i][0]; i++; }
+    if (i !== demoStep) { demoStep = i; DEMO[i][1](); }
     // turn in a slow circle while moving so the robot stays in the middle
     if (player.get('speed') > 0.1) yaw += dt * (player.get('speed') > 3 ? 0.55 : 0.4);
   } else {

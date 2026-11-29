@@ -621,7 +621,9 @@ export function registerActors() {
       // touch
       if (p && g.safe <= 0) {
         const dy = p.y - pos.y;
-        if (dist < P.radius + 0.45 && dy > -1.5 && dy < (P.flying ? 2.6 : 1.6)) w.emit('game:hit', { reason: 'Caught!', respawn: true });
+        // side view: a walker is only as tall as it looks (about its width), so a jump that clears it is safe
+        const top = P.flying ? 2.6 : g.layout === 'side' ? Math.max(0.9, P.radius * 2) : 1.6;
+        if (dist < P.radius + 0.45 && dy > -1.5 && dy < top) w.emit('game:hit', { reason: 'Caught!', respawn: true });
       }
     },
     destroy(ctx) { ctx.state.off?.(); },

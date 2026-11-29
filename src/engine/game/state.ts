@@ -161,9 +161,14 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
       else if (!isStep(physics, pos, dir, exclude)) dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), m.side * 1.2);
     }
     if (g.layout === 'side') {
-      // jump over gaps: no floor a little ahead
-      const ahead = new THREE.Vector3(pos.x + dir.x * 1.9, pos.y, pos.z);
-      if (!physics.raycast(ahead, new THREE.Vector3(0, -1, 0), 3.5, exclude)) jump = true;
+      const down = new THREE.Vector3(0, -1, 0);
+      const floorAt = (dx: number, depth: number) => !!physics.raycast(new THREE.Vector3(pos.x + dx, pos.y, pos.z), down, depth, exclude);
+      const vy = g.player?.body.velocity.y ?? 0;
+      // coming down past the edge it took off from (a long bounce off an enemy, say) with nothing ahead to land on:
+      // steer back onto that platform instead of dropping into the gap, then jump again from its edge
+      if (vy < -0.5 && !floorAt(0, 1.6) && !floorAt(dir.x * 0.8, 8) && floorAt(-dir.x * 1.2, 4)) dir.x = -dir.x;
+      // jump over gaps: no floor just ahead (close to the edge, so the whole arc is used for the gap)
+      else if (!floorAt(dir.x * 0.9, 3.5)) jump = true;
       if (target && target.y > pos.y + 0.8 && Math.abs(target.x - pos.x) < 4) jump = true;
       // hop over hazards and enemies just ahead
       for (const h of [...g.hazards, ...g.threats]) { const dx = (h.x - pos.x) * dir.x; if (dx > 0.2 && dx < 2.4 && Math.abs(h.y - (pos.y - 0.9)) < 1.2) jump = true; }

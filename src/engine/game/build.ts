@@ -123,9 +123,15 @@ export function buildGame(input: unknown): BuildResult {
     let x = 0, y = 2, z = 0;
     platforms.push({ x: 0, y, z: 0, w: 12 });
     x = 6;
+    // every jump must be makeable from the platform edge at an easy pace (between walk and run): the gap
+    // and the rise are limited by the jump arc (jump speed, gravity 22) with 0.3 m to spare
+    const pace = (SPEEDS[spec.player.speed].walk + SPEEDS[spec.player.speed].run) / 2, jv = side ? 9.2 : 7.6, grav = 22;
+    const arc = (gap: number) => { const t = (gap + 0.3) / pace; return jv * t - (grav / 2) * t * t; };
+    let maxGap = 2;
+    while (maxGap < 3.8 && arc(maxGap + 0.05) > 0.3) maxGap += 0.05;
     for (let i = 1; i < n; i++) {
-      const gap = 2 + r() * 1.8, w = 4 + r() * 6;
-      y = Math.max(0.5, Math.min(9, y + (r() - 0.45) * 3.2));
+      const gap = Math.min(maxGap, 2 + r() * 1.8), w = 4 + r() * 6;
+      y = Math.max(0.5, Math.min(9, y + Math.min((r() - 0.45) * 3.2, arc(gap) - 0.3)));
       if (!side) z = Math.max(-10, Math.min(10, z + (r() - 0.5) * 6));
       platforms.push({ x: x + gap + w / 2, y, z, w });
       x += gap + w;

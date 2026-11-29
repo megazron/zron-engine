@@ -10,7 +10,7 @@ import { blendWeights1D } from '../animation/animation';
 import { createRobot } from '../animation/character';
 import type { AudioEngine } from '../audio/audio';
 import { clamp, damp, dampAngle } from '../math';
-import { MeshRenderer, Transform } from '../components';
+import { Light, MeshRenderer, Script, Transform } from '../components';
 
 /**
  * Built-in scripts that ship with the engine and show up in the editor's script list.
@@ -85,7 +85,14 @@ export function registerBuiltinScripts() {
         const audio = ctx.world.services.get('audio') as AudioEngine | undefined;
         audio?.synth(ctx.props.sound, { at: new THREE.Vector3(...p) });
         ctx.world.emit('pickup', { entity: ctx.entity, value: ctx.props.value });
-        ctx.world.destroy(ctx.entity);
+        // hide it rather than destroy it: removing a light changes the scene's light count, and three.js then
+        // recompiles every lit material (a visible hitch). Lights stay, at zero intensity.
+        for (const d of ctx.world.descendants(ctx.entity)) {
+          const l = ctx.world.get(d, Light);
+          if (l) l.intensity = 0;
+        }
+        ctx.transform.scale = [0, 0, 0];
+        ctx.world.remove(ctx.entity, Script);
       }
     },
   });

@@ -28,6 +28,7 @@ export class PerfMonitor {
   textures = 0;
   frame = 0;
   private lastPrograms = -1;
+  private programIds = new Set<number>();
 
   constructor(readonly size = 240) {
     this.history = new Float32Array(size);
@@ -51,9 +52,19 @@ export class PerfMonitor {
       this.geometries = info.memory.geometries;
       this.textures = info.memory.textures;
     }
-    // a new shader program appearing mid-game is the usual cause of a hitch; say so
-    if (this.lastPrograms >= 0 && this.programs > this.lastPrograms) this.marks.push(`+${this.programs - this.lastPrograms} shader program(s) compiled`);
-    this.lastPrograms = this.programs;
+    // a new shader program appearing mid-game is the usual cause of a hitch; say so. Programs are compared by
+    // id, not count: three.js frees unused programs, so a light-count change can swap programs at a flat count.
+    if (info?.programs) {
+      let fresh = 0;
+      const ids = new Set<number>();
+      for (const p of info.programs as { id: number }[]) {
+        ids.add(p.id);
+        if (this.lastPrograms >= 0 && !this.programIds.has(p.id)) fresh++;
+      }
+      if (fresh) this.marks.push(`+${fresh} shader program(s) compiled`);
+      this.programIds = ids;
+      this.lastPrograms = this.programs;
+    }
     // the first frames always compile; only log after warm-up
     if (ms > this.longFrameMs && this.frame > 3) {
       this.longFrames.push({ at: performance.now(), ms, frame: this.frame, marks: this.marks.slice(), calls: this.calls, programs: this.programs });

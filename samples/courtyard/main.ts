@@ -167,6 +167,9 @@ for (const p of CELLS) {
 block(w, 'Beacon', [0, 1.2, -22], [1, 2.4, 1], { shape: 'cylinder', color: '#1a1d24', metal: 0.9, rough: 0.3 });
 const beaconTop = block(w, 'Beacon light', [0, 2.8, -22], [0.9, 0.9, 0.9], { shape: 'sphere', color: '#000', emissive: '#2bb8ff', glow: 1, collider: false });
 
+// its light exists from the start at zero intensity: adding a light mid-game would recompile every lit material
+const beaconGlow = light(w, 'Beacon glow', [0, 3, -22], { type: 'point', color: '#2bb8ff', intensity: 0, range: 10 });
+
 // ---------------- player ----------------
 const player = w.create('Player');
 w.add(player, Transform, { position: [0, 0.05, 12], rotation: [0, 180, 0] });
@@ -192,7 +195,7 @@ w.on('pickup', () => {
     hud.setTitle('Reach the beacon beyond the north gate');
     const m = w.get(beaconTop, MeshRenderer)!;
     m.emissiveIntensity = 12;
-    light(w, 'Beacon glow', [0, 3, -22], { type: 'point', color: '#2bb8ff', intensity: 14, range: 10 });
+    w.get(beaconGlow, Light)!.intensity = 14;
   }
 });
 app.onFrame.add(() => {

@@ -7,6 +7,8 @@ Press **F3** in any Zron game (or the editor) for the overlay:
 - draw calls, triangles, shader programs, geometries and textures;
 - the last long frames.
 
+Note: a light added or removed mid-game changes the light count, and three.js recompiles every lit material for it. Keep lights in the scene and set their intensity to 0 instead (the built-in `Pickup` script does this).
+
 ## Long-frame log
 
 Every frame over `perf.longFrameMs` (50 ms by default) is logged with what was marked during it:

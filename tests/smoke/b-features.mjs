@@ -16,7 +16,13 @@ async function check(name, path, fn) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
-  page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) errors.push(m.text().slice(0, 400)); });
+  page.on('console', (m) => {
+    if (m.type() !== 'error' || /favicon|404/.test(m.text())) return;
+    // shader logs are long: keep the compiler's ERROR lines, which say what is wrong
+    const t = m.text(), lines = t.split('\n').filter((l) => /ERROR:/.test(l));
+    errors.push(lines.length ? lines.slice(0, 4).join(' / ').slice(0, 600) : t.slice(0, 400));
+  });
+  page.on('pageerror', (e) => { if (e.stack) errors.push(String(e.stack).split('\n').slice(0, 3).join(' <- ').slice(0, 400)); });
   const t0 = Date.now();
   try {
     await page.goto(base + path);

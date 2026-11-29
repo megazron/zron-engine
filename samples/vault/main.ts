@@ -18,9 +18,9 @@ const app = await Z.createApp({
     toneMapping: 'agx',
     exposure: 1.15,
     environment: 'sky',
-    envIntensity: 0.55,
+    envIntensity: 0.8,
     sky: { sun: [150, 40], zenith: '#04050b', horizon: '#1b2a4a', ground: '#030409', sunColor: '#9fc2ff', sunIntensity: 25, sunSize: 0.05 },
-    bloom: { enabled: true, strength: 0.7, radius: 0.6, threshold: 0.85 },
+    bloom: { enabled: true, strength: 0.5, radius: 0.55, threshold: 0.95 },
     msaa: low ? 0 : 4,
     pixelRatio: low ? 0.75 : 1,
     ao: { enabled: quality === 'high', radius: 0.5, intensity: 1 },
@@ -37,7 +37,7 @@ const HAZARD = stripes();
 const WOOD = planks('#9a6a3e', 21);
 
 light(w, 'Moon', [10, 30, 10], { type: 'directional', color: '#a9c6ff', intensity: 1.6, castShadow: true, shadowSize: 60, rot: [-60, 40, 0] });
-light(w, 'Ambient', [0, 10, 0], { type: 'hemisphere', color: '#4060a0', groundColor: '#0a0a12', intensity: 0.5 });
+light(w, 'Ambient', [0, 10, 0], { type: 'hemisphere', color: '#5070b0', groundColor: '#141826', intensity: 1.1 });
 
 type V3 = [number, number, number];
 /** A platform: metal slab with glowing edge strips. `top` is the walkable height. */
@@ -73,7 +73,7 @@ const door = block(w, 'Door', [0, 1.8 + 1.75, -56], [5, 3.5, 0.4], { map: HAZARD
 const doorY0 = 1.8 + 1.75;
 // beyond the door: jump pad up, then a lift to the exit
 plat('Corridor', 0, 1.8, -61, 6, 9);
-const pad = block(w, 'Jump pad', [0, 1.86, -63], [1.8, 0.12, 1.8], { shape: 'cylinder', color: '#000', emissive: '#3dfa9a', glow: 5, collider: false, shadow: false });
+const pad = block(w, 'Jump pad', [0, 1.86, -63], [1.8, 0.12, 1.8], { shape: 'cylinder', color: '#000', emissive: '#3dfa9a', glow: 2.2, collider: false, shadow: false });
 plat('Upper deck', 0, 5.4, -68.5, 6, 5);
 const lift = plat('Lift', 0, 5.4, -73.5, 3, 3, 0.4, '#3dfa9a', { body: 'kinematic', tags: ['platform'] });
 script(w, lift, 'Mover', { offset: [0, 4.2, 0], period: 2.6, pause: 1.4 });
@@ -86,7 +86,7 @@ sound(w, 'Vault air', [0, 6, -40], 'wind', 0.25, 'ambience', 30);
 
 // scenery: distant rings and pillars for scale
 for (let i = 0; i < 5; i++) {
-  const r = block(w, 'Far ring', [(i % 2 ? 1 : -1) * (26 + i * 3), 8 + i * 2, -10 - i * 18], [18, 18, 18], { shape: 'torus', rot: [0, 90, 0], color: '#0c1020', emissive: '#2bb8ff', glow: 0.5 + i * 0.1, collider: false, shadow: false, metal: 0.9, rough: 0.3 });
+  const r = block(w, 'Far ring', [(i % 2 ? 1 : -1) * (42 + i * 4), 10 + i * 2, -10 - i * 18], [18, 18, 18], { shape: 'torus', rot: [0, 90, 0], color: '#0c1020', emissive: '#2bb8ff', glow: 0.3, collider: false, shadow: false, metal: 0.9, rough: 0.3 });
   script(w, r, 'Spin', { speed: [0, 0, 6 + i * 2] });
 }
 for (let i = 0; i < 14; i++) {
@@ -174,10 +174,10 @@ app.onFrame.add((dt) => {
     s.body.velocity.y = 13.5;
     s.body.airTime = 1;
     app.audio?.synth('jump', { pitch: 1.6, volume: 0.5 });
-    w.get(pad, MeshRenderer)!.emissiveIntensity = 14;
+    w.get(pad, MeshRenderer)!.emissiveIntensity = 6;
   }
   const pm = w.get(pad, MeshRenderer)!;
-  pm.emissiveIntensity = Z.damp(pm.emissiveIntensity, 5, 4, dt);
+  pm.emissiveIntensity = Z.damp(pm.emissiveIntensity, 2.2, 4, dt);
   // the crate fell off the level: put it back on its ledge
   const ct = w.get(crate, Transform)!;
   if (ct.position[1] < -6) {

@@ -154,10 +154,10 @@ w.add(guide, Z.Animator, { clip: 'idle', speed: 0.8 });
 // on the terrace, behind the north-east planter, by the fountain, two far corners, above a bench (jump for it)
 const CELLS: [number, number, number][] = [[-12, 2.9, 16], [12, 1.1, -12], [0, 1.25, 5.2], [-15.5, 1.1, -15], [15.5, 1.1, 14], [4.5, 1.65, -7.5]];
 const cells: Entity[] = [];
-const CELL_MAT = new THREE.MeshStandardMaterial({ color: '#04120a', emissive: '#3dfa9a', emissiveIntensity: 8 });
+const CELL_MAT = new THREE.MeshStandardMaterial({ color: '#04120a', emissive: '#3dfa9a', emissiveIntensity: 3.5 });
 Z.registerWarmMaterial(CELL_MAT);
 for (const p of CELLS) {
-  const c = block(w, 'Energy cell', p, [0.45, 0.7, 0.45], { shape: 'capsule', color: '#04120a', emissive: '#3dfa9a', glow: 8, collider: false, shadow: false });
+  const c = block(w, 'Energy cell', p, [0.45, 0.7, 0.45], { shape: 'capsule', color: '#04120a', emissive: '#3dfa9a', glow: 3.5, collider: false, shadow: false });
   script(w, c, 'Pickup', { value: 1 });
   light(w, 'Cell light', [0, 0, 0], { type: 'point', color: '#3dfa9a', intensity: 2.5, range: 3, parent: c });
   cells.push(c);

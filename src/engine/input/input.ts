@@ -218,7 +218,9 @@ export function addTouchControls(input: Input, parent: HTMLElement, buttons: { n
   if (typeof window === 'undefined' || !('ontouchstart' in window || navigator.maxTouchPoints > 0)) return null;
   const root = document.createElement('div');
   root.className = 'zron-touch';
-  root.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:20';
+  // hidden until the screen is actually touched: touch-capable laptops used with a mouse should not see it
+  root.style.cssText = 'position:absolute;inset:0;pointer-events:none;z-index:20;display:none';
+  window.addEventListener('touchstart', () => (root.style.display = ''), { once: true, passive: true });
   const base = document.createElement('div');
   base.style.cssText = 'position:absolute;width:120px;height:120px;border-radius:50%;border:2px solid rgba(255,255,255,.35);display:none;pointer-events:none';
   const knob = document.createElement('div');

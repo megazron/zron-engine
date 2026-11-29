@@ -13,7 +13,7 @@ const GAMES = [
   ['platformer', 40, (s) => s.coins > 0 || s.score > 0, (s) => `score ${s.score}, coins ${s.coins}, lives ${s.lives}, time ${s.time.toFixed(0)} s, over ${s.over}`],
   ['arena', 30, (s) => s.score > 0, (s) => `score ${s.score}, wave ${s.wave}, hearts ${s.hearts}`],
   ['topple', 40, (s) => s.shots < 3 || s.level > 0, (s) => `level ${s.level + 1}, shots left ${s.shots}, score ${s.score}, state ${s.state}`],
-  ['racer', 40, (s) => s && s.gate > 0, (s) => s ? `lap ${s.lap}, gate ${s.gate}/${s.totalGates}, phase ${s.phase}` : 'no rules'],
+  ['racer', 40, (s) => s && (s.gate > 0 || s.lap > 1), (s) => s ? `lap ${s.lap}, gate ${s.gate}/${s.totalGates}, phase ${s.phase}` : 'no rules'],
   ['explore', 20, () => true, () => 'ran'],
   ['generated', 25, () => true, () => 'ran'],
 ];

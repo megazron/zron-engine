@@ -28,10 +28,10 @@ for (let i = 0; i < PROMPTS.length; i++) {
     const r = await page.evaluate((prompt) => {
       const z = window.__zron;
       const n = z.loadSpec(prompt);
-      const goal = z.app.world.services.get('game-rules');
       // render one frame so looks, materials and textures are made
       z.app.frame(performance.now());
       const idle = z.simulate(10);
+      const goal = z.app.world.services.get('game-rules');
       const s1 = z.status();
       const scriptErr = z.app.scripts.errors.map((e) => e.script + ': ' + String(e.error).slice(0, 120));
       // bot: from a fresh copy of the same game
@@ -41,7 +41,7 @@ for (let i = 0; i < PROMPTS.length; i++) {
       const s2 = z.status();
       z.autopilot(false);
       z.app.frame(performance.now());
-      return { n, idle, s1, run, s2, scriptErr, rules: !!goal, goal: z.app.world.services.get('game-rules') ? null : 'missing' };
+      return { n, idle, s1, run, s2, scriptErr, rules: !!goal };
     }, p);
     const errs = errors.slice(e0);
     if (r.scriptErr.length || errs.length) throw new Error('errors: ' + [...r.scriptErr, ...errs].slice(0, 3).join(' | '));

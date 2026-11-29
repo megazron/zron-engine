@@ -23,6 +23,17 @@
 - **Nested prefabs**: prefabs inside a prefab are stored as references with their root overrides; `updatePrefabInstances(world, name)` rebuilds every instance after a prefab changes, nested ones included.
 - Race laps in `GameRules`; `hostUi` lets a host page show the menus instead of the rule's own cards. New synth sounds: hit, zap, boom, bounce, lose, select.
 
+- Docs search: every docs page has a search box (press `/`); the index is built from the Markdown with the docs, matched in the page.
+- Side view games: landing on a walking enemy from above defeats it and bounces the player.
+
+### Fixed
+- A game loaded into the same world after another one inherited its state: the side-view layout, the room grid and the bot's memory of skipped targets carried over, so after a side-scroller every later game was played on one axis (the bot won the first game and collected nothing after it). Each game now starts clean (`resetGameState`, `resetBot`).
+- The bot turned away from stair steps as if they were walls; it now walks up them.
+- Side view: walking enemies that chased the player walked off their platform into the air; they now stay on their own platform or stretch of ground.
+- Topple: an orb knocked down to the floor still counted as standing.
+- Pixel Run: two platforms hung low over gaps, so a jump hit the platform and fell short; moved.
+- Bug Swarm: sprites were small for the screen; enlarged with matching hit sizes.
+
 ### Changed
 - The bot walks straight along its steering direction and slows down near what it is heading for (it used to circle small pickups). Shooting enemies wait a few seconds before their first shot and fire less often.
 - New look for the editor, site and docs: near-black, frosted-glass panels floating over a full-window viewport, one green accent, visible keyboard focus. Optional light theme. Panels collapse (Alt+1, Alt+2, Alt+3).

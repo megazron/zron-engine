@@ -604,8 +604,20 @@ export function registerActors() {
           break;
         }
       }
+      // side view: walkers stay on their own platform or stretch of ground (they used to walk off into the air)
+      if (target && g.layout === 'side' && !P.flying) target.x = clamp(target.x, S.home.x - Math.max(0.6, P.range), S.home.x + Math.max(0.6, P.range));
       if (target) moveTowards(ctx, pos, target, speed, dt, P.flying || g.layout === 'side');
       ctx.transform.rotation[1] = (S.face * 180) / Math.PI;
+      // side view: landing on a walker from above defeats it and bounces the player
+      if (p && g.layout === 'side' && !P.flying && g.player) {
+        const dy = p.y - pos.y, vy = g.player.body.velocity.y;
+        if (Math.abs(p.x - pos.x) < P.radius + 0.5 && dy > 0.3 && dy < 1.7 && vy < -0.5) {
+          g.player.body.velocity.y = 9;
+          w.emit('game:defeat', { entity: ctx.entity, value: P.value });
+          S.dying = 0.35;
+          return;
+        }
+      }
       // touch
       if (p && g.safe <= 0) {
         const dy = p.y - pos.y;

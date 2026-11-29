@@ -32,9 +32,9 @@ const ROWS = [
   '                                    o o o                         <=====>                                   o o o',
   '                                   <=====>                                          o   o                  <=====>',
   '                                                       o o                         SSS SSS',
-  '                        o o                           <===>                                                          o o F',
-  '              o o o    <===>        s                         BBBBB                    s           o o o            <===>  SS',
-  '            <=======>              <=====>          C                      ^^^      <=====>       <=====>      C           SS',
+  '                        o o         s                 <===>                                                          o o F',
+  '    o o o              <===>       <=====>                    BBBBB                    s           o o o            <===>  SS',
+  '  <=======>                                         C                      ^^^      <=====>       <=====>      C           SS',
   '                                             <=========>     k      <=========>                                    SS      SS',
   '  @     b                f   s        k     #############  k k  b  ###########    ^^^^  f     s     b   f  k   ###########SS  f',
   '<==============>   <================>  <====#############=========###########=============================================SS====>',
@@ -215,7 +215,8 @@ function botDrive(p: THREE.Vector3, b: Z.CharacterBody) {
   const spikes = [1, 2].some((k) => T.data[(H - 1 - Math.floor(foot + 0.2)) * T.width + Math.floor(p.x + k)] === TILE.spikes || T.data[r * T.width + Math.floor(p.x + k)] === TILE.spikes);
   const slime = slimes.some((s) => w.isEnabled(s.e) && s.dead <= 0 && (() => { const t = w.get(s.e, Transform)!.position; return t[0] - p.x > 0.4 && t[0] - p.x < 2.4 && Math.abs(t[1] - foot) < 1; })());
   if (b.grounded && (gap || wall || spikes || slime)) d.jump = true;
-  d.held = !b.grounded && b.velocity.y > 0;
+  // hold jump through the whole rise: releasing it on the first step (still grounded) cut every jump to a short hop
+  d.held = d.jump || (!b.grounded && b.velocity.y > 0);
 }
 
 // ---------------------------------------------------------------- go

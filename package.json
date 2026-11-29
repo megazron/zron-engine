@@ -34,7 +34,7 @@
     "docs:api": "typedoc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "smoke": "node tests/smoke/smoke.mjs && node tests/smoke/textgame.mjs && node tests/smoke/parity.mjs",
+    "smoke": "node tests/smoke/smoke.mjs && node tests/smoke/textgame.mjs && node tests/smoke/parity.mjs && node tests/smoke/examples.mjs",
     "prepare": "node tools/prepare.mjs",
     "build:site": "node tools/copy-libs.mjs && node tools/build-docs.mjs && vite build"
   },

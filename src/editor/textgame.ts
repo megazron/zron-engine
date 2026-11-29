@@ -216,6 +216,8 @@ export class TextToGamePanel {
     go.onclick = () => { this.qBox.replaceChildren(); done(qs); };
     skip.onclick = () => { this.qBox.replaceChildren(); qs.forEach((q) => (q.choice = 0)); done(qs); };
     this.qBox.append(h('div', { class: 'tg-row' }, go, skip));
+    // the questions sit below the prompt and examples: bring them into view, or they are easy to miss
+    requestAnimationFrame(() => this.qBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   }
 
   private build(text: string) {

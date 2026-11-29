@@ -16,16 +16,16 @@ Where Zron Engine stands, area by area, against the feature areas a mature gener
 | Animation state machine editor | planned | Blend trees exist in code; no graph editor. |
 | Sequencing / cutscene timeline | planned | |
 | Rendering: PBR, IBL, shadows, post (AO, bloom, grade) | done | WebGL2 is the full path; WebGPU draws without post. |
-| Shader / material graph editor | planned | Materials are parameter-based (standard PBR). |
+| Shader / material graph editor | partial | Node graph editor with live preview, about 60 node types, PBR and unlit outputs, vertex offset, parameters and material instances, 8 starter materials. Compiles to GLSL for the WebGL2 path (not WebGPU/TSL yet); no subgraphs, no custom-code node, no true refraction. |
 | Lighting: baked GI, light probes | planned | Real-time lights plus IBL only. |
-| Terrain: sculpt, paint, foliage | planned | Text-to-game levels use flat ground plus scenery. |
+| Terrain: sculpt, paint, foliage | partial | Quadtree LOD terrain (one draw), 5 sculpt brushes, 8 splat layers with triplanar cliffs, holes, painted foliage with instancing, LODs, impostors and wind, heightfield collider, PNG/RAW heightmaps. No terrain streaming or multi-tile worlds, no detail-mesh collision, impostors do not relight. |
 | Navigation mesh and pathfinding | planned | Game AI today steers with raycasts. |
 | Particles / VFX | partial | Point-based weather (rain, snow, dust, embers) for built games; no particle system editor. |
 | Audio: mixer buses, spatial audio, synth | partial | Buses, limiter, HRTF sources, generated music; no mixer UI. |
 | Input: action maps, gamepad, touch | done | Keyboard, mouse, gamepad and touch through one action map. |
 | In-game UI system (layout, widgets, localisation) | partial | GameShell gives menus, pause, HUD chips, end screen and local high scores. No general widget layout system or localisation. |
 | Asset pipeline: glTF, Draco, meshopt, KTX2, streaming | partial | Loading and streaming done; no import settings UI or compression step in the build. |
-| LODs and instancing | planned | |
+| LODs and instancing | partial | Generated LODs (meshoptimizer) with screen-size switching and cross-fade, batching of repeated static meshes, instance fields with cell culling and impostors, optional CPU occlusion culling, counters in the overlay. No skinned-mesh LODs, no per-instance colours, no GPU occlusion queries. |
 | Profiler | partial | F3 overlay: frame-time graph, draws, triangles, long-frame log naming the cause. No profiler panel. |
 | Builds: web | done | One-click static zip from the editor; CLI build. |
 | Builds: mobile / desktop packaging | planned | Web builds run on mobile browsers with touch; no app store packaging. |

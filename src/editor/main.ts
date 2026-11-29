@@ -8,6 +8,9 @@ import { addAssetFile, buildBundle, download, exportProject, importProject, last
 import { allPrefabs, instantiate, Transform, MeshRenderer } from '../engine/index';
 import { TextToGamePanel, setKnownProjects } from './textgame';
 import { TilePalette } from './tilepaint';
+import { TerrainTool } from './terrain-tool';
+import { MaterialEditor } from './material-editor';
+import { LodTool } from './lod-tool';
 
 const ed = new Editor();
 (window as any).__zronEditor = ed;
@@ -68,6 +71,8 @@ setTheme(localStorage.getItem('zron.theme') ?? 'dark');
 const bTheme = h('button', { class: 'btn icon', title: 'Light or dark theme' }, '\u25D0');
 bTheme.onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 const bPerf = ibtn('perf', () => ed.app.overlay.toggle(), 'Performance overlay (F3)');
+const bMat = btn('Materials', 'sphere', () => matEd.toggle(), 'Material editor: node graphs, starter library, instances');
+const bLod = btn('LOD', 'perf', () => lodTool.toggle(), 'LODs, batching and culling');
 
 const top = h('div', { class: 'top' },
   h('div', { class: 'brand' }, h('img', { src: '../brand/mark.svg', alt: '' }), 'Zron', h('small', {}, 'Editor')),
@@ -81,6 +86,8 @@ const top = h('div', { class: 'top' },
   bAdd,
   h('div', { class: 'sep' }),
   bGen,
+  bMat,
+  bLod,
   h('div', { class: 'grow' }),
   bPlay,
   h('div', { class: 'grow' }),
@@ -125,7 +132,11 @@ const showTab = (t: string) => {
 const bottom = h('div', { class: 'panel bottom' }, tabBar, bottomBody);
 const tg = new TextToGamePanel(ed, () => { renderAssets(); syncToolbar(); void save(); });
 const tiles = new TilePalette(ed);
-document.getElementById('app')!.append(top, left, view, right, bottom, tg.el, tiles.el);
+const terrainTool = new TerrainTool(ed, canvas);
+const matEd = new MaterialEditor(ed);
+const lodTool = new LodTool(ed);
+(window as any).__zronTools = { terrainTool, matEd, lodTool };
+document.getElementById('app')!.append(top, left, view, right, bottom, tg.el, tiles.el, terrainTool.el, matEd.el, lodTool.el);
 { const saved = localStorage.getItem('zron.panels'); if (saved) for (const c of saved.split(' ')) if (/^no-(left|right|bottom)$/.test(c)) appEl().classList.add(c); }
 showTab('Assets');
 

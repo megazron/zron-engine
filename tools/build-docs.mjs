@@ -11,7 +11,7 @@ mkdirSync(out, { recursive: true });
 const ORDER = [
   ['Start', ['index', 'getting-started', 'editor', 'text-to-game', 'examples', 'ecs']],
   ['Status', ['parity']],
-  ['Guides', ['2d', 'game-shell', 'rendering', 'physics', 'animation', 'audio', 'input', 'assets', 'prewarm', 'saves', 'scripting', 'performance', 'cli']],
+  ['Guides', ['2d', 'game-shell', 'rendering', 'terrain', 'materials', 'lod', 'physics', 'animation', 'audio', 'input', 'assets', 'prewarm', 'saves', 'scripting', 'performance', 'cli']],
 ];
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const slug = (s) => s.toLowerCase().replace(/<[^>]+>/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');

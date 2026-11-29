@@ -13,6 +13,9 @@ import { ScriptSystem } from '../scripting/scripts';
 import { PerfMonitor, PerfOverlay } from '../perf/perf';
 import { LookSystem } from '../game/look-system';
 import { SpriteSystem, TilemapSystem, Camera2DSystem } from '../twod/twod';
+import { TerrainSystem } from '../terrain/terrain';
+import { GraphMaterialSystem } from '../material/runtime';
+import { LODSystem } from '../lod/lod-system';
 
 export interface AppOptions {
   canvas: HTMLCanvasElement;
@@ -70,6 +73,12 @@ export class App {
   readonly sprites: SpriteSystem;
   readonly tilemaps: TilemapSystem;
   readonly camera2d: Camera2DSystem;
+  /** Terrains (heights, splat layers, foliage, colliders). */
+  readonly terrain: TerrainSystem;
+  /** Graph materials from the material editor. */
+  readonly materials: GraphMaterialSystem;
+  /** LODs, batching, instance fields and culling. */
+  readonly lod: LODSystem;
   readonly input: Input;
   readonly perf = new PerfMonitor();
   readonly overlay: PerfOverlay;
@@ -136,6 +145,15 @@ export class App {
     w.addSystem(this.tilemaps);
     w.addSystem(this.sprites);
     w.addSystem(this.camera2d);
+    this.lod = new LODSystem(this.renderer, this.sync, this.perf);
+    this.terrain = new TerrainSystem(this.renderer, this.sync, this.lod);
+    this.materials = new GraphMaterialSystem(this.renderer, this.sync);
+    w.services.set('lod', this.lod);
+    w.services.set('terrain', this.terrain);
+    w.services.set('materials', this.materials);
+    w.addSystem(this.terrain);
+    w.addSystem(this.materials);
+    w.addSystem(this.lod);
     if (opts.autoResize !== false) {
       const fit = () => {
         const r = (opts.canvas.parentElement ?? opts.canvas).getBoundingClientRect();

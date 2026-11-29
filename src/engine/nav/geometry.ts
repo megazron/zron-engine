@@ -126,6 +126,18 @@ export function collectNavGeometry(w: World, opts: { includeMeshes?: boolean } =
       push(g, shape, entityMatrix(w, e));
       g.sources++;
     }
+  // terrains (walkable ground with holes left out), through the terrain service when there is one
+  const ter = w.services.get('terrain') as { terrains(): Entity[]; navGeometry(e: Entity, step?: number): { positions: Float32Array; indices: Uint32Array } | null } | undefined;
+  if (ter?.terrains)
+    for (const e of ter.terrains()) {
+      if (!w.isEnabled(e) || excluded(w, e)) continue;
+      const t = ter.navGeometry(e, 2);
+      if (!t) continue;
+      const base = g.positions.length / 3;
+      for (let i = 0; i < t.positions.length; i++) g.positions.push(t.positions[i]);
+      for (let i = 0; i < t.indices.length; i++) g.indices.push(base + t.indices[i]);
+      g.sources++;
+    }
   return g;
 }
 

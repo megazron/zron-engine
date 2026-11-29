@@ -291,8 +291,10 @@ export class MaterialEditor {
     this.canvasEl.addEventListener('contextmenu', (ev) => { ev.preventDefault(); this.palette(ev.clientX, ev.clientY); });
     window.addEventListener('keydown', (ev) => {
       if (!this.open || (ev.target as HTMLElement).closest('input,textarea,select')) return;
-      if ((ev.code === 'Delete' || ev.code === 'Backspace') && this.sel) {
+      if (ev.code === 'Delete' || ev.code === 'Backspace') {
+        // while the graph is open, Delete belongs to the graph: never let it fall through and delete the scene selection
         ev.preventDefault(); ev.stopPropagation();
+        if (!this.sel) return;
         const def = Z.NODE_BY_TYPE.get(this.graph.nodes.find((n) => n.id === this.sel)?.type ?? '');
         if (def?.category === 'Output') return toast('The output node stays');
         this.graph.nodes = this.graph.nodes.filter((n) => n.id !== this.sel);

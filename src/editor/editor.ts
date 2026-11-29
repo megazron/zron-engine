@@ -176,6 +176,10 @@ export class Editor {
     if (now !== this.pendingUndo) {
       this.undoStack.push(this.pendingUndo);
       if (this.undoStack.length > 200) this.undoStack.shift();
+      // whole-scene snapshots get big with terrain data (a 513 terrain is about 1-3 MB each): keep under 48 M characters (about 96 MB in memory)
+      let bytes = 0;
+      for (const u of this.undoStack) bytes += u.length;
+      while (bytes > 48e6 && this.undoStack.length > 1) bytes -= this.undoStack.shift()!.length;
       this.redoStack = [];
       this.dirty = true;
       this.emit('history');

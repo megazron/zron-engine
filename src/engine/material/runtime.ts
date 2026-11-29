@@ -159,6 +159,9 @@ export function createGraphMaterial(c: CompiledGraph, o: GraphMaterialOptions = 
   if (c.additive) { m.blending = THREE.AdditiveBlending; m.depthWrite = false; }
   else if (c.transparent) m.depthWrite = false;
   const uniforms: Record<string, THREE.IUniform> = { ...materialGlobals };
+  // three refreshes uniforms.emissive whenever the material has an emissive colour; MeshBasicMaterial's program has none,
+  // so the unlit material carries a placeholder (unused by its shader) or every frame throws reading 'value'
+  if (c.output === 'unlit') uniforms.emissive = { value: new THREE.Color() };
   for (const [k, u] of Object.entries(c.uniforms)) {
     const pname = k.startsWith('zp_') ? k.slice(3) : '';
     const v = pname && o.params && o.params[pname] !== undefined ? o.params[pname] : u.value;

@@ -261,7 +261,10 @@ export function buildGame(input: unknown): BuildResult {
       const plats = platforms.slice(1, -1);
       for (let i = 0; i < g.count; i++) {
         if (g.kind === 'goal') { const last = platforms[platforms.length - 1]; out.push([last.x + 2, last.y, side ? 0 : last.z]); break; }
-        const p = plats[Math.floor(((i + 0.5) / g.count) * plats.length + (g.placement === 'scattered' ? r() * 2 - 1 : 0)) % plats.length] ?? plats[0];
+        let p = plats[Math.floor(((i + 0.5) / g.count) * plats.length + (g.placement === 'scattered' ? r() * 2 - 1 : 0)) % plats.length] ?? plats[0];
+        // walkers need room: put them on a platform at least 6.5 m wide (the next one along), so a player landing
+        // from a jump has space beside the patrol (their range keeps 2.6 m clear at each end)
+        if (g.kind === 'enemy' && !FLYERS.has(g.look ?? '')) { const k = plats.indexOf(p); p = [...plats.slice(k), ...plats.slice(0, k)].find((q) => q.w >= 6.5) ?? p; }
         const lx = g.kind === 'hazard' || g.kind === 'enemy' ? 0 : (r() - 0.5) * (p.w - 1.4);
         const zBack = g.kind === 'prop' && side ? -3 + r() * 0.6 : side ? 0 : p.z + (g.kind === 'prop' ? -2 : 0);
         out.push([p.x + lx, p.y + (g.kind === 'pickup' && r() > 0.6 ? 1.6 : 0), zBack]);
@@ -383,7 +386,7 @@ export function buildGame(input: unknown): BuildResult {
           if (g.behaviour === 'flee' || g.behaviour === 'wander') (comps.Script.props as any).radius = 1.2 * size;
           break;
         case 'enemy':
-          comps.Script = { name: 'Enemy', props: { behaviour: g.behaviour ?? 'chase', speed: g.speed ?? 'normal', value: g.value ?? 10, radius: 0.55 * size, range: kind === 'platforms' ? Math.max(0.5, (platforms.find((pl) => Math.abs(pl.x - p[0]) < pl.w / 2)?.w ?? 4) / 2 - 0.8) : 6, axis: 'x', flying: FLYERS.has(g.look) } };
+          comps.Script = { name: 'Enemy', props: { behaviour: g.behaviour ?? 'chase', speed: g.speed ?? 'normal', value: g.value ?? 10, radius: 0.55 * size, range: kind === 'platforms' ? Math.max(0.3, (platforms.find((pl) => Math.abs(pl.x - p[0]) < pl.w / 2)?.w ?? 4) / 2 - 2.6) : 6, axis: 'x', flying: FLYERS.has(g.look) } };
           break;
         case 'npc':
           comps.Script = { name: 'Npc', props: { name: g.name, lines: g.lines ?? ['Hello!'] } };

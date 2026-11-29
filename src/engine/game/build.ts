@@ -262,9 +262,11 @@ export function buildGame(input: unknown): BuildResult {
       for (let i = 0; i < g.count; i++) {
         if (g.kind === 'goal') { const last = platforms[platforms.length - 1]; out.push([last.x + 2, last.y, side ? 0 : last.z]); break; }
         let p = plats[Math.floor(((i + 0.5) / g.count) * plats.length + (g.placement === 'scattered' ? r() * 2 - 1 : 0)) % plats.length] ?? plats[0];
-        // walkers need room: put them on a platform at least 6.5 m wide (the next one along), so a player landing
-        // from a jump has space beside the patrol (their range keeps 2.6 m clear at each end)
-        if (g.kind === 'enemy' && !FLYERS.has(g.look ?? '')) { const k = plats.indexOf(p); p = [...plats.slice(k), ...plats.slice(0, k)].find((q) => q.w >= 6.5) ?? p; }
+        // walkers need room: a platform at least 6.5 m wide (the next one along), so a player landing from a jump has
+        // space beside the patrol (their range keeps 2.6 m clear at each end)
+        // hazards sit mid-platform and need about 3.5 m after them to land a hop, so they go on platforms 8 m or wider
+        const need = g.kind === 'enemy' && !FLYERS.has(g.look ?? '') ? 6.5 : g.kind === 'hazard' ? 8 : 0;
+        if (need) { const k = plats.indexOf(p); p = [...plats.slice(k), ...plats.slice(0, k)].find((q) => q.w >= need) ?? p; }
         const lx = g.kind === 'hazard' || g.kind === 'enemy' ? 0 : (r() - 0.5) * (p.w - 1.4);
         const zBack = g.kind === 'prop' && side ? -3 + r() * 0.6 : side ? 0 : p.z + (g.kind === 'prop' ? -2 : 0);
         out.push([p.x + lx, p.y + (g.kind === 'pickup' && r() > 0.6 ? 1.6 : 0), zBack]);

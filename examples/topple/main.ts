@@ -92,7 +92,12 @@ function fire(vx: number, vy: number) {
   sfx('zap', 0.4);
 }
 let pending: { x: number; y: number; z: number } | null = null;
-const orbsLeft = () => pieces.filter((p) => p.kind === 'orb' && w.get(p.e, Transform)!.position[1] > FLOOR + 0.2 && Math.abs(w.get(p.e, Transform)!.position[0] - 20) < 14).length;
+// an orb counts as toppled once it is down on the floor (or out of the hall); toppled orbs dim
+const standing = (p: Piece) => { const q = w.get(p.e, Transform)!.position; return q[1] > FLOOR + 0.6 && Math.abs(q[0] - 20) < 14; };
+const orbsLeft = () => pieces.filter((p) => p.kind === 'orb' && standing(p)).length;
+function dimFallen() {
+  for (const p of pieces) if (p.kind === 'orb' && !standing(p)) { const sp = w.get(p.e, Sprite); if (sp && sp.opacity > 0.4) { sp.opacity = 0.35; sp.glow = 0; } }
+}
 
 // aiming: drag back from the ball
 let drag: THREE.Vector2 | null = null;
@@ -108,6 +113,7 @@ app.onFrame.add((dt) => {
   shell.hud([['level', `${S.level + 1}/${LEVELS.length}`], ['shots', '●'.repeat(Math.max(0, S.shots)) || '0'], ['orbs', String(orbsLeft())], ['score', String(S.score)]]);
   if (shell.state !== 'playing' || S.over || dt === 0) { for (const d of dots) w.setEnabled(d, false); return; }
   S.t += dt;
+  dimFallen();
   if (pending && app.physics!.body(ball)) { app.physics!.setVelocity(ball, pending); pending = null; }
   // the aim line: where the ball would go (no drag shown: simple ballistic dots)
   const v = S.state === 'aim' ? pull() : null;
@@ -136,14 +142,15 @@ app.onFrame.add((dt) => {
 // the bot: aim at the highest standing orb with a lob that would reach it (sweeps power on misses)
 let botTry = 0;
 function botShot() {
-  const orb = pieces.filter((p) => p.kind === 'orb' && w.get(p.e, Transform)!.position[1] > FLOOR + 0.2).sort((a, b) => w.get(b.e, Transform)!.position[1] - w.get(a.e, Transform)!.position[1])[0];
+  const orb = pieces.filter((p) => p.kind === 'orb' && standing(p)).sort((a, b) => w.get(b.e, Transform)!.position[1] - w.get(a.e, Transform)!.position[1])[0];
   if (!orb) return;
   const [tx, ty] = w.get(orb.e, Transform)!.position;
   const dx = tx - LAUNCH.x, dy = ty - LAUNCH.y - 0.3, a = (40 + (botTry % 3) * 6) * (Math.PI / 180);
   const g = 14, c = Math.cos(a), s = Math.sin(a);
   const sp = Math.sqrt((g * dx * dx) / (2 * c * c * Math.max(0.5, dx * Math.tan(a) - dy)));
+  const pw = [1.04, 1.0, 1.1][Math.floor(botTry / 3) % 3];
   botTry++;
-  fire(c * sp * 1.04, s * sp * 1.04);
+  fire(c * sp * pw, s * sp * pw);
 }
 
 function reset() { S.score = 0; S.over = false; botTry = 0; loadLevel(0); }

@@ -81,6 +81,59 @@ export function md(text) {
   return { html, title, toc };
 }
 
+// search index: one entry per section (page title, heading, anchor, plain text)
+function sections(text, page, title) {
+  const out = [];
+  let cur = { page, title, head: title, id: '', text: '' };
+  let code = false;
+  for (const l of text.replace(/\r/g, '').split('\n')) {
+    if (l.startsWith('```')) { code = !code; continue; }
+    const hm = !code && l.match(/^(#{2,3}) (.*)$/);
+    if (hm) { out.push(cur); cur = { page, title, head: hm[2].replace(/`/g, ''), id: slug(hm[2]), text: '' }; continue; }
+    if (l.startsWith('# ')) continue;
+    cur.text += ' ' + l.replace(/[`*|>#]/g, ' ').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1');
+  }
+  out.push(cur);
+  return out.map((x) => ({ ...x, text: x.text.replace(/\s+/g, ' ').trim().slice(0, 1200) })).filter((x) => x.text || x.id);
+}
+const SEARCH_JS = `// docs search: a small index built from the Markdown, matched in the page (no server, no service)
+(() => {
+  const box = document.getElementById('dsearch'), list = document.getElementById('dresults');
+  if (!box || !list) return;
+  let idx = null;
+  const load = () => idx || (idx = fetch('search.json').then((r) => r.json()));
+  const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  const run = async () => {
+    const q = box.value.trim().toLowerCase();
+    if (q.length < 2) { list.innerHTML = ''; list.hidden = true; return; }
+    const words = q.split(/\\s+/).filter(Boolean);
+    const all = await load();
+    const hits = [];
+    for (const e of all) {
+      const h = e.head.toLowerCase(), t = e.text.toLowerCase(), pt = e.title.toLowerCase();
+      let score = 0, ok = true;
+      for (const w of words) {
+        const s = (h.includes(w) ? 6 : 0) + (pt.includes(w) ? 3 : 0) + (t.includes(w) ? 1 + Math.min(3, t.split(w).length - 2) * 0.3 : 0);
+        if (!s) { ok = false; break; }
+        score += s;
+      }
+      if (ok) hits.push([score, e]);
+    }
+    hits.sort((a, b) => b[0] - a[0]);
+    list.hidden = false;
+    list.innerHTML = hits.length ? hits.slice(0, 12).map(([, e]) => {
+      const t = e.text.toLowerCase(), i = Math.max(0, t.indexOf(words[0]) - 40);
+      const snip = (i > 0 ? '... ' : '') + e.text.slice(i, i + 120) + '...';
+      return '<a href="' + e.page + '.html' + (e.id ? '#' + e.id : '') + '"><b>' + esc(e.head) + '</b><small>' + esc(e.title) + '</small><span>' + esc(snip) + '</span></a>';
+    }).join('') : '<p>Nothing found.</p>';
+  };
+  box.addEventListener('input', run);
+  box.addEventListener('focus', load, { once: true });
+  box.addEventListener('keydown', (e) => { if (e.key === 'Enter') { const a = list.querySelector('a'); if (a) location.href = a.href; } if (e.key === 'Escape') { box.value = ''; run(); } });
+  document.addEventListener('keydown', (e) => { if (e.key === '/' && document.activeElement !== box) { e.preventDefault(); box.focus(); } });
+})();
+`;
+
 const pages = readdirSync(src).filter((f) => f.endsWith('.md')).map((f) => f.slice(0, -3));
 const titles = Object.fromEntries(pages.map((p) => [p, md(readFileSync(join(src, p + '.md'), 'utf8')).title]));
 for (const p of pages) {
@@ -94,10 +147,13 @@ for (const p of pages) {
 <nav class="top"><div class="wrap"><a class="logo" href="../index.html"><img src="../brand/logo-dark.svg" alt="Zron Engine" /></a>
 <div class="links"><a href="../index.html#features">Features</a><a href="../index.html#samples">Samples</a><a href="index.html" class="on">Docs</a><a href="../api/index.html" class="hide-sm">API</a><a href="https://github.com/megazron/zron-engine">GitHub</a></div>
 <a class="btn sm primary" href="../editor/index.html">Open the editor</a></div></nav>
-<div class="docs"><aside>${nav}</aside><article class="doc">${html}</article></div>
+<div class="docs"><aside><input id="dsearch" type="search" placeholder="Search the docs ( / )" aria-label="Search the docs" autocomplete="off" /><div id="dresults" hidden></div>${nav}</aside><article class="doc">${html}</article></div>
+<script src="search.js"></script>
 </body></html>
 `);
 }
+writeFileSync(join(out, 'search.json'), JSON.stringify(pages.flatMap((p) => sections(readFileSync(join(src, p + '.md'), 'utf8'), p, p === 'index' ? 'Overview' : titles[p]))));
+writeFileSync(join(out, 'search.js'), SEARCH_JS);
 // the docs pages are plain HTML, so they need the site stylesheet as a file next to them
 writeFileSync(join(root, 'public', 'site.css'), readFileSync(join(root, 'site', 'site.css')));
 console.log(`docs: ${pages.length} pages`);

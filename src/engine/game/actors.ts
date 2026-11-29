@@ -14,7 +14,7 @@ import type { Entity, World } from '../ecs/world';
 import { Transform, MeshRenderer, Light, Script } from '../components';
 import { serializeScene, loadScene, type EntityData } from '../ecs/scene';
 import { clamp, dampAngle, rng } from '../math';
-import { gameState } from './state';
+import { gameState, resetBot, resetGameState } from './state';
 import { Music, type Mood } from './music';
 import { Look } from './look-system';
 
@@ -235,7 +235,7 @@ function rulesTick(ctx: ScriptContext, dt: number) {
     g.objectives = pts;
     g.threats = alive('enemy').map(posOf).filter((t) => t.distanceTo(p) < 12);
     g.hazards = alive('hazard').map(posOf).filter((t) => t.distanceTo(p) < 8);
-    if (P.nav) g.rooms = P.nav;
+    g.rooms = P.nav ?? null;
   }
   // HUD
   S.hudT -= dt;
@@ -369,7 +369,9 @@ export function registerActors() {
       const g = gameState(w);
       const auto = w.services.get('game-autostart') === true || !P.intro;
       g.playing = false;
+      // a fresh game: no powerups, no bot memory from an earlier game in this world (the layout is the controller's)
       g.speedMul = 1; g.jumpMul = 1; g.safe = 0;
+      resetBot(g);
       w.services.set('game-sfx', P.sfx);
       const S: RulesState = {
         hud: null, phase: 'intro', lap: 1, time: 0, left: P.timeLimit, score: 0, lives: P.lives, collected: 0, defeated: 0,
@@ -488,6 +490,7 @@ export function registerActors() {
       if (S.keyDown) window.removeEventListener('keydown', S.keyDown);
       const g = gameState(ctx.world);
       g.playing = true;
+      resetGameState(ctx.world);
       ctx.world.services.delete('game-rules');
     },
   });

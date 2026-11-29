@@ -59,6 +59,38 @@ interface BotMemory {
 const bots = new WeakMap<object, BotMemory>();
 
 /**
+ * True when what the low ray hit is a stair step the character can walk up: the floor just ahead is
+ * a little higher than the feet (not a wall), so the bot keeps going instead of turning away.
+ */
+function isStep(physics: Physics, pos: THREE.Vector3, dir: THREE.Vector3, exclude: Entity): boolean {
+  const feet = pos.y - 0.95;
+  for (const ahead of [0.5, 0.9]) {
+    const from = new THREE.Vector3(pos.x + dir.x * ahead, feet + 1.2, pos.z + dir.z * ahead);
+    const down = physics.raycast(from, new THREE.Vector3(0, -1, 0), 1.6, exclude);
+    if (!down) return false;
+    const rise = from.y - down.distance - feet;
+    if (rise > 0.5) return false;
+  }
+  return true;
+}
+
+/** Forgets what the bot learnt (stuck spots, skipped targets): call when a new game starts. */
+export function resetBot(g: GameState) { bots.delete(g); }
+
+/**
+ * Clears everything one game leaves in the per-world state, so the next game loaded into the same world
+ * starts clean (layout, room grid, objectives, the bot's memory of skipped targets, powerups).
+ */
+export function resetGameState(world: World) {
+  const g = gameState(world);
+  bots.delete(g);
+  g.speedMul = 1; g.jumpMul = 1; g.safe = 0;
+  g.objectives = []; g.threats = []; g.hazards = [];
+  g.rooms = null;
+  g.layout = 'open';
+}
+
+/**
  * The bot: given the player's position, a world-space direction (xz, unit) to walk, whether to jump, and
  * whether to run. It heads for the nearest objective, steers round obstacles it can see with a ray, keeps
  * away from close threats when there is nothing to collect, and jumps when stuck or when the floor ahead
@@ -126,7 +158,7 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
     const hit = physics.raycast(eye, dir, 1.4, exclude);
     if (hit && !(target && hit.distance > eye.distanceTo(target))) {
       if (g.layout === 'side') jump = true;
-      else dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), m.side * 1.2);
+      else if (!isStep(physics, pos, dir, exclude)) dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), m.side * 1.2);
     }
     if (g.layout === 'side') {
       // jump over gaps: no floor a little ahead

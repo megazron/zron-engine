@@ -29,7 +29,7 @@ w.add(floor, Tilemap, { tileset: 'proc:tiles-neon', tilesetGrid: [8, 4], width: 
 
 const ship = w.create('Ship');
 w.add(ship, Transform, { position: [0, 0, 0] });
-w.add(ship, Sprite, { image: 'proc:sprite-ship', sheet: [2, 1], size: [1.1, 1.1], order: 10, glow: 0.3 });
+w.add(ship, Sprite, { image: 'proc:sprite-ship', sheet: [2, 1], size: [1.45, 1.45], order: 10, glow: 0.3 });
 w.add(ship, SpriteAnimator, { clips: Z.SPRITE_SHEETS.ship.clips });
 w.add(ship, Script, { name: 'TopDown2D', props: { speed: 7.5, accel: 60, turnToMove: false } });
 w.tag(ship, 'player');
@@ -47,9 +47,9 @@ const sprite = (name: string, img: string, sheet: number, size: number, order: n
   if (clips && Object.keys(clips).length) w.add(e, SpriteAnimator, { clips });
   return e;
 };
-const bullets = pool(60, (i) => sprite('Bolt ' + i, 'proc:sprite-spark', 4, 0.35, 8, 2, '#3dfa9a')).map((e) => ({ e, vx: 0, vy: 0, life: 0 }));
-const bugs = pool(70, (i) => sprite('Bug ' + i, 'proc:sprite-bug', 2, 0.9, 6)).map((e) => ({ e, hp: 1, speed: 2, alive: false, wob: Math.random() * 6 }));
-const pickups = pool(6, (i) => sprite('Pickup ' + i, 'proc:sprite-heart', 2, 0.7, 7, 0.6)).map((e) => ({ e, kind: 'heart' as 'heart' | 'bolt', alive: false }));
+const bullets = pool(60, (i) => sprite('Bolt ' + i, 'proc:sprite-spark', 4, 0.45, 8, 2, '#3dfa9a')).map((e) => ({ e, vx: 0, vy: 0, life: 0 }));
+const bugs = pool(70, (i) => sprite('Bug ' + i, 'proc:sprite-bug', 2, 1.15, 6)).map((e) => ({ e, hp: 1, speed: 2, alive: false, wob: Math.random() * 6 }));
+const pickups = pool(6, (i) => sprite('Pickup ' + i, 'proc:sprite-heart', 2, 0.9, 7, 0.6)).map((e) => ({ e, kind: 'heart' as 'heart' | 'bolt', alive: false }));
 const sparks = pool(30, (i) => sprite('Spark ' + i, 'proc:sprite-spark', 4, 0.9, 9, 1.5, '#ff6b3d')).map((e) => ({ e, life: 0 }));
 
 const S = { score: 0, hearts: 3, wave: 0, left: 0, spawnT: 0, fireT: 0, rapid: 0, hurt: 0, time: 0, over: false, toSpawn: 0, waveT: 0 };
@@ -72,7 +72,7 @@ function spawnBug() {
   const x = side < 2 ? (side ? 1 : -1) * (N / 2 - 1.6) : t * (N / 2 - 2), y = side >= 2 ? (side === 2 ? 1 : -1) * (M / 2 - 1.6) : t * (M / 2 - 2);
   const p = pos(b.e); p[0] = x; p[1] = y;
   b.alive = true; b.hp = S.wave > 3 && Math.random() < 0.25 ? 3 : 1; b.speed = 1.8 + Math.min(2.6, S.wave * 0.22) + Math.random() * 0.6;
-  w.get(b.e, Sprite)!.size = b.hp > 1 ? [1.4, 1.4] : [0.9, 0.9];
+  w.get(b.e, Sprite)!.size = b.hp > 1 ? [1.75, 1.75] : [1.15, 1.15];
   w.get(b.e, Sprite)!.color = b.hp > 1 ? '#ffc23d' : '#ffffff';
   w.setEnabled(b.e, true);
   S.toSpawn--;
@@ -125,7 +125,7 @@ app.onFrame.add((dt) => {
     for (const g of live) {
       if (!g.alive) continue;
       const q = pos(g.e);
-      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < (g.hp > 1 ? 0.75 : 0.5)) {
+      if (Math.hypot(q[0] - p[0], q[1] - p[1]) < (g.hp > 1 ? 0.9 : 0.62)) {
         b.life = 0;
         if (--g.hp <= 0) { g.alive = false; w.setEnabled(g.e, false); S.score += 10; S.left--; burst(q[0], q[1]); sfx('boom', 0.25); if (Math.random() < 0.06) dropPickup(q[0], q[1]); }
         else sfx('hit', 0.2);
@@ -142,10 +142,10 @@ app.onFrame.add((dt) => {
     g.wob += dt * 5;
     const dx = sx - q[0], dy = sy - q[1], d = Math.hypot(dx, dy) || 1;
     let vx = (dx / d) * g.speed + Math.cos(g.wob) * 0.6, vy = (dy / d) * g.speed + Math.sin(g.wob) * 0.6;
-    for (const o of live) { if (o === g || !o.alive) continue; const r = pos(o.e), ex = q[0] - r[0], ey = q[1] - r[1], l = Math.hypot(ex, ey); if (l < 0.8 && l > 0.01) { vx += (ex / l) * 2; vy += (ey / l) * 2; } }
+    for (const o of live) { if (o === g || !o.alive) continue; const r = pos(o.e), ex = q[0] - r[0], ey = q[1] - r[1], l = Math.hypot(ex, ey); if (l < 1.0 && l > 0.01) { vx += (ex / l) * 2; vy += (ey / l) * 2; } }
     q[0] = Math.max(-N / 2 + 1.4, Math.min(N / 2 - 1.4, q[0] + vx * dt)); q[1] = Math.max(-M / 2 + 1.4, Math.min(M / 2 - 1.4, q[1] + vy * dt));
     w.get(g.e, Transform)!.rotation[2] = (Math.atan2(-vx, vy) * 180) / Math.PI;
-    if (d < (g.hp > 1 ? 0.95 : 0.7) && S.hurt <= 0) {
+    if (d < (g.hp > 1 ? 1.1 : 0.8) && S.hurt <= 0) {
       S.hearts--; S.hurt = 1.4; sfx('hit', 0.6); shell.message(S.hearts > 0 ? 'Hit!' : '');
       if (S.hearts <= 0) { S.over = true; sfx('lose', 0.6); shell.over(false, S.score, `You held out to wave ${S.wave} (${Z.formatTime(S.time)}).`); return; }
     }
@@ -153,7 +153,7 @@ app.onFrame.add((dt) => {
   for (const p of pickups) {
     if (!p.alive) continue;
     const q = pos(p.e);
-    if (Math.hypot(q[0] - sx, q[1] - sy) < 0.8) {
+    if (Math.hypot(q[0] - sx, q[1] - sy) < 0.95) {
       p.alive = false; w.setEnabled(p.e, false); sfx('pickup', 0.4);
       if (p.kind === 'heart') { S.hearts = Math.min(5, S.hearts + 1); shell.message('+1 heart'); } else { S.rapid = 8; shell.message('Rapid fire!'); }
     }

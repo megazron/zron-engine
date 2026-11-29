@@ -161,7 +161,9 @@ const thirdPerson = {
       platform: 0, platformPos: new THREE.Vector3(), camPos: new THREE.Vector3(), spawn: p.clone(), airPeak: p.y,
     };
     ctx.state.tp = st;
-    gameState(ctx.world).player = { entity: ctx.entity, body, spawn: st.spawn, yaw: () => st.yaw };
+    const gs0 = gameState(ctx.world);
+    gs0.player = { entity: ctx.entity, body, spawn: st.spawn, yaw: () => st.yaw };
+    gs0.layout = 'open';
     // the robot replaces any MeshRenderer shape on the player entity (a Look other than 'robot' is used instead of it)
     ctx.world.remove(ctx.entity, MeshRenderer);
     const look = ctx.world.get(ctx.entity, Look);
@@ -309,5 +311,7 @@ const thirdPerson = {
     st.robot?.root.removeFromParent();
     if (ctx.state.lock) ctx.get<Renderer>('renderer').canvas.removeEventListener('click', ctx.state.lock);
     if (document.pointerLockElement) document.exitPointerLock();
+    const g = gameState(ctx.world);
+    if (g.player?.entity === ctx.entity) g.player = null;
   },
 };

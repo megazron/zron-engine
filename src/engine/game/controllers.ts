@@ -47,6 +47,7 @@ function begin(ctx: ScriptContext, fov = 60, radius = 0.35, half = 0.55): Walk {
   const st: Walk = { body, cam, yaw: yaw + Math.PI, pitch: 0, facing: yaw, speed: 0, vx: 0, jumpBuffer: 0, spawn: p.clone(), camPos: new THREE.Vector3() };
   const g = gameState(ctx.world);
   g.player = { entity: ctx.entity, body, spawn: st.spawn, yaw: () => st.yaw };
+  g.layout = 'open'; // SideScroller sets 'side' after this
   ctx.state.w = st;
   return st;
 }

@@ -221,6 +221,12 @@ app.onFrame.add(() => {
     g.autopilot = true;
     const left = cells.filter((c) => !taken.has(c)).map((c) => new THREE.Vector3(...w.get(c, Transform)!.position));
     left.sort((a, b) => a.distanceToSquared(new THREE.Vector3(...me)) - b.distanceToSquared(new THREE.Vector3(...me)));
+    // the terrace cell is reached by the steps: walk to their foot, line up, then climb west along them
+    const next = left[0];
+    if (next && next.y > 2.5 && me[1] < 1.9) {
+      const lined = Math.abs(me[2] - 15.5) < 1.3 && me[0] < -3.0;
+      left.unshift(lined ? new THREE.Vector3(-10.5, 2.1, 15.5) : new THREE.Vector3(-3.6, 0, 15.5));
+    }
     g.objectives = left.length ? left : [new THREE.Vector3(0, 1, -24)];
   }
   // keep the sun's shadow box on the player so a single map stays sharp

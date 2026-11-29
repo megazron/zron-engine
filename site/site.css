@@ -137,3 +137,13 @@ nav.top { background: rgba(4, 6, 5, 0.6); backdrop-filter: blur(18px) saturate(1
 .tg-in textarea:focus { border-color: var(--volt) !important; }
 .tg-chips button:hover { border-color: var(--volt); }
 .docs aside a.on { color: var(--volt); }
+
+/* docs search */
+#dsearch { width: 100%; box-sizing: border-box; margin: 4px 0 6px; padding: 8px 12px; border-radius: 8px; border: 1px solid rgba(61,250,154,.22); background: rgba(7,9,15,.55); color: var(--text); font: 13px var(--mono, ui-monospace, monospace); outline: none; backdrop-filter: blur(8px); }
+#dsearch:focus { border-color: var(--volt); box-shadow: 0 0 0 3px rgba(61,250,154,.12); }
+#dresults { max-height: 60vh; overflow: auto; margin-bottom: 8px; border: 1px solid rgba(61,250,154,.14); border-radius: 8px; background: rgba(7,9,15,.82); backdrop-filter: blur(10px); }
+#dresults a { border-left: 0; padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,.05); }
+#dresults a b { display: block; color: var(--text); font-weight: 600; font-size: 13px; }
+#dresults a small { color: var(--volt); font: 10px var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; }
+#dresults a span { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+#dresults p { margin: 8px 10px; color: var(--muted); font-size: 13px; }

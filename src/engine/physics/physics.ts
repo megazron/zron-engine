@@ -44,6 +44,8 @@ export class Physics implements System {
   order = 0;
   world!: RAPIER.World;
   readonly R = RAPIER;
+  /** Height of walkable ground under (x, z) from a heightfield source such as a terrain, or null (set by the terrain system). */
+  surfaceAt?: (x: number, z: number) => number | null;
   private recs = new Map<Entity, BodyRec>();
   private byHandle = new Map<number, Entity>();
   private queue!: RAPIER.EventQueue;
@@ -282,8 +284,16 @@ export class CharacterBody {
     const m = this.controller.computedMovement();
     const p = this.body.translation();
     const c = carry ?? { x: 0, y: 0, z: 0 };
-    this.body.setNextKinematicTranslation({ x: p.x + m.x + c.x, y: p.y + m.y + c.y, z: p.z + m.z + c.z });
+    const next = { x: p.x + m.x + c.x, y: p.y + m.y + c.y, z: p.z + m.z + c.z };
     this.grounded = this.controller.computedGrounded();
+    // a collider rebuilt under the character (a terrain after an edit) is not in the scene queries until the next
+    // step, so the character can sink a little into it and then stick; lift it back onto the surface
+    const ground = this.physics.surfaceAt?.(next.x, next.z);
+    if (ground != null) {
+      const feet = next.y - this.halfHeight - this.radius;
+      if (feet < ground - 0.05 && feet > ground - 1.2) { next.y = ground + this.halfHeight + this.radius + 0.01; this.grounded = true; }
+    }
+    this.body.setNextKinematicTranslation(next);
     if (this.grounded) {
       this.airTime = 0;
       if (this.velocity.y < 0) this.velocity.y = 0;

@@ -597,6 +597,7 @@ export class TerrainSystem implements System {
     const ph = world.services.get('physics') as Physics | undefined;
     if (!ph?.world) return;
     if (!T.collider) { if (r.collider) this.dropCollider(r); return; }
+    ph.surfaceAt ??= (x, z) => this.heightAt(x, z);
     const t = world.get(e, Transform)!;
     const ver = r.data.version * 1000 + r.data.holeVersion;
     if (r.collider && r.collider.version === ver) {

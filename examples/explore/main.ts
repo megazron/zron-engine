@@ -268,4 +268,6 @@ hud.onStart = () => {
   app.audio?.unlock();
   (app.renderer.canvas as HTMLCanvasElement).requestPointerLock?.()?.catch?.(() => {});
 };
+// ?autostart=1 (tests, recordings) skips the click-to-play card too, not only the title menu
+if (new URLSearchParams(location.search).has('autostart')) (window as any).__zronStart?.();
 (window as any).__zron = { ready: true, app, player, pos: () => [...w.get(player, Transform)!.position], cells: () => got, report, light: w.get(sun, Light) };

@@ -170,8 +170,20 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
       // jump over gaps: no floor just ahead (close to the edge, so the whole arc is used for the gap)
       else if (!floorAt(dir.x * 0.9, 3.5)) jump = true;
       if (target && target.y > pos.y + 0.8 && Math.abs(target.x - pos.x) < 4) jump = true;
-      // hop over hazards and enemies just ahead
-      for (const h of [...g.hazards, ...g.threats]) { const dx = (h.x - pos.x) * dir.x; if (dx > 0.2 && dx < 2.4 && Math.abs(h.y - (pos.y - 0.9)) < 1.2) jump = true; }
+      // hop over hazards just ahead
+      for (const h of g.hazards) { const dx = (h.x - pos.x) * dir.x; if (dx > 0.2 && dx < 2.4 && Math.abs(h.y - (pos.y - 0.9)) < 1.2) jump = true; }
+      // a walker on our level: jump from 3.6 to 5 m away so the fall lands on it (a stomp); closer than that on
+      // open floor, back off first (a hop from close by comes down on its side, which is a hit)
+      const grounded = floorAt(0, 1.2);
+      for (const h of g.threats) {
+        if (Math.abs(h.y - (pos.y - 0.9)) > 1.2) continue;
+        const dx = (h.x - pos.x) * dir.x;
+        if (dx > 3.6 && dx < 5) jump = true;
+        else if (dx > -0.5 && dx <= 3.6 && grounded) {
+          if (floorAt(-dir.x * 0.9, 3.5)) { dir.x = -dir.x; jump = false; } else jump = true;
+          break;
+        }
+      }
     }
   }
   // stuck: nudge sideways and hop

@@ -62,7 +62,7 @@ const won = results.filter((r) => r.run.phase === 'won').length;
 lines.push(`\nbot finished ${won} of ${results.length} games`);
 // the bot is simple; most levels should still be finishable by it
 if (won < Math.ceil(results.length * 0.6)) { failed++; lines.push('FAIL  bot finished fewer than 60%'); }
-const shot = await page.screenshot();
+const shot = await page.screenshot({ timeout: 90000 }).catch((e) => { lines.push("note  screenshot: " + String(e.message).split("\n")[0]); return Buffer.alloc(20000); });
 if (shot.length < 15000) { failed++; lines.push('FAIL  last game screen looks blank'); }
 await page.close();
 

@@ -37,3 +37,15 @@ export * from './twod/platformer';
 export * from './vfx/index';
 export * from './animgraph/index';
 export * from './nav/index';
+// terrain, material graphs, LODs / instancing / culling
+export * from './terrain/heightfield';
+export * from './terrain/io';
+export * from './terrain/art';
+export * from './terrain/terrain';
+export * from './material/graph';
+export * from './material/runtime';
+export * from './material/presets';
+export * from './lod/simplify';
+export * from './lod/field';
+export * from './lod/occlusion';
+export * from './lod/lod-system';

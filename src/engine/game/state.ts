@@ -152,7 +152,7 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
   if (g.layout === 'side') { dir.z = 0; dir.x = Math.sign(dir.x || 1); }
   if (dir.lengthSq() < 0.01) dir.set(1, 0, 0);
   dir.normalize();
-  let jump = false;
+  let jump = false, hold = false;
   if (physics) {
     const eye = new THREE.Vector3(pos.x, pos.y - 0.4, pos.z);
     const hit = physics.raycast(eye, dir, 1.4, exclude);
@@ -168,7 +168,15 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
       // steer back onto that platform instead of dropping into the gap, then jump again from its edge
       if (vy < -0.5 && !floorAt(0, 1.6) && !floorAt(dir.x * 0.8, 8) && floorAt(-dir.x * 1.2, 4)) dir.x = -dir.x;
       // jump over gaps: no floor just ahead (close to the edge, so the whole arc is used for the gap)
-      else if (!floorAt(dir.x * 0.9, 3.5)) jump = true;
+      else if (!floorAt(dir.x * 0.9, 3.5)) {
+        // at the edge with a walker on the far side: a jump lands about 4.5 m on, so wait while it is 5 to 7.5 m away
+        // (we would come down just in front of it) until it walks into the 3.6 to 5 m window (we come down on it)
+        hold = g.threats.some((h) => { const dx = (h.x - pos.x) * dir.x; return dx > 5 && dx < 7.5 && Math.abs(h.y - (pos.y - 0.9)) < 2.5; }) && floorAt(0, 1.2);
+        const mm = m as typeof m & { holdT?: number };
+        mm.holdT = hold ? (mm.holdT ?? 0) + dt : 0;
+        if (mm.holdT > 3) hold = false; // it is not moving: go anyway
+        jump = !hold;
+      }
       if (target && target.y > pos.y + 0.8 && Math.abs(target.x - pos.x) < 4) jump = true;
       // hop over hazards just ahead
       for (const h of g.hazards) { const dx = (h.x - pos.x) * dir.x; if (dx > 0.2 && dx < 2.4 && Math.abs(h.y - (pos.y - 0.9)) < 1.2) jump = true; }
@@ -188,7 +196,7 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
   }
   // stuck: nudge sideways and hop
   if (m.t > 1.2) {
-    if (m.last.distanceTo(pos) < 0.5 && target) { m.stuck++; m.side = -m.side; jump = true; }
+    if (m.last.distanceTo(pos) < 0.5 && target && !hold) { m.stuck++; m.side = -m.side; jump = true; }
     else m.stuck = 0;
     m.last.copy(pos);
     m.t = 0;
@@ -198,6 +206,6 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
   if (jump) m.jumpT = 0.5;
   // slow down when close, or it circles a pickup it keeps turning towards and never reaches
   const near = target && !(m.detour && m.detourT > 0) ? Math.hypot(target.x - pos.x, target.z - pos.z) : 99;
-  const speed = g.layout === 'side' ? 1 : near < 3.5 ? Math.max(0.3, near / 3.5) : 1;
+  const speed = hold ? 0 : g.layout === 'side' ? 1 : near < 3.5 ? Math.max(0.3, near / 3.5) : 1;
   return { dir, jump, run: near > 3.5, speed };
 }

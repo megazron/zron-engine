@@ -303,7 +303,7 @@ function startPlay(ctx: ScriptContext) {
   try { a?.unlock(); } catch { /* no audio */ }
   if (a && ctx.props.music && ctx.props.music !== 'none' && !S.music) S.music = new Music(a, ctx.props.music as Mood, 0.45);
   ctx.world.emit('game:start');
-  S.hud?.message(ctx.props.objective, '', 3.5);
+  S.hud?.message(ctx.state.objective ?? ctx.props.objective, '', 3.5);
 }
 
 function hitPlayer(ctx: ScriptContext, reason: string, respawn: boolean) {
@@ -379,6 +379,8 @@ export function registerActors() {
         unlocked: false, music: null, off: [], spawners: [], cycle: null, hudT: 0,
       };
       ctx.state.r = S;
+      // "Collect all 12 berries" was written when the game was made; after a pickup is added or removed by hand, say the real count
+      ctx.state.objective = P.goal === 'collect' && !(P.target > 0) ? String(P.objective).replace(/\ball \d+\b/, `all ${S.totalPick}`) : P.objective;
       const input = ctx.get<Input>('input');
       input.bind({ buttons: { attack: ['KeyF', 'Pad:B', 'Touch:attack'] }, axes: {} });
       // spawners copy the first member of a group
@@ -396,7 +398,7 @@ export function registerActors() {
       if (typeof document !== 'undefined') {
         const r = ctx.get<Renderer>('renderer');
         S.hud = new GameHud(r.canvas.parentElement ?? document.body, P.accent);
-        S.hud.setTop(P.title, P.objective);
+        S.hud.setTop(P.title, ctx.state.objective);
         S.hud.hint(P.attack ? 'F or E to zap' : '');
         if (!auto && !P.hostUi) S.hud.showCard('Made with Zron Engine', P.title, [P.subtitle, P.objective].filter(Boolean), 'Click to play', P.controls, () => {
           startPlay(ctx);

@@ -75,6 +75,9 @@ await check('sample-character', 'samples/character/index.html', async (page) => 
     states.add(await page.evaluate(() => window.__zron.player.runtime.stateOf(0)));
     await page.waitForTimeout(250);
   }
+  // walk at run speed until root motion has carried the robot a little (slow software GL: up to 40 s)
+  await page.evaluate(() => window.__zron.player.set('speed', 4.4));
+  await page.waitForFunction(() => { const z = window.__zron; const p = z.app.world.componentsOf(z.hero).find((c) => c.type.name === 'Transform').data.position; return Math.hypot(p[0], p[2]) > 0.5; }, null, { timeout: 40000, polling: 500 }).catch(() => {});
   const steps = await page.evaluate(() => window.__zron.steps());
   const pos = await page.evaluate(() => { const z = window.__zron; return [...z.app.world.componentsOf(z.hero).find((c) => c.type.name === 'Transform').data.position]; });
   if (states.size < 2) throw new Error('graph did not change state: ' + [...states].join(','));

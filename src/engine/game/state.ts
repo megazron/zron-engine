@@ -178,10 +178,11 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
       const mm = m as typeof m & { holdT?: number };
       if (ledge) {
         // jump over the gap close to the edge, so the whole arc is used for it; with a walker on the far side, wait
-        // until the fall would land on it (a stomp) rather than just in front of it (3 s at most)
-        hold = grounded && walkers(2.5).some((dx) => (dx > 0.3 && dx < w0) || (dx > w1 && dx < w1 + 3));
+        // until the fall would land on it (a stomp) rather than in front of it (6 s at most)
+        const far = walkers(2.5).filter((dx) => dx > 0.3 && dx < 9);
+        hold = grounded && far.length > 0 && !far.some((dx) => dx >= w0 && dx <= w1);
         mm.holdT = hold ? (mm.holdT ?? 0) + dt : 0;
-        if (mm.holdT > 3) hold = false;
+        if (mm.holdT > 6) hold = false;
         jump = !hold;
       } else if (!turned) {
         mm.holdT = 0;

@@ -279,6 +279,18 @@ export function buildGame(input: unknown): BuildResult {
         for (let a = 0; a < 20; a++) if (tryAt(p[0] + (r() - 0.5) * jitter * (1 + a * 0.3), p[2] + (r() - 0.5) * jitter * (1 + a * 0.3))) break;
       }
     };
+    // around another group ("a dragon guards the gold"): each one close to one of that group's spots
+    const anchor = g.near ? placed.get(g.near) : undefined;
+    if (anchor?.length && kind !== 'track') {
+      for (let i = 0; i < g.count; i++) {
+        const c = anchor[i % anchor.length];
+        for (let k = 0; k < 40; k++) {
+          const a = r() * Math.PI * 2, d = 2.2 + rad + k * 0.35;
+          if (tryAt(c[0] + Math.cos(a) * d, c[2] + Math.sin(a) * d)) break;
+        }
+      }
+      return out;
+    }
     switch (kind === 'track' && g.placement !== 'scattered' && g.placement !== 'edges' ? 'path' : g.placement) {
       case 'path':
         if (kind === 'track' && g.kind === 'goal') out.push(path[path.length - 2]);
@@ -330,10 +342,15 @@ export function buildGame(input: unknown): BuildResult {
 
   // big things first so small things fill the gaps
   const order: EntitySpec['kind'][] = ['goal', 'checkpoint', 'prop', 'hazard', 'npc', 'enemy', 'pickup', 'powerup'];
-  const groups = [...spec.entities].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  const sorted = [...spec.entities].sort((a, b) => order.indexOf(a.kind) - order.indexOf(b.kind));
+  // a group placed near another goes right after it
+  const groups = sorted.filter((g) => !g.near || !sorted.some((t) => t.name === g.near));
+  for (const g of sorted) if (!groups.includes(g)) groups.splice(groups.findIndex((t) => t.name === g.near) + 1, 0, g);
+  const placed = new Map<string, V3[]>();
   const goalName = spec.entities.find((e) => e.kind === 'goal')?.name ?? 'the goal';
   for (const g of groups) {
     const pts = placeGroup(g);
+    placed.set(g.name, pts);
     const size = g.size ?? 1;
     const groupId = add(g.name, { Transform: tf([0, 0, 0]) }, { tags: ['group'] });
     pts.forEach((p, i) => {
@@ -404,7 +421,7 @@ export function buildGame(input: unknown): BuildResult {
         title: spec.ui.title, subtitle: spec.ui.subtitle, objective: objectiveText(spec), goal: spec.rules.goal, target: spec.rules.target, thenReach: spec.rules.thenReach,
         timeLimit: spec.rules.timeLimit, lives: spec.rules.lives, attack: spec.player.attack, hud: spec.ui.hud, winText: spec.ui.winText, loseText: spec.ui.loseText,
         music: spec.audio.music, sfx: spec.audio.sfx, accent: PAL.accent, controls: CONTROLS_HINT[ctl] + (spec.player.attack ? '   F zap' : ''), pickupName: pickName, enemyName, goalName: goalName.toLowerCase(),
-        cycle, nav: kind === 'rooms' ? { n: spec.world.size === 'small' ? 3 : spec.world.size === 'medium' ? 4 : 5, R: 12 } : null, spawners: spec.scripts.filter((s) => s.use === 'spawner').map((s) => ({ group: s.target, every: Number(s.params?.every ?? 15), max: Number(s.params?.max ?? 6) })), intro: true,
+        cycle, nav: kind === 'rooms' ? { n: spec.world.size === 'small' ? 3 : spec.world.size === 'medium' ? 4 : 5, R: 12 } : null, spawners: spec.scripts.filter((s) => s.use === 'spawner').map((s) => ({ group: s.target, every: Number(s.params?.every ?? 15), max: Number(s.params?.max ?? 6) })), intro: true, laps: spec.rules.laps ?? 1,
       },
     },
   }, { tags: ['game'] });

@@ -15,6 +15,7 @@ import { gameState, botSteer } from '../game/state';
 import { Look } from '../game/look-system';
 import { registerControllers } from '../game/controllers';
 import { registerActors } from '../game/actors';
+import { register2DScripts } from '../twod/platformer';
 
 /**
  * Built-in scripts that ship with the engine and show up in the editor's script list.
@@ -105,6 +106,7 @@ export function registerBuiltinScripts() {
   // the game kit: controllers and the scripts text-to-game specs are built from
   registerControllers();
   registerActors();
+  register2DScripts();
 }
 
 interface TPState {
@@ -195,7 +197,7 @@ const thirdPerson = {
     let dir: THREE.Vector3;
     if (g.playing && g.autopilot) {
       const b = botSteer(ctx.world, g, st.body.position, dt, ctx.entity);
-      dir = b.dir; mx = 0; my = 1; run = b.run; jumpPress = b.jump; jumpHeld = b.jump || st.body.velocity.y > 0;
+      dir = b.dir; mx = 0; my = b.speed; run = b.run; jumpPress = b.jump; jumpHeld = b.jump || st.body.velocity.y > 0;
     } else {
       const fwd = new THREE.Vector3(-Math.sin(st.yaw), 0, -Math.cos(st.yaw));
       const right = new THREE.Vector3(-fwd.z, 0, fwd.x);
@@ -207,7 +209,8 @@ const thirdPerson = {
     st.speed = damp(st.speed, target, st.body.grounded ? 10 : 3, dt);
     if (len > 0.05) st.facing = dampAngle(st.facing, Math.atan2(dir.x, dir.z), 12, dt);
     const v = st.body.velocity;
-    const hv = new THREE.Vector3(Math.sin(st.facing), 0, Math.cos(st.facing)).multiplyScalar(st.speed);
+    // the bot walks straight where it steers (turning first, like a person, makes it circle small targets)
+    const hv = (g.playing && g.autopilot && dir.lengthSq() > 1e-4 ? dir.clone().setY(0).normalize() : new THREE.Vector3(Math.sin(st.facing), 0, Math.cos(st.facing))).multiplyScalar(st.speed);
     v.x = hv.x; v.z = hv.z;
     // jumping: buffered presses and coyote time make it forgiving
     if (jumpPress) st.jumpBuffer = 0.14;

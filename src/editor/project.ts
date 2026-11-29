@@ -1,4 +1,4 @@
-import { IDBStorage } from '../engine/index';
+import { IDBStorage, migrateProject } from '../engine/index';
 import type { Editor, Project, ProjectAsset } from './editor';
 import { zip } from './zip';
 
@@ -66,7 +66,7 @@ export async function lastProjectName() {
 export async function openProject(ed: Editor, name: string): Promise<boolean> {
   const raw = await db.get(`project:${name}`);
   if (!raw) return false;
-  const p = JSON.parse(raw) as Project & { assets?: ProjectAsset[] };
+  const p = migrateProject(JSON.parse(raw)).project as Project & { assets?: ProjectAsset[] };
   ed.assets = [];
   for (const a of p.assets ?? []) {
     const b = await db.getRaw(`asset:${name}:${a.name}`);
@@ -100,8 +100,7 @@ export async function exportProject(ed: Editor): Promise<Blob> {
 }
 
 export async function importProject(ed: Editor, text: string) {
-  const p = JSON.parse(text);
-  if (p.format !== 'zron-project') throw new Error('not a Zron project file');
+  const p = migrateProject(JSON.parse(text)).project;
   ed.name = p.name;
   ed.assets = [];
   for (const [name, a] of Object.entries<any>(p.embedded ?? {})) {

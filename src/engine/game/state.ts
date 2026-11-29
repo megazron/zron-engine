@@ -47,7 +47,15 @@ export function gameState(world: World): GameState {
 
 export const SPEED_TABLE = { slow: { walk: 3.0, run: 4.6 }, normal: { walk: 4.2, run: 6.6 }, fast: { walk: 5.4, run: 8.2 } };
 
-interface BotMemory { last: THREE.Vector3; stuck: number; side: number; t: number; jumpT: number }
+interface BotMemory {
+  last: THREE.Vector3; stuck: number; side: number; t: number; jumpT: number;
+  /** Progress towards the current target: best distance so far and how long since it improved. */
+  key: string; best: number; noGain: number; fails: number;
+  /** A short sidestep after getting stuck. */
+  detour: THREE.Vector3 | null; detourT: number;
+  /** Targets given up on for a while (seen as unreachable), by rounded position, until world time. */
+  skip: Map<string, number>; clock: number;
+}
 const bots = new WeakMap<object, BotMemory>();
 
 /**
@@ -56,13 +64,32 @@ const bots = new WeakMap<object, BotMemory>();
  * away from close threats when there is nothing to collect, and jumps when stuck or when the floor ahead
  * ends (side-scrolling worlds). It is deliberately simple: good enough to prove a level can be finished.
  */
-export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: number, exclude: Entity): { dir: THREE.Vector3; jump: boolean; run: boolean } {
+export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: number, exclude: Entity): { dir: THREE.Vector3; jump: boolean; run: boolean; speed: number } {
   const physics = world.services.get('physics') as Physics | undefined;
   let m = bots.get(g);
-  if (!m) { m = { last: pos.clone(), stuck: 0, side: 1, t: 0, jumpT: 0 }; bots.set(g, m); }
+  if (!m) { m = { last: pos.clone(), stuck: 0, side: 1, t: 0, jumpT: 0, key: '', best: Infinity, noGain: 0, fails: 0, detour: null, detourT: 0, skip: new Map(), clock: 0 }; bots.set(g, m); }
+  m.clock += dt;
   m.t += dt;
   m.jumpT -= dt;
-  let target = g.objectives[0];
+  const keyOf = (v: THREE.Vector3) => `${Math.round(v.x)},${Math.round(v.y)},${Math.round(v.z)}`;
+  for (const [k, until] of m.skip) if (until < m.clock) m.skip.delete(k);
+  let target = g.objectives.find((o) => !m!.skip.has(keyOf(o))) ?? g.objectives[0];
+  // no progress for a while: sidestep, and after a few tries give the target up for twenty seconds
+  if (target) {
+    const k = keyOf(target), d = Math.hypot(target.x - pos.x, target.z - pos.z) + (g.layout === 'side' ? Math.abs(target.y - pos.y) : 0);
+    if (k !== m.key) { m.key = k; m.best = d; m.noGain = 0; m.fails = 0; }
+    if (d < m.best - 0.5) { m.best = d; m.noGain = 0; } else m.noGain += dt;
+    if (m.noGain > 2.5) {
+      m.noGain = 0; m.fails++; m.side = -m.side;
+      if (m.fails >= 4) { m.skip.set(k, m.clock + 20); m.key = ''; }
+      else if (g.layout !== 'side') {
+        const to = new THREE.Vector3(target.x - pos.x, 0, target.z - pos.z).normalize();
+        m.detour = pos.clone().addScaledVector(new THREE.Vector3(-to.z, 0, to.x), m.side * (3 + m.fails * 2)).addScaledVector(to, -1.5);
+        m.detourT = 1.4 + m.fails * 0.4;
+      }
+    }
+  }
+  if (m.detour && m.detourT > 0) { m.detourT -= dt; target = m.detour; if (Math.hypot(m.detour.x - pos.x, m.detour.z - pos.z) < 0.8) m.detourT = 0; }
   // rooms: head for the doorway towards the target's room (every inner wall has a door in its middle)
   if (target && g.rooms) {
     const { n, R } = g.rooms, half = (n * R) / 2;
@@ -103,7 +130,7 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
     }
     if (g.layout === 'side') {
       // jump over gaps: no floor a little ahead
-      const ahead = new THREE.Vector3(pos.x + dir.x * 1.4, pos.y, pos.z);
+      const ahead = new THREE.Vector3(pos.x + dir.x * 1.9, pos.y, pos.z);
       if (!physics.raycast(ahead, new THREE.Vector3(0, -1, 0), 3.5, exclude)) jump = true;
       if (target && target.y > pos.y + 0.8 && Math.abs(target.x - pos.x) < 4) jump = true;
       // hop over hazards and enemies just ahead
@@ -120,5 +147,8 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
   if (m.stuck > 1 && g.layout !== 'side') dir.applyAxisAngle(new THREE.Vector3(0, 1, 0), m.side * 1.6);
   if (jump && m.jumpT > 0) jump = false;
   if (jump) m.jumpT = 0.5;
-  return { dir, jump, run: true };
+  // slow down when close, or it circles a pickup it keeps turning towards and never reaches
+  const near = target && !(m.detour && m.detourT > 0) ? Math.hypot(target.x - pos.x, target.z - pos.z) : 99;
+  const speed = g.layout === 'side' ? 1 : near < 3.5 ? Math.max(0.3, near / 3.5) : 1;
+  return { dir, jump, run: near > 3.5, speed };
 }

@@ -12,6 +12,7 @@ import { Input, type ActionMap } from '../input/input';
 import { ScriptSystem } from '../scripting/scripts';
 import { PerfMonitor, PerfOverlay } from '../perf/perf';
 import { LookSystem } from '../game/look-system';
+import { SpriteSystem, TilemapSystem, Camera2DSystem } from '../twod/twod';
 
 export interface AppOptions {
   canvas: HTMLCanvasElement;
@@ -65,6 +66,10 @@ export class App {
   readonly scripts: ScriptSystem;
   /** Built-in procedural looks (the Look component). */
   readonly looks: LookSystem;
+  /** 2D: sprites, tilemaps and the 2D camera. */
+  readonly sprites: SpriteSystem;
+  readonly tilemaps: TilemapSystem;
+  readonly camera2d: Camera2DSystem;
   readonly input: Input;
   readonly perf = new PerfMonitor();
   readonly overlay: PerfOverlay;
@@ -123,6 +128,14 @@ export class App {
     this.looks = new LookSystem(this.sync);
     w.services.set('looks', this.looks);
     w.addSystem(this.looks);
+    this.sprites = new SpriteSystem(this.sync, this.assets);
+    this.tilemaps = new TilemapSystem(this.sync, this.assets, () => this.physics ?? undefined);
+    this.camera2d = new Camera2DSystem(this.renderer, this.sync);
+    w.services.set('sprites', this.sprites);
+    w.services.set('camera2d', this.camera2d);
+    w.addSystem(this.tilemaps);
+    w.addSystem(this.sprites);
+    w.addSystem(this.camera2d);
     if (opts.autoResize !== false) {
       const fit = () => {
         const r = (opts.canvas.parentElement ?? opts.canvas).getBoundingClientRect();

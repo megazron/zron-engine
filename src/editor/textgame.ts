@@ -3,9 +3,10 @@ import { h, toast } from './panels';
 import { icon } from './icons';
 import type { Editor } from './editor';
 import {
-  generateOffline, buildProject, refineOffline, applyOps, describeOps, validateSpec, clarify, clarifyRefine, applyAnswers,
+  generateOffline, buildProject, refineOffline, applyOps, describeOps, validateSpec, clarify, clarifyRefine, applyAnswers, specFromIntent,
   type GameSpec, type Question,
 } from '../engine/index';
+import * as LM from './localmodel';
 
 export const EXAMPLES = [
   'a third-person game where a fox collects glowing berries in a misty forest before nightfall, avoid wolves',
@@ -30,6 +31,11 @@ export class TextToGamePanel {
   private askQ = h('input', { type: 'checkbox', checked: true }) as HTMLInputElement;
   private undoBtn: HTMLButtonElement;
   private history: GameSpec[] = [];
+  private modelBox = h('div', { class: 'tg-model' });
+  private useModel = false;
+  private modelId = LM.MODELS[0].id;
+  /** The last model read (for tests and the timing note). */
+  lastRead: { ms: number; promptTokens: number; outputTokens: number; tokPerS: number; summary: string; plain: string } | null = null;
   open = false;
 
   constructor(private ed: Editor, private onBuilt: () => void) {
@@ -54,6 +60,7 @@ export class TextToGamePanel {
         this.prompt,
         h('div', { class: 'section-title' }, 'Examples'), ex,
         h('label', { class: 'tg-ask' }, this.askQ, 'Ask me when something is unclear'),
+        this.modelBox,
         h('div', { class: 'tg-row' }, gen, this.undoBtn),
         this.qBox,
         this.status,
@@ -68,6 +75,52 @@ export class TextToGamePanel {
     );
     this.syncUndo();
     ed.on('project', () => this.showSpec());
+    void this.drawModel();
+  }
+
+  /** The reader choice: offline (instant, word matching) or the on-device model (download once, then offline). */
+  private async drawModel(progress?: string) {
+    const m = LM.MODELS.find((x) => x.id === this.modelId)!;
+    const off = h('button', { class: 'tg-chip' + (this.useModel ? '' : ' on') }, 'Offline reader (instant)');
+    const on = h('button', { class: 'tg-chip' + (this.useModel ? ' on' : '') }, 'On-device model');
+    off.onclick = () => { this.useModel = false; void this.drawModel(); };
+    on.onclick = () => { this.useModel = true; void this.drawModel(); };
+    const rows: (HTMLElement | string)[] = [h('div', { class: 'tg-opts' }, off, on)];
+    if (this.useModel) {
+      const gpu = await LM.hasWebGPU();
+      const cached = gpu && (await LM.isCached(m.id));
+      const pick = h('select', { class: 'txt' }, ...LM.MODELS.map((x) => h('option', { value: x.id, ...(x.id === this.modelId ? { selected: true } : {}) }, `${x.label}, ${x.sizeMB} MB`))) as HTMLSelectElement;
+      pick.onchange = () => { this.modelId = pick.value; void this.drawModel(); };
+      rows.push(pick);
+      if (!gpu) rows.push(h('p', { class: 'tg-limits' }, 'This browser has no WebGPU, so the model cannot run here. The offline reader is used instead.'));
+      else if (LM.loaded() === m.id) rows.push(h('p', { class: 'tg-limits' }, `${m.label} is running on this GPU. Prompts are read by it, then built by the engine.`));
+      else {
+        const go = h('button', { class: 'btn' }, cached ? 'Start the model' : `Download ${m.sizeMB} MB and start`);
+        go.onclick = () => void this.startModel();
+        rows.push(h('p', { class: 'tg-limits' }, cached
+          ? `${m.label} is in this browser's cache. Starting it takes a few seconds.`
+          : `One download of about ${m.sizeMB} MB from the model's public page on Hugging Face (no account), kept by your browser for next time. Licence ${m.licence}. What you type never leaves this browser.`), go);
+      }
+      if (progress) rows.push(h('div', { class: 'tg-status i' }, progress));
+    }
+    this.modelBox.replaceChildren(h('div', { class: 'section-title' }, 'Reader'), ...rows);
+  }
+
+  /** Loads the chosen model (downloads it the first time). Resolves to the load time in ms. */
+  async startModel(id = this.modelId): Promise<number> {
+    this.modelId = id;
+    this.useModel = true;
+    if (!(await LM.hasWebGPU())) { void this.drawModel(); throw new Error('no WebGPU'); }
+    let last = 0;
+    const ms = await LM.load(id, (p, text) => {
+      const now = performance.now();
+      if (now - last < 250 && p < 1) return;
+      last = now;
+      void this.drawModel(`${Math.round(p * 100)}%  ${text.replace(/\s+/g, ' ').slice(0, 120)}`);
+    });
+    await this.drawModel();
+    this.say(`Model ready (${(ms / 1000).toFixed(1)} s to start).`, 'ok');
+    return ms;
   }
 
   toggle(on = !this.open) {
@@ -112,8 +165,40 @@ export class TextToGamePanel {
     if (!text) { this.say('Type a description first (or pick an example).', 'e'); return; }
     this.prompt.value = text;
     const qs = ask ? clarify(text) : [];
-    if (qs.length) return this.ask(qs, (answered) => this.build(applyAnswers(text, answered)));
-    this.build(text);
+    const next = (t: string) => (this.useModel && LM.loaded() ? this.buildWithModel(t, ask) : this.build(t));
+    if (qs.length) return new Promise<void>((res) => this.ask(qs, (answered) => void Promise.resolve(next(applyAnswers(text, answered))).then(() => res())));
+    await next(text);
+  }
+
+  /** The model reads the prompt into an intent; the engine builds it. It may ask one question back. */
+  private async buildWithModel(text: string, ask: boolean, round = 0): Promise<void> {
+    this.say('Reading your description on this GPU...', 'i');
+    let r: Awaited<ReturnType<typeof LM.readPrompt>>;
+    try { r = await LM.readPrompt(text); } catch (e) { this.say('The model failed (' + (e as Error).message + '); used the offline reader.', 'e'); this.build(text); return; }
+    if (!r.intent) { this.build(text); this.say('The model gave no usable answer; used the offline reader.', 'e'); return; }
+    const it = r.intent;
+    if (ask && round === 0 && it.question && it.options.length > 1) {
+      const q: Question = { id: 'model', text: it.question, choice: 0, options: [{ label: 'You choose', add: '' }, ...it.options.map((o) => ({ label: o, add: o }))] };
+      return new Promise<void>((res) => this.ask([q], (qs) => {
+        const add = qs[0].options[qs[0].choice].add;
+        void (add ? this.buildWithModel(applyAnswers(text, qs), ask, 1) : this.finishModel(text, r)).then(() => res());
+      }));
+    }
+    await this.finishModel(text, r);
+  }
+
+  private async finishModel(text: string, r: Awaited<ReturnType<typeof LM.readPrompt>>) {
+    const g = specFromIntent(text, r.intent!);
+    const p = this.load(g.spec);
+    const t = r.timing;
+    this.lastRead = { ms: t.ms, promptTokens: t.promptTokens, outputTokens: t.outputTokens, tokPerS: t.tokPerS, summary: r.intent!.summary, plain: g.plain };
+    this.say(`Built "${p.name}": the model read it in ${(t.ms / 1000).toFixed(1)} s, ${p.scene.entities.length} entities. Press Play.`, 'ok');
+    this.setNotes('What the model understood', [
+      r.intent!.summary,
+      `in plain words: ${g.plain}`,
+      `${t.promptTokens} prompt tokens, ${t.outputTokens} answer tokens, ${t.tokPerS.toFixed(0)} tokens/s`,
+      ...g.notes.slice(1), ...g.repairs.map((x) => 'repaired: ' + x),
+    ]);
   }
 
   /** Shows multiple-choice questions with a default picked; Build uses the choices, Skip uses the defaults. */

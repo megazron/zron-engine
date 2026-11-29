@@ -111,6 +111,8 @@ export class Physics implements System {
     if (rb) {
       desc.setLinearDamping(rb.linearDamping).setAngularDamping(rb.angularDamping).setGravityScale(rb.gravityScale).setCcdEnabled(rb.ccd);
       if (rb.lockRotation) desc.lockRotations();
+      // 2D: move in the XY plane, turn about Z only
+      if (rb.plane2d) { desc.enabledTranslations(true, true, false); if (!rb.lockRotation) desc.enabledRotations(false, false, true); }
     }
     const body = this.world.createRigidBody(desc);
     const s = t.scale;

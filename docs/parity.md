@@ -4,14 +4,14 @@ Where Zron Engine stands, area by area, against the feature areas a mature gener
 
 | Area | Status | Notes |
 |---|---|---|
-| Editor: scene view, hierarchy, inspector, gizmos, undo/redo | partial | Single selection only; undo covers scene edits, not every action yet. Panels collapse, not dock. |
+| Editor: scene view, hierarchy, inspector, gizmos, undo/redo | partial | Multi-selection (Shift or Ctrl click in the view or the hierarchy; the gizmo moves, rotates and scales the group; duplicate and delete act on all), no box select yet. Undo covers scene edits, not every action yet. Panels collapse, not dock. A 2D view for 2D scenes. |
 | Play mode in the editor, scene restored on stop | done | Same tab, same renderer. |
-| Projects: save, export, import | partial | IndexedDB + one-file export. No versioned migrations of the project format yet; no autosave. |
-| Scenes and prefabs | partial | Scenes as JSON, prefabs with root overrides. No nested prefabs, no multiple scenes per project, no additive scene loading. |
+| Projects: save, export, import | partial | IndexedDB + one-file export, autosave every 20 seconds while there are unsaved edits. Versioned project format with migrations (older files are brought up to date on open; files from a newer release are refused with a message). |
+| Scenes and prefabs | partial | Scenes as JSON, prefabs with root overrides, nested prefabs (an inner prefab inside an outer one is kept as a reference; `updatePrefabInstances` pushes a changed prefab to every instance, nested ones included). No prefab editing mode in the editor yet, no multiple scenes per project, no additive scene loading. |
 | Components and scripting | done | Schema-driven ECS, TypeScript/JS scripts with hot reload, built-in script library. |
-| Text to Game (describe a game, get a project) | partial | Offline rule-based generator, clarifying questions, refine with undo. On-device language model planned. |
+| Text to Game (describe a game, get a project) | partial | Offline reader (negation, friend or foe, quantities in words, "guards the X" relations), clarifying questions, refine with undo. Optional on-device model (WebLLM, Qwen2.5 Instruct, Apache-2.0) reads prompts into a constrained form; needs WebGPU and a one-time download. It fills a spec from a template library; it does not invent new mechanics. |
 | 3D physics | done | Rapier: rigid bodies, colliders, triggers, raycasts, character controller. No joints UI, no cloth. |
-| 2D: sprites, tilemaps, 2D physics | planned | Not in yet. Side-scrolling games currently use 3D physics on a line. |
+| 2D: sprites, sprite animation, tilemaps, 2D physics, 2D camera | partial | Sprites and sheets, frame-range animation, tilemaps with merged colliders and an editor tile palette, 2D bodies (the 3D solver held to the XY plane), orthographic follow camera, platformer and top-down movers. No sprite atlas packer, no 2D lights, no tile rules or auto-tiling yet. |
 | Animation: skinned clips, blending | done | glTF clips, 1D blend trees, cross-fades, two-bone IK, retarget helper; procedural animation for built-in looks. |
 | Animation state machine editor | planned | Blend trees exist in code; no graph editor. |
 | Sequencing / cutscene timeline | planned | |
@@ -23,7 +23,7 @@ Where Zron Engine stands, area by area, against the feature areas a mature gener
 | Particles / VFX | partial | Point-based weather (rain, snow, dust, embers) for built games; no particle system editor. |
 | Audio: mixer buses, spatial audio, synth | partial | Buses, limiter, HRTF sources, generated music; no mixer UI. |
 | Input: action maps, gamepad, touch | done | Keyboard, mouse, gamepad and touch through one action map. |
-| In-game UI system (layout, widgets, localisation) | planned | Games build HUDs in DOM today; the text-to-game HUD is built in. |
+| In-game UI system (layout, widgets, localisation) | partial | GameShell gives menus, pause, HUD chips, end screen and local high scores. No general widget layout system or localisation. |
 | Asset pipeline: glTF, Draco, meshopt, KTX2, streaming | partial | Loading and streaming done; no import settings UI or compression step in the build. |
 | LODs and instancing | planned | |
 | Profiler | partial | F3 overlay: frame-time graph, draws, triangles, long-frame log naming the cause. No profiler panel. |

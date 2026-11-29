@@ -132,13 +132,18 @@ export function refineOffline(spec: GameSpec, prompt: string): { ops: SpecOp[]; 
     // clause by clause, so "no mist, add gems" does not remove the gems
     return clauses.some((c) => words.some((w) => new RegExp(`${re.source}\\s+(?:\\w+\\s+){0,2}${w}`).test(c)));
   };
+  // "make the wolves slow": the word after the group
+  const wordAfter = (re: RegExp, look: string, name: string) => {
+    const words = [look, name.toLowerCase(), ...name.toLowerCase().split(' ')].filter((w) => w.length > 2).map((w) => w.replace(/s$/, '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+    return clauses.some((c) => words.some((w) => new RegExp(`\\b${w}\\w*\\s+(?:are\\s+|is\\s+|move\\s+|go\\s+)?${re.source}`).test(c)));
+  };
   const removed = new Set<string>();
   for (const g of spec.entities) {
     if (wordNear(/\b(remove|no|delete|without|get rid of|drop)( the| all)?/, g.look, g.name)) { ops.push({ op: 'remove', name: g.name }); notes.push(`removed ${g.name}`); removed.add(g.name); continue; }
     if (wordNear(/\b(more|extra|lots more|double)( the)?/, g.look, g.name)) { const c = Math.min(40, /double/.test(text) ? g.count * 2 : Math.round(g.count * 1.5 + 2)); ops.push({ op: 'update', name: g.name, value: { count: c } }); notes.push(`${g.name}: ${g.count} -> ${c}`); continue; }
     if (wordNear(/\b(fewer|less|half the|less of the)( the)?/, g.look, g.name)) { const c = Math.max(1, Math.round(g.count * 0.55)); ops.push({ op: 'update', name: g.name, value: { count: c } }); notes.push(`${g.name}: ${g.count} -> ${c}`); continue; }
-    if (wordNear(/\b(faster|quicker|angrier)( the)?/, g.look, g.name)) { ops.push({ op: 'update', name: g.name, value: { speed: 'fast' } }); notes.push(`${g.name}: fast`); }
-    if (wordNear(/\b(slower|lazy)( the)?/, g.look, g.name)) { ops.push({ op: 'update', name: g.name, value: { speed: 'slow' } }); notes.push(`${g.name}: slow`); }
+    if (wordNear(/\b(faster|quicker|angrier)( the)?/, g.look, g.name) || wordAfter(/(fast|faster|quick|quicker)\b/, g.look, g.name)) { ops.push({ op: 'update', name: g.name, value: { speed: 'fast' } }); notes.push(`${g.name}: fast`); }
+    if (wordNear(/\b(slower|lazy)( the)?/, g.look, g.name) || wordAfter(/(slow|slower|lazy)\b/, g.look, g.name)) { ops.push({ op: 'update', name: g.name, value: { speed: 'slow' } }); notes.push(`${g.name}: slow`); }
   }
   for (const e of d.entities) {
     if (removed.size && [...removed].some((n) => spec.entities.find((x) => x.name === n)?.look === e.look)) continue;

@@ -16,9 +16,26 @@ Because the output is an ordinary scene, every generated game can be edited by h
 
 ## The generator
 
-Free, instant, no account, no key, works without a network: everything runs in your browser (or in Node for the CLI) and nothing is sent anywhere. A rule-based reader of the prompt looks for known words (genres, controls, about 250 creature, item, prop and place words, times, weather, moods, numbers like "a dozen" or "3 lives", time limits like "90 seconds" or "before nightfall"), works out who you play, what is to be collected or avoided, and maps that onto a genre template and the behaviour library. The same prompt always gives the same game. It does not understand language; it matches words, and what it does not recognise is left to the template. The panel lists what it recognised, so you can see why you got what you got.
+Free, instant, no account, no key, works without a network: everything runs in your browser (or in Node for the CLI) and nothing is sent anywhere. A rule-based reader of the prompt looks for known words (genres, controls, about 250 creature, item, prop and place words, times, weather, moods, numbers like "a dozen" or "3 lives", time limits like "90 seconds" or "before nightfall"), works out who you play, what is to be collected or avoided, and maps that onto a genre template and the behaviour library. The same prompt always gives the same game. It reads a little more than single words:
 
-An optional on-device language model (running on your GPU in the browser, downloaded once, no account) is planned as a smarter reader of prompts; it is not in this version.
+- **Negation**: "no wolves", "without enemies", "don't add any spiders" leave those out (and "without being seen" is not a negation).
+- **Friend or foe** from the words around a creature: "a friendly dragon" is someone to talk to, "hungry wolves roam" are enemies that wander, "a fox chases chickens" makes the fox you and the chickens the catch.
+- **Quantities in words**: "twenty-five coins", "half a dozen keys", "3 to 5 goblins", "between 2 and 6 bats".
+- **Relations**: "skeletons guard the gems" places the skeletons around the gems (spec field `near`) and makes them guards.
+
+It is still a reader of patterns, not of meaning: unusual phrasing gets the template. The panel lists what it recognised, so you can see why you got what you got.
+
+## The on-device model (optional)
+
+Choose **On-device model** under *Reader* in the panel. A small instruct model then reads your prompt, on your own GPU, inside the browser:
+
+- **Models**: Qwen2.5 1.5B Instruct (about 880 MB) or Qwen2.5 0.5B Instruct (about 290 MB, faster, less accurate). Both Apache-2.0 (licence checked on the model cards). They run with [WebLLM](https://github.com/mlc-ai/web-llm) (Apache-2.0) through WebGPU.
+- **Download once**: the weights come from the model's public page on Hugging Face the first time (no account, no key, the panel shows the size first), and your browser keeps them; after that it works offline. What you type never leaves the browser.
+- **Constrained**: the model's answer is grammar-constrained to a short JSON *intent* (who you play, where, the things in the game and their roles, the goal, numbers, one question if the prompt is too vague). It cannot answer with anything else. The engine's deterministic code turns the intent into a spec and `validateSpec` checks it, as for every other spec. The panel shows the model's one-line reading of your prompt, the same thing in plain words, and the time it took.
+- **Why an intent, not the whole spec**: the intent is a tenth of the tokens, which is what makes a model this size fast enough on a laptop GPU, and small models fill a short form far more reliably than a long one.
+- **Without WebGPU** (or before the download) the offline reader is used.
+
+What it adds over the offline reader: words it has never seen mapped to the nearest built-in look ("a squirrel" to the mouse look, "a jungle temple" to a forest), roles from whole sentences, and a question when the prompt is truly vague. What it does not add: new mechanics, new art, or anything outside the spec. Times on real hardware are in [performance](performance.html#text-to-game).
 
 ## Questions
 

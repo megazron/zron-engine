@@ -97,7 +97,7 @@ function intent(ctx: ScriptContext, st: Walk, dirFromInput: () => THREE.Vector3,
   if (!g.playing) return { dir: new THREE.Vector3(), run: false, jump: false, held: false };
   if (g.autopilot) {
     const b = botSteer(ctx.world, g, st.body.position, dt, ctx.entity);
-    return { dir: b.dir, run: b.run, jump: b.jump, held: b.jump || st.body.velocity.y > 0 };
+    return { dir: b.dir.multiplyScalar(b.speed), run: b.run, jump: b.jump, held: b.jump || st.body.velocity.y > 0 };
   }
   return { dir: dirFromInput(), run: input.held('sprint'), jump: input.pressed('jump'), held: input.held('jump') };
 }

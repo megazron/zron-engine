@@ -66,7 +66,7 @@ export type Backend = 'webgl2' | 'webgpu';
 export class Renderer {
   readonly three: THREE.WebGLRenderer;
   readonly scene = new THREE.Scene();
-  camera: THREE.PerspectiveCamera;
+  camera: THREE.PerspectiveCamera | THREE.OrthographicCamera;
   readonly settings: RenderSettings;
   readonly backend: Backend = 'webgl2';
   private composer: EffectComposer;
@@ -181,15 +181,16 @@ export class Renderer {
     this.three.setSize(this.width, this.height, false);
     this.composer.setPixelRatio(this.three.getPixelRatio());
     this.composer.setSize(this.width, this.height);
-    this.camera.aspect = this.width / this.height;
+    if ((this.camera as THREE.PerspectiveCamera).isPerspectiveCamera) (this.camera as THREE.PerspectiveCamera).aspect = this.width / this.height;
     this.camera.updateProjectionMatrix();
   }
 
-  setCamera(cam: THREE.PerspectiveCamera) {
+  /** Draws through `cam` from now on. Orthographic cameras (2D) keep their own frustum; AO is skipped for them. */
+  setCamera(cam: THREE.PerspectiveCamera | THREE.OrthographicCamera) {
     this.camera = cam;
     this.renderPass.camera = cam;
-    this.ao.camera = cam;
-    cam.aspect = this.width / this.height;
+    this.ao.camera = cam as any;
+    if ((cam as THREE.PerspectiveCamera).isPerspectiveCamera) (cam as THREE.PerspectiveCamera).aspect = this.width / this.height;
     cam.updateProjectionMatrix();
   }
 

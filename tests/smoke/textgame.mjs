@@ -6,9 +6,10 @@ import { launchChromium } from '../../tools/launch-chromium.mjs';
 import { preview } from 'vite';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
-if (!existsSync('dist/index.html')) { console.error('build first: npm run build'); process.exit(1); }
+const DIST = process.env.ZRON_DIST || 'dist';
+if (!existsSync(DIST + '/index.html')) { console.error('build first: npm run build'); process.exit(1); }
 const PROMPTS = JSON.parse(readFileSync('tests/data/prompts.json', 'utf8'));
-const server = await preview({ preview: { port: 4792, strictPort: true, host: '127.0.0.1' }, build: { outDir: 'dist' }, logLevel: 'warn', configFile: false, base: './' });
+const server = await preview({ preview: { port: 4792, strictPort: true, host: '127.0.0.1' }, build: { outDir: DIST }, logLevel: 'warn', configFile: false, base: './' });
 const base = 'http://127.0.0.1:4792/';
 const browser = await launchChromium({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const lines = [];
@@ -36,6 +37,8 @@ for (let i = 0; i < PROMPTS.length; i++) {
       const scriptErr = z.app.scripts.errors.map((e) => e.script + ': ' + String(e.error).slice(0, 120));
       // bot: from a fresh copy of the same game
       z.loadSpec(prompt);
+      // one real frame first, as in play (looks, materials and the camera are made on it)
+      z.app.frame(performance.now());
       z.autopilot(true);
       const run = z.simulate(240);
       const s2 = z.status();

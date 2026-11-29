@@ -23,6 +23,8 @@ export interface Detected {
   timeLimit?: number;
   lives?: number;
   entities: EntitySpec[];
+  /** The prompt asked for no enemies ("no enemies", "without monsters"). */
+  peaceful?: boolean;
 }
 
 export interface OfflineResult {
@@ -92,11 +94,48 @@ const ROLE_NPC = /^(talk|talking|meet|meeting|help|helping|visit|visiting|ask|as
 const ROLE_PLAYER = /^(as|where|you|play|playing|control|controlling|starring|about)$/;
 const ROLE_GOAL = /^(reach|reaching|reaches|to|into|enter|entering|get|getting|return|returning|returns|back|towards|toward|at|exit|exits|escape|finish)$/;
 
+const UNITS: Record<string, number> = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+const TEENS: Record<string, number> = { ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+const TENS: Record<string, number> = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+
+/**
+ * Writes quantities as digits so the rest of the reader sees one number: "twenty-five" -> 25, "half a dozen" -> 6,
+ * "a dozen" -> 12, "a couple of" -> 2, "3 to 5" / "3-5" / "between 3 and 5" -> 4, "a hundred" -> 100.
+ */
+export function normaliseNumbers(text: string): string {
+  let t = text;
+  t = t.replace(/\bhalf a dozen\b/g, '6').replace(/\b(a|one) dozen\b/g, '12').replace(/\b(two|2) dozen\b/g, '24').replace(/\ba couple of\b/g, '2').replace(/\b(a|one) hundred\b/g, '100');
+  t = t.replace(new RegExp(`\\b(${Object.keys(TENS).join('|')})[- ](${Object.keys(UNITS).join('|')})\\b`, 'g'), (_m, a, b) => String(TENS[a] + UNITS[b]));
+  t = t.replace(new RegExp(`\\b(${[...Object.keys(TEENS), ...Object.keys(TENS)].join('|')})\\b`, 'g'), (m) => String(TEENS[m] ?? TENS[m]));
+  const mid = (a: string, b: string) => String(Math.round((Number(a) + Number(b)) / 2));
+  t = t.replace(/\bbetween (\d+) and (\d+)\b/g, (_m, a, b) => mid(a, b));
+  t = t.replace(/\b(\d+) ?(?:to|-|or) ?(\d+)\b(?! ?(?:seconds?|secs?|minutes?|mins?|s)\b)/g, (_m, a, b) => mid(a, b));
+  return t;
+}
+
+/** Words that make a creature a friend (NPC) or a foe when they stand right before it. */
+const FRIENDLY = /^(friendly|kind|helpful|nice|gentle|tame|harmless|peaceful|wise|talking|chatty|good|wizened)$/;
+const HOSTILE = /^(evil|angry|hungry|mean|hostile|wild|killer|deadly|vicious|rabid|undead|enemy|cursed|savage|fierce|monstrous|bloodthirsty|feral|rogue|haunted|possessed)$/;
+/** Verbs after a creature that make it an enemy (with a behaviour) or a friend. */
+const AFTER_ENEMY: [RegExp, EntitySpec['behaviour']][] = [
+  [/^(guard|guards|guarding|guarded|protect|protects|protecting|watch|watches|watching)$/, 'guard'],
+  [/^(patrol|patrols|patrolling)$/, 'patrol'],
+  [/^(shoot|shoots|shooting|throw|throws|throwing|spit|spits|fire|fires)$/, 'shoot'],
+  [/^(roam|roams|roaming|wander|wanders|wandering|prowl|prowls|lurk|lurks|lurking|drift|drifts)$/, 'wander'],
+  [/^(chase|chases|chasing|hunt|hunts|hunting|attack|attacks|attacking|stalk|stalks|stalking|follow|follows|bite|bites|want|wants|try|tries|charge|charges|swarm|swarms|steal|steals|block|blocks)$/, 'chase'],
+];
+const AFTER_NPC = /^(help|helps|helping|guide|guides|give|gives|giving|tell|tells|telling|say|says|saying|sell|sells|teach|teaches|welcome|welcomes|need|needs|asks|ask|explain|explains|knows|lives|waits|waiting)$/;
+const SKIP_AFTER = /^(who|that|which|will|can|always|also|often|sometimes|try|tries|to|that|then|and)$/;
+/** Words that mean "every enemy" for negation: "no enemies", "without monsters". */
+const THREAT_WORDS = /^(enemies|enemy|monsters?|baddies|villains?|foes?|threats?|danger|dangers|combat|fighting|violence|anyone|anything|nobody|baddy)$/;
+const HAZARD_WORDS = /^(hazards?|traps?|obstacles?)$/;
+
 /** Reads a prompt and returns a valid spec plus notes on what it recognised. */
 export function generateOffline(prompt: string): OfflineResult {
   const notes: string[] = [];
   const note = (m: string) => notes.push(m);
-  const text = ' ' + prompt.toLowerCase().replace(/[’']/g, "'").replace(/[^a-z0-9'"#\s-]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  // clause marks stay as a "," word, so a verb in one clause does not give a role to a noun in the next
+  const text = ' ' + normaliseNumbers(prompt.toLowerCase().replace(/[’']/g, "'").replace(/[,;:.!?]+(?=\s|$)/g, ' , ').replace(/[^a-z0-9'"#,\s-]/g, ' ').replace(/\s+/g, ' ')) + ' ';
   const words = text.trim().split(' ').filter(Boolean);
   const quoted = [...prompt.matchAll(/["“]([^"”]{2,160})["”]/g)].map((m) => m[1]);
 
@@ -108,7 +147,11 @@ export function generateOffline(prompt: string): OfflineResult {
   bump('race', /\b(drive|driving|car|cars|kart|karts|truck|track)\b/, 2);
   bump('platformer', /\b(platformer|platforming|platforms?|side[- ]?scroll\w*|2d|jump between|leap)\b/, 4);
   bump('survival', /\b(survive|survival|surviving|last|hold out|outlast|stay alive|until dawn|until morning|waves?)\b/, 3);
-  bump('arena', /\b(arena|fight|fighting|battle|defeat|destroy|kill|zap|shoot|shooter|blast|beat up|smash|stomp|brawl|combat|boss)\b/, 3);
+  // "drones that shoot lasers" describes the enemy, not what you do: it does not make the game a shooter
+  const actText = text.replace(/\b(that|who|which|they|it)\s+(shoot|shoots|fire|fires|throw|throws|spit|spits|zap|zaps)\b/g, ' ');
+  if (/\b(arena|fight|fighting|battle|defeat|destroy|kill|zap|shoot|shooter|blast|beat up|smash|stomp|brawl|combat|boss)\b/.test(actText)) score.arena += 3;
+  // "collect 12 stars": a counted thing to collect is the main goal
+  bump('collect', /\b(collect|gather|find|grab|pick up|harvest|catch|loot)s? (all )?(the )?\d+\b/, 2);
   bump('escape', /\b(escape|maze|labyrinth|prison|locked|break out|get out|dungeon|crypt|exit)\b/, 3);
   bump('stealth', /\b(sneak|sneaking|stealth|unseen|without being seen|guards?|spotted|hide|hiding|heist)\b/, 3);
   bump('adventure', /\b(talk|quest|villagers?|explore|exploring|adventure|npc|story|journey|help the|meet)\b/, 2);
@@ -133,13 +176,34 @@ export function generateOffline(prompt: string): OfflineResult {
   if (genre !== 'platformer' && s.player.controller === 'side-scroller' && !has(text, /side|2d|platformer/)) s.player.controller = 'third-person';
 
   // ---- nouns with roles ----
-  interface Found { look: string; kind: Kind; word: string; count: number | null; i: number; glow: boolean; color?: string; speed?: EntitySpec['speed']; effect?: EntitySpec['effect'] }
+  interface Found { look: string; kind: Kind; word: string; count: number | null; i: number; glow: boolean; color?: string; speed?: EntitySpec['speed']; effect?: EntitySpec['effect']; behaviour?: EntitySpec['behaviour']; nearWord?: number }
   const found: Found[] = [];
+  // ---- negation: "no wolves", "without enemies", "don't add any spiders" ----
+  const negated = new Set<number>();
+  let noThreats = false, noHazards = false;
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i], n1 = words[i + 1] ?? '', n2 = words[i + 2] ?? '';
+    let start = -1;
+    if (/^(no|zero|without|nor)$/.test(w) && !/^(one|more|longer|matter|way|time|timer|need|being|getting|touching|waking|making|letting|jumping|music)$/.test(n1) && !/ing$/.test(n1)) start = i + 1;
+    else if (/^(not|never|don't|dont|doesn't|doesnt)$/.test(w) && /^(any|want|need|add|include|put|have|like)$/.test(n1)) start = i + 2;
+    else if (w === 'do' && n1 === 'not' && /^(want|need|add|include|put|have|like)$/.test(n2)) start = i + 3;
+    if (start < 0) continue;
+    // the negated noun is within the next three words ("no scary wolves", "without any of the goblins")
+    for (let j = start; j < Math.min(words.length, start + 4); j++) {
+      const x = words[j];
+      if (x === ',' || (/^(and|but|then|while|so|because|to|is|are|with)$/.test(x) && j > start)) break;
+      if (THREAT_WORDS.test(x)) { noThreats = true; break; }
+      if (HAZARD_WORDS.test(x)) { noHazards = true; break; }
+      if (lookup(CREATURES, x) || lookup(PICKUPS, x) || lookup(PROPS, x) || HAZARDS[x] || lookup(HAZARDS, x) || lookup(VEHICLES, x)) { negated.add(j); break; }
+    }
+  }
+  if (noThreats) note('no enemies (you said so)');
   let playerLook: string | null = null;
   const roleAt = (i: number): Kind | 'player' | null => {
     // look back up to five words for a verb that gives the noun a role
     for (let j = i - 1; j >= Math.max(0, i - 5); j--) {
       const w = words[j];
+      if (w === ',') break;
       if (ROLE_PLAYER.test(w) && (j === i - 1 || j === i - 2) ) return 'player';
       if (ROLE_ENEMY.test(w)) return 'enemy';
       if (ROLE_PICKUP.test(w)) return 'pickup';
@@ -171,11 +235,34 @@ export function generateOffline(prompt: string): OfflineResult {
     const two = w + '-' + next;
     const veh = lookup(VEHICLES, w), cre = lookup(CREATURES, w), pk = lookup(PICKUPS, w), pr = lookup(PROPS, w), hz = HAZARDS[w] ?? lookup(HAZARDS, w), gl = GOALS[two] ?? lookup(GOALS, w), pw = POWER[two] ?? POWER[w] ?? (lookup(POWER as any, w) as any);
     if (!veh && !cre && !pk && !pr && !hz && !gl && !pw) continue;
-    const role = roleAt(i);
+    if (negated.has(i)) { note(`${w}: left out (you said no ${w})`); continue; }
+    let role = roleAt(i);
+    // adjectives right before a creature decide friend or foe ("a friendly dragon", "hungry wolves")
+    let after: EntitySpec['behaviour'] | undefined;
+    let nearWord: number | undefined;
+    if (cre && role !== 'player') {
+      const adj = words.slice(Math.max(0, i - 2), i);
+      if (adj.some((x) => FRIENDLY.test(x)) && !adj.some((x) => HOSTILE.test(x))) role = 'npc';
+      else if (adj.some((x) => HOSTILE.test(x)) && role !== 'pickup') role = 'enemy';
+      // and what it does next ("wolves that guard the key", "an owl who helps you")
+      let j = i + 1;
+      while (j < words.length && j < i + 4 && SKIP_AFTER.test(words[j])) j++;
+      const v = words[j] ?? '';
+      const ab = AFTER_ENEMY.find(([re]) => re.test(v))?.[1];
+      if (ab && role !== 'pickup' && role !== 'npc') {
+        // "a fox chases chickens": a lone creature named first is the player; it is the foe only when it goes
+        // after you ("chases you") or guards something
+        const obj = words[j + 1] ?? '';
+        const youNext = /^(you|player|your|us|me|intruders|anyone|everyone|thieves|visitors)$/.test(obj) || (obj === 'the' && words[j + 2] === 'player');
+        const couldBePlayer = role === null && !(/s$/.test(w) && !/ss$/.test(w)) && playerLook === null;
+        if (role === 'enemy' || youNext || ab === 'guard' || !couldBePlayer) { role = 'enemy'; after = ab; }
+        if (ab === 'guard') for (let k = j + 1; k < Math.min(words.length, j + 4); k++) if (lookup(PICKUPS, words[k]) || lookup(GOALS, words[k]) || lookup(PROPS, words[k])) { nearWord = k; break; }
+      } else if (AFTER_NPC.test(v) && role === null && playerLook !== null) role = 'npc';
+    }
     const plural = /s$/.test(w) && !/ss$/.test(w);
     const a = adjectives(i);
     const q = qty(i);
-    const push = (look: string, kind: Kind, extra: Partial<Found> = {}) => found.push({ look, kind, word: w, count: q, i, ...a, ...extra });
+    const push = (look: string, kind: Kind, extra: Partial<Found> = {}) => found.push({ look, kind, word: w, count: q, i, ...a, behaviour: after, nearWord, ...extra });
     if (pw && (/power|boost|shield|potion|medkit|nitro|turbo|spring|feather|clock/.test(w) || (pw === 'health' && role !== 'pickup'))) { push(pw === 'speed' ? 'bolt' : pw === 'health' ? 'heart' : pw === 'time' ? 'hourglass' : pw === 'jump' ? 'star' : 'orb', 'powerup', { effect: pw }); continue; }
     if (gl && (role === 'goal' || (!plural && /^(the|a|an|its|their|his|her|your)$/.test(words[i - 1] ?? '') && !pk && !cre)) && !(role === 'pickup' && pk)) { push(gl, 'goal'); continue; }
     if (veh && (role === 'player' || playerLook === null) && role !== 'enemy' && role !== 'pickup') { if (!playerLook) { playerLook = veh; s.player.look = veh as any; det.playerLook = veh as any; note(`${w} -> player drives a ${veh}`); } continue; }
@@ -263,10 +350,15 @@ export function generateOffline(prompt: string): OfflineResult {
   if (lives) { s.rules.lives = det.lives = Number(lives[1]) || NUMBERS[lives[1]] || 3; note(`lives: ${s.rules.lives}`); }
   if (has(text, /\b(one hit|one-hit|permadeath|single life)\b/)) s.rules.lives = 1;
   if (has(text, /\bcheckpoints?\b/)) s.rules.checkpoints = true;
+  const laps = text.match(/\b(\d+)\s+laps?\b/);
+  if (laps && genre === 'race') { s.rules.laps = Math.max(1, Math.min(9, Number(laps[1]))); note(`laps: ${s.rules.laps}`); }
 
   // ---- entities ----
   const PLURAL_DEFAULT: Record<Kind, number> = { pickup: 10, enemy: 4, npc: 1, prop: 14, hazard: 5, goal: 1, checkpoint: 6, powerup: 3 };
   const groups = new Map<string, EntitySpec>();
+  const foundGroup = new Map<number, string>();
+  if (noThreats) for (let k = found.length - 1; k >= 0; k--) if (found[k].kind === 'enemy') { note(`${found[k].word}: left out (no enemies)`); found.splice(k, 1); }
+  if (noHazards) for (let k = found.length - 1; k >= 0; k--) if (found[k].kind === 'hazard') found.splice(k, 1);
   for (const f of found) {
     const key = f.kind + ':' + f.look;
     const plural = /s$/.test(f.word) && !/ss$/.test(f.word);
@@ -274,8 +366,10 @@ export function generateOffline(prompt: string): OfflineResult {
     const count = f.count && f.count > 0 ? f.count : single && f.kind !== 'prop' ? 1 : f.kind === 'goal' || f.kind === 'npc' ? 1 : plural || f.count === 0 ? PLURAL_DEFAULT[f.kind] : f.kind === 'pickup' ? PLURAL_DEFAULT.pickup : f.kind === 'enemy' ? 3 : 1;
     const name = (f.glow && f.kind === 'pickup' ? 'Glowing ' : f.color ? Object.keys(COLOURS).find((k) => COLOURS[k] === f.color)! + ' ' : '') + (plural ? f.word : f.word + (count > 1 && f.kind !== 'goal' ? 's' : ''));
     const prev = groups.get(key);
-    if (prev) { prev.count = Math.max(prev.count, count); continue; }
+    foundGroup.set(f.i, key);
+    if (prev) { prev.count = Math.max(prev.count, count); if (f.behaviour && !prev.behaviour) prev.behaviour = f.behaviour; continue; }
     const e: EntitySpec = { name: name.charAt(0).toUpperCase() + name.slice(1), kind: f.kind, look: f.look as any, count };
+    if (f.behaviour && f.kind === 'enemy') e.behaviour = f.behaviour;
     if (f.color) e.color = f.color;
     if (f.glow || (f.kind === 'pickup' && (s.world.time === 'night' || s.world.time === 'dusk'))) e.glow = true;
     if (f.speed) e.speed = f.speed;
@@ -284,14 +378,21 @@ export function generateOffline(prompt: string): OfflineResult {
     note(`${f.word} -> ${f.kind} (${f.look}) x${count}`);
   }
   const ents = [...groups.values()];
+  // relations: "a dragon guards the gold" puts the dragon by the gold
+  for (const f of found) {
+    if (f.nearWord === undefined) continue;
+    const a = groups.get(foundGroup.get(f.i) ?? ''), b = groups.get(foundGroup.get(f.nearWord) ?? '');
+    if (a && b && a !== b) { a.near = b.name; note(`${a.name.toLowerCase()} stay near the ${b.name.toLowerCase()}`); }
+  }
   det.entities = [...ents];
+  det.peaceful = noThreats;
   // behaviours from verbs
   for (const e of ents) {
     if (e.kind === 'enemy') {
-      e.behaviour = has(text, /\b(shoot|shooting|shoots|fire at|throw|throws|spit|spits|laser)\b/) && /drone|alien|wizard|skeleton|goblin|robot|knight|dragon|spaceship/.test(e.look) ? 'shoot'
+      e.behaviour = e.behaviour ?? (has(text, /\b(shoot|shooting|shoots|fire at|throw|throws|spit|spits|laser)\b/) && /drone|alien|wizard|skeleton|goblin|robot|knight|dragon|spaceship/.test(e.look) ? 'shoot'
         : has(text, /\b(patrol\w*|guard\w*|watch\w*)\b/) || genre === 'stealth' ? (genre === 'stealth' ? 'guard' : 'patrol')
         : has(text, /\b(wander\w*|roam\w*|drift\w*|float\w*)\b/) ? 'wander'
-        : genre === 'platformer' || genre === 'escape' ? 'patrol' : 'chase';
+        : genre === 'platformer' || genre === 'escape' ? 'patrol' : 'chase');
       if (has(text, /\b(fight|defeat|destroy|kill|zap|shoot|stomp|smash|blast|beat)\b/)) { e.value = 10; s.player.attack = true; }
     }
     if (e.kind === 'pickup' && CREATURES[e.look] !== undefined && /catch|chase|herd|round up/.test(text)) e.behaviour = 'flee';
@@ -315,6 +416,7 @@ export function generateOffline(prompt: string): OfflineResult {
   if (s.rules.thenReach && !nGoal) ents.push({ name: s.world.biome === 'forest' || s.world.biome === 'meadow' ? 'Den' : 'Exit', kind: 'goal', look: s.world.biome === 'forest' || s.world.biome === 'meadow' ? 'den' : s.world.biome === 'space' ? 'ship' : 'portal', count: 1, placement: 'far' });
   if (s.rules.goal === 'race' && !ents.some((e) => e.kind === 'checkpoint')) ents.push({ name: 'Gates', kind: 'checkpoint', look: 'ring', count: 8, placement: 'path' }, { name: 'Finish line', kind: 'goal', look: 'finish', count: 1, placement: 'path' });
   if (genre === 'platformer' && !nGoal) ents.push({ name: 'Flag', kind: 'goal', look: 'flag', count: 1, placement: 'far' });
+  if (noThreats && (genre === 'arena' || genre === 'survival' || genre === 'stealth')) { genre = s.genre = nPick ? 'collect' : 'adventure'; s.rules.goal = nPick ? 'collect' : 'reach'; if (!nPick && !nGoal) ents.push({ name: 'Beacon', kind: 'goal', look: 'beacon', count: 1, placement: 'far' }); }
   if (genre === 'arena' && !nEnemy) ents.push({ name: 'Drones', kind: 'enemy', look: 'drone', count: 6, behaviour: 'chase', placement: 'edges', value: 10 });
   if (genre === 'survival' && !nEnemy) ents.push({ name: 'Wolves', kind: 'enemy', look: 'wolf', count: 4, behaviour: 'chase', placement: 'edges' });
   if (genre === 'stealth' && !nEnemy) ents.push({ name: 'Guards', kind: 'enemy', look: 'knight', count: 4, behaviour: 'guard', placement: 'scattered' });

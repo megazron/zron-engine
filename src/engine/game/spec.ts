@@ -73,6 +73,8 @@ export interface EntitySpec {
   effect?: U<typeof POWERUPS>;
   /** NPC lines, said in order when the player comes close. */
   lines?: string[];
+  /** Another group's name: these are placed around that group ("a dragon guards the gold"). */
+  near?: string;
 }
 
 export interface ScriptSpec {
@@ -121,6 +123,8 @@ export interface GameSpec {
     timeLimit: number;
     lives: number;
     checkpoints: boolean;
+    /** Race laps (1 to 9). */
+    laps?: number;
   };
   ui: {
     title: string;
@@ -182,12 +186,13 @@ export const gameSpecSchema = obj(
           value: { type: 'integer' },
           effect: en(POWERUPS),
           lines: { type: 'array', items: str() },
+          near: str('Name of another group to place these around, or empty'),
         },
         ['name', 'kind', 'look', 'count'],
       ),
     },
     rules: obj(
-      { goal: en(GOALS), target: { type: 'integer' }, thenReach: { type: 'boolean' }, timeLimit: { type: 'integer', description: 'Seconds, 0 for none' }, lives: { type: 'integer' }, checkpoints: { type: 'boolean' } },
+      { goal: en(GOALS), target: { type: 'integer' }, thenReach: { type: 'boolean' }, timeLimit: { type: 'integer', description: 'Seconds, 0 for none' }, lives: { type: 'integer' }, checkpoints: { type: 'boolean' }, laps: { type: 'integer', description: 'Race laps, 1 to 9' } },
       ['goal', 'target', 'thenReach', 'timeLimit', 'lives', 'checkpoints'],
     ),
     ui: obj({ title: str(), subtitle: str(), hud: { type: 'array', items: en(HUD_ITEMS) }, winText: str(), loseText: str() }, ['title', 'subtitle', 'hud', 'winText', 'loseText']),
@@ -397,7 +402,7 @@ export function validateSpec(input: unknown): ValidationResult {
   let total = 0;
   for (const raw of list.slice(0, LIMITS.entityGroups)) {
     if (!raw || typeof raw !== 'object') { note('dropped a non-object entity'); continue; }
-    known('entities[].', raw, ['name', 'kind', 'look', 'count', 'color', 'glow', 'size', 'behaviour', 'speed', 'placement', 'value', 'effect', 'lines']);
+    known('entities[].', raw, ['name', 'kind', 'look', 'count', 'color', 'glow', 'size', 'behaviour', 'speed', 'placement', 'value', 'effect', 'lines', 'near']);
     const kind = nearest(raw.kind, ENTITY_KINDS, 'prop');
     if (raw.kind !== kind) note(`entity kind ${JSON.stringify(raw.kind)} -> ${kind}`);
     const allowed = LOOKS_FOR[kind];
@@ -427,15 +432,24 @@ export function validateSpec(input: unknown): ValidationResult {
       const ls: string[] = lines.slice(0, LIMITS.lines).map((l: unknown) => cleanText(l, LIMITS.lineLength)).filter(Boolean);
       e.lines = ls.length ? ls : ['Hello!'];
     }
+    if (typeof raw.near === 'string' && raw.near.trim()) e.near = cleanText(raw.near, 40);
     // unique group names (scripts address groups by name)
     let n = e.name, i = 2;
     while (ents.some((x) => x.name === n)) n = `${e.name} ${i++}`;
     e.name = n;
     ents.push(e);
   }
+  // "near" must name another group (exact, then any case, then by look)
+  for (const e of ents) {
+    if (e.near === undefined) continue;
+    const want = e.near.toLowerCase();
+    const t = ents.find((x) => x !== e && x.name === e.near) ?? ents.find((x) => x !== e && x.name.toLowerCase() === want) ?? ents.find((x) => x !== e && (x.look === want || x.name.toLowerCase().includes(want)));
+    if (t && !t.near) { if (t.name !== e.near) note(`entities ${e.name} near ${JSON.stringify(e.near)} -> ${t.name}`); e.near = t.name; }
+    else { note(`entities ${e.name}: dropped near ${JSON.stringify(e.near)} (no such group)`); delete e.near; }
+  }
 
   const r = src.rules ?? {};
-  known('rules.', r, Object.keys(d.rules));
+  known('rules.', r, [...Object.keys(d.rules), 'laps']);
   const rules: GameSpec['rules'] = {
     goal: pick('rules.goal', r.goal, GOALS, d.rules.goal),
     target: num(r.target, 0, LIMITS.target, d.rules.target),
@@ -444,6 +458,7 @@ export function validateSpec(input: unknown): ValidationResult {
     lives: num(r.lives, 1, LIMITS.lives, d.rules.lives),
     checkpoints: typeof r.checkpoints === 'boolean' ? r.checkpoints : d.rules.checkpoints,
   };
+  if (r.laps !== undefined) rules.laps = num(r.laps, 1, 9, 1);
 
   // ---- make the rules winnable ----
   const count = (k: EntitySpec['kind']) => ents.filter((e) => e.kind === k).reduce((a, e) => a + e.count, 0);

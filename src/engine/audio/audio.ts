@@ -152,6 +152,12 @@ export class AudioEngine {
       case 'door': osc('sawtooth', 70, 50, 0.9, 0.35); noise(0.9, 400, 0.6, 0.6); break;
       case 'win': [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => osc('triangle', f, f, 0.35), i * 110)); break;
       case 'error': osc('square', 220, 110, 0.25, 0.4); break;
+      case 'hit': noise(0.18, 700, 1.2, 0.9); osc('square', 180, 70, 0.2, 0.5); break;
+      case 'zap': osc('sawtooth', 1400, 300, 0.14, 0.35); break;
+      case 'boom': noise(0.6, 140, 1.8, 1); osc('sine', 80, 30, 0.5, 0.8); break;
+      case 'bounce': osc('sine', 300, 600, 0.1, 0.5); break;
+      case 'lose': [392, 330, 262, 196].forEach((f, i) => setTimeout(() => osc('triangle', f, f * 0.98, 0.4), i * 150)); break;
+      case 'select': osc('triangle', 660, 990, 0.08, 0.4); break;
       default: osc('sine', 440, 440, 0.2);
     }
   }

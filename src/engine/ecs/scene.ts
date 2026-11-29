@@ -100,11 +100,55 @@ export interface PrefabData {
 
 const prefabs = new Map<string, PrefabData>();
 
+/**
+ * Saves a subtree as a prefab. Instances of other registered prefabs inside it are kept as references
+ * (their own entity and root components, which act as overrides, but not their children), so when the inner
+ * prefab changes, every outer prefab that contains it gets the change too (nested prefabs).
+ */
 export function makePrefab(world: World, root: Entity, name = world.name(root)): PrefabData {
   const s = serializeScene(world, name, undefined, [root]);
   // the root of a prefab has no parent
   delete s.entities[0].parent;
-  return { format: 'zron-prefab', version: 1, name, entities: s.entities };
+  const drop = new Set<number>();
+  for (const d of s.entities.slice(1)) if (d.prefab && d.prefab !== name && prefabs.has(d.prefab)) for (const k of world.descendants(d.id as Entity).slice(1)) drop.add(k);
+  return { format: 'zron-prefab', version: 1, name, entities: s.entities.filter((d) => !drop.has(d.id)) };
+}
+
+/** Fills in nested prefab references below `root` from the registry (depth-limited, so a loop cannot run away). */
+function expandNested(world: World, root: Entity, depth = 0) {
+  if (depth > 8) return;
+  for (const e of world.descendants(root).slice(1)) {
+    const name = world.prefabOf(e);
+    const inner = name ? prefabs.get(name) : undefined;
+    if (!inner || world.children(e).length) continue;
+    const top = inner.entities[0];
+    // the inner prefab's root components are the base; what the reference stored stays (it is the override)
+    for (const [cname, data] of Object.entries(top.components)) {
+      const type = getComponentType(cname);
+      if (type && !world.has(e, type)) world.add(e, type, JSON.parse(JSON.stringify(data)));
+    }
+    loadScene(world, { entities: inner.entities.slice(1).map((d) => (d.parent === top.id ? { ...d, parent: undefined } : d)) }, { parent: e });
+    expandNested(world, e, depth + 1);
+  }
+}
+
+/**
+ * Brings every instance of a prefab up to date after the prefab changed: children are rebuilt from the
+ * prefab (nested ones too); each instance keeps its own root components (position, overrides). Returns the count.
+ */
+export function updatePrefabInstances(world: World, name: string): number {
+  const p = prefabs.get(name);
+  if (!p) return 0;
+  let n = 0;
+  for (const e of [...world.entities]) {
+    if (world.prefabOf(e) !== name || !world.exists(e)) continue;
+    for (const c of [...world.children(e)]) world.destroy(c);
+    const top = p.entities[0];
+    loadScene(world, { entities: p.entities.slice(1).map((d) => (d.parent === top.id ? { ...d, parent: undefined } : d)) }, { parent: e });
+    expandNested(world, e);
+    n++;
+  }
+  return n;
 }
 
 export function registerPrefab(p: PrefabData) {
@@ -132,6 +176,7 @@ export function instantiate(
   const map = loadScene(world, p, { parent });
   const root = map.get(p.entities[0].id)!;
   world.setPrefab(root, p.name);
+  expandNested(world, root);
   for (const [name, fields] of Object.entries(overrides)) {
     const type = getComponentType(name);
     if (!type) continue;

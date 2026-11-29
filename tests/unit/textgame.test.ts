@@ -101,6 +101,59 @@ describe('offline generator', () => {
   });
 });
 
+describe('reading beyond single words', () => {
+  const ents = (p: string) => generateOffline(p).spec.entities;
+  test('negation leaves things out', () => {
+    expect(ents('a fox collects berries in a forest, no wolves').some((e) => e.kind === 'enemy')).toBe(false);
+    const calm = generateOffline('a calm meadow game without enemies where a rabbit gathers carrots');
+    expect(calm.spec.entities.some((e) => e.kind === 'enemy')).toBe(false);
+    expect(calm.detected.peaceful).toBe(true);
+    expect(clarify('a rabbit gathers carrots in a meadow, no enemies').some((q) => q.id === 'enemies')).toBe(false);
+    // "without being seen" is not a negation of anything
+    expect(ents('sneak past the guards without being seen and steal the treasure').some((e) => e.kind === 'enemy')).toBe(true);
+    // arena with no enemies becomes something you can still win
+    const a = generateOffline('an arena with no monsters, collect 6 stars');
+    expect(a.spec.rules.goal).toBe('collect');
+    expect(a.spec.entities.some((e) => e.kind === 'enemy')).toBe(false);
+  });
+  test('friend or foe from the words around a creature', () => {
+    const f = ents('a knight explores a forest and meets a friendly dragon');
+    expect(f.find((e) => e.look === 'dragon')?.kind).toBe('npc');
+    const h = ents('a cat collects 8 fish while hungry wolves roam');
+    expect(h.find((e) => e.look === 'wolf')?.kind).toBe('enemy');
+    expect(h.find((e) => e.look === 'wolf')?.behaviour).toBe('wander');
+    const c = generateOffline('a fox chases 6 chickens on a farm').spec;
+    expect(c.player.look).toBe('fox');
+    expect(c.entities.find((e) => e.look === 'chicken')?.kind).toBe('pickup');
+    const z = generateOffline('a dragon chases you through a volcano while you collect 10 coins').spec;
+    expect(z.entities.find((e) => e.look === 'dragon')?.kind).toBe('enemy');
+    expect(z.player.look).not.toBe('dragon');
+  });
+  test('quantities in words', () => {
+    const n = (p: string, look: string) => ents(p).find((e) => e.look === look)?.count;
+    expect(n('collect twenty-five coins in a meadow', 'coin')).toBe(25);
+    expect(n('a robot finds a dozen gems', 'gem')).toBe(12);
+    expect(n('a robot finds half a dozen keys', 'key')).toBe(6);
+    expect(n('a knight fights 3 to 5 goblins in an arena', 'goblin')).toBe(4);
+    expect(n('avoid between 2 and 6 bats in a cave, collect gems', 'bat')).toBe(4);
+    expect(generateOffline('survive for 2 minutes against zombies').spec.rules.timeLimit).toBe(120);
+  });
+  test('relations: guards stay by what they guard', () => {
+    const g = generateOffline('play as a fox, collect 5 gems, skeletons guard the gems');
+    const sk = g.spec.entities.find((e) => e.look === 'skeleton')!;
+    expect(sk.kind).toBe('enemy');
+    expect(sk.behaviour).toBe('guard');
+    expect(sk.near).toBe(g.spec.entities.find((e) => e.look === 'gem')!.name);
+    const b = buildGame(g.spec).scene.entities;
+    const pos = (t: string) => b.filter((e) => e.tags?.includes(t)).map((e) => e.components.Transform.position as number[]);
+    const gems = pos('group:' + sk.near);
+    for (const p of pos('group:' + sk.name)) expect(Math.min(...gems.map((q) => Math.hypot(q[0] - p[0], q[2] - p[2])))).toBeLessThan(8);
+    // a near that names nothing is dropped, not kept
+    const v = validateSpec({ entities: [{ name: 'Bats', kind: 'enemy', look: 'bat', count: 3, near: 'Nowhere' }] });
+    expect(v.spec.entities[0].near).toBeUndefined();
+  });
+});
+
 describe('refine', () => {
   const base = generateOffline(PROMPTS[0]).spec;
   test('offline refine edits the spec', () => {
@@ -122,6 +175,20 @@ describe('refine', () => {
     expect(s.entities.some((e) => e.look === 'rock')).toBe(false);
     const ops = diffSpecs(base, s);
     expect(applyOps(base, ops).spec).toEqual(s);
+  });
+  test('the refinements the generated example uses each change something', () => {
+    let s = base;
+    for (const r of ['more berries', 'add 3 hearts', 'make the wolves slow']) {
+      const ops = refineOffline(s, r).ops;
+      expect(ops.length, r).toBeGreaterThan(0);
+      s = applyOps(s, ops).spec;
+    }
+    expect(s.entities.find((e) => e.look === 'wolf')?.speed).toBe('slow');
+  });
+  test('laps are read for races and kept by the validator', () => {
+    const s = generateOffline('a kart race on a snowy track, 3 laps').spec;
+    expect(s.rules.laps).toBe(3);
+    expect(validateSpec(s).repairs).toEqual([]);
   });
   test('unknown words change nothing', () => {
     expect(refineOffline(base, 'blorp zibble').ops).toEqual([]);
@@ -147,4 +214,39 @@ describe('clarifying questions', () => {
 
 test('script library names are stable', () => {
   expect(SCRIPT_NAMES).toEqual(['spin', 'bob', 'mover', 'pulse', 'spawner']);
+});
+
+describe('on-device model path (intent -> spec), without a model', () => {
+  test('the worked examples turn into valid specs that keep what the intent says', async () => {
+    const { INTENT_EXAMPLES, specFromIntent, parseIntent, intentSchema } = await import('../../src/engine/game/index');
+    for (const ex of INTENT_EXAMPLES) {
+      const it = parseIntent(JSON.stringify(ex.intent))!;
+      expect(it).toBeTruthy();
+      const r = specFromIntent(ex.user, it);
+      expect(validateSpec(r.spec).repairs).toEqual([]);
+      expect(r.spec.player.look).toBe(ex.intent.player.look);
+      expect(r.spec.title).toBe(ex.intent.title);
+      for (const t of ex.intent.things) if (t.role !== 'scenery') expect(r.spec.entities.some((e) => e.name.toLowerCase() === t.name.toLowerCase()), t.name).toBe(true);
+    }
+    const knight = specFromIntent(INTENT_EXAMPLES[1].user, parseIntent(JSON.stringify(INTENT_EXAMPLES[1].intent))!).spec;
+    expect(knight.entities.find((e) => e.look === 'dragon')?.near).toBe('Treasure chest');
+    expect(knight.entities.find((e) => e.look === 'ghost')?.kind).toBe('npc');
+    expect(knight.entities.filter((e) => e.kind === 'enemy').map((e) => e.look)).toEqual(['dragon']);
+    // the schema is strict (every object closed, every field required) so constrained decoding fills all of it
+    walk(intentSchema, (o, path) => { if (o.type === 'object') { expect(o.additionalProperties, path).toBe(false); expect(o.required.length, path).toBe(Object.keys(o.properties).length); } });
+  });
+  test('junk from a model is repaired, never thrown', async () => {
+    const { parseIntent, specFromIntent } = await import('../../src/engine/game/index');
+    expect(parseIntent('not json')).toBeNull();
+    const it = parseIntent('{"genre":"puzzle","player":{"look":"unicorn"},"things":[{"role":"collect","look":"diamond","count":999},{"role":"avoid","look":"potato"}],"lives":99}')!;
+    const r = specFromIntent('anything', it);
+    expect(validateSpec(r.spec).repairs).toEqual([]);
+    expect(r.spec.rules.lives).toBeLessThanOrEqual(9);
+  });
+});
+
+test('an enemy that shoots does not turn a collecting game into a fight', () => {
+  const s = generateOffline('collect 12 stars on the moon as an alien, avoid drones that shoot lasers').spec;
+  expect(s.rules.goal).toBe('collect');
+  expect(s.entities.find((e) => e.look === 'drone')?.behaviour).toBe('shoot');
 });

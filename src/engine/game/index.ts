@@ -24,3 +24,5 @@ export function textToGame(prompt: string) {
   return { project: p, spec: p.spec, notes: g.notes, repairs: [...g.repairs, ...p.repairs] };
 }
 export * from './questions';
+export * from './intent';
+export * from './shell';

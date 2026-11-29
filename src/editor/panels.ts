@@ -56,6 +56,12 @@ export const ADD_ITEMS = (ed: Editor) => [
   { label: 'Sun (directional)', icon: 'light', run: () => ed.addEntity('sun') },
   { label: 'Camera', icon: 'camera', run: () => ed.addEntity('camera') },
   { label: 'Player (third person)', icon: 'player', run: () => ed.addEntity('player') },
+  '2D',
+  { label: 'Sprite', icon: 'plane', run: () => ed.addEntity('sprite') },
+  { label: 'Tilemap', icon: 'plane', run: () => ed.addEntity('tilemap') },
+  { label: '2D player (platformer)', icon: 'player', run: () => ed.addEntity('player2d') },
+  { label: '2D camera', icon: 'camera', run: () => ed.addEntity('camera2d') },
+  { label: '2D physics box', icon: 'cube', run: () => ed.addEntity('box2d') },
 ];
 
 // ---------------- hierarchy ----------------
@@ -88,7 +94,7 @@ export class Hierarchy {
       const open = !this.collapsed.has(e);
       const kind = w.has(e, Light) ? 'light' : w.has(e, Camera) ? 'camera' : w.has(e, Script) && w.get(e, Script)!.name === 'ThirdPerson' ? 'player' : w.has(e, MeshRenderer) ? (w.get(e, MeshRenderer)!.shape === 'model' ? 'model' : 'cube') : 'empty';
       const r = h('div', {
-        class: 'row' + (this.ed.selection === e ? ' sel' : '') + (w.isEnabled(e) ? '' : ' off'),
+        class: 'row' + (this.ed.selection === e ? ' sel' : this.ed.selected.has(e) ? ' sel2' : '') + (w.isEnabled(e) ? '' : ' off'),
         style: `padding-left:${6 + depth * 14}px`,
         draggable: 'true',
         'data-e': e,
@@ -110,7 +116,7 @@ export class Hierarchy {
         setTimeout(() => { inp.focus(); inp.select(); });
       } else r.append(h('span', { class: 'nm' }, w.name(e)));
       if (w.prefabOf(e)) r.append(h('span', { class: 'pf' }, 'prefab'));
-      r.onclick = () => this.ed.select(e);
+      r.onclick = (ev: MouseEvent) => this.ed.select(e, ev.shiftKey || ev.ctrlKey || ev.metaKey);
       r.ondblclick = () => { this.renaming = e; this.render(); };
       r.oncontextmenu = (ev) => {
         ev.preventDefault();

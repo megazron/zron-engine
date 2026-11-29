@@ -220,3 +220,20 @@ input[type=checkbox] { accent-color: var(--volt); width: 15px; height: 15px; }
 .tg-qq b { display: block; margin-bottom: 5px; font-weight: 600; }
 .tg-opts { display: flex; flex-wrap: wrap; gap: 5px; }
 .tg-chip.on { border-color: var(--volt); color: var(--text); background: rgba(61, 250, 154, .12); }
+
+/* tile palette (shown while a Tilemap is selected) */
+.tp { display: none; position: absolute; right: 344px; top: 64px; width: 280px; padding: 10px 12px; border-radius: 14px; background: rgba(7, 12, 10, 0.72); border: 1px solid rgba(61, 250, 154, 0.22); backdrop-filter: blur(14px); z-index: 30; }
+.tp.on { display: block; }
+.tp h3 { margin: 0 0 8px; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: #3dfa9a; }
+.tp-pal { width: 100%; image-rendering: pixelated; cursor: crosshair; border-radius: 6px; background: repeating-conic-gradient(#141a18 0% 25%, #0c100f 0% 50%) 0 0 / 16px 16px; }
+.tp .tg-row { display: flex; gap: 6px; align-items: center; margin-top: 8px; font-size: 12px; }
+/* rows that are part of a multi-selection (the primary keeps .sel) */
+.row.sel2 { background: rgba(61, 250, 154, 0.08); box-shadow: inset 2px 0 0 rgba(61, 250, 154, 0.5); }
+/* the Text to Game panel sits over the inspector: make it nearly opaque so the two never read through each other */
+.tg { background: rgba(8, 13, 11, 0.96); }
+[data-theme="light"] .tg { background: rgba(250, 252, 251, 0.97); }
+.tp { background: rgba(8, 13, 11, 0.94); }
+/* play mode: the game gets the whole window (panels come back on stop); its HUD starts below the toolbar */
+#app.play-max > .left, #app.play-max > .right, #app.play-max > .bottom { display: none !important; }
+#app.play-max { grid-template-columns: 0 1fr 0 !important; grid-template-rows: 44px 1fr 0 !important; }
+#app .zg .tl, #app .zg .tr, #app .zg .cmp { margin-top: 52px; }

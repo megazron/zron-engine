@@ -141,6 +141,8 @@ interface CycleEnd { sun: number; sunColor: string; sky: number; exposure: numbe
 interface RulesState {
   hud: GameHud | null;
   phase: 'intro' | 'play' | 'won' | 'lost';
+  /** Race lap, from 1. */
+  lap: number;
   time: number;
   left: number;
   score: number;
@@ -243,7 +245,7 @@ function rulesTick(ctx: ScriptContext, dt: number) {
     const hud: string[] = P.hud;
     if (hud.includes('score')) rows.push(['score', String(S.score)]);
     if (hud.includes('counter')) {
-      if (P.goal === 'race') rows.push(['gates', `${Math.min(S.gate, S.totalGates)}/${S.totalGates}`]);
+      if (P.goal === 'race') { if (P.laps > 1) rows.push(['lap', `${S.lap}/${P.laps}`]); rows.push(['gates', `${Math.min(S.gate, S.totalGates)}/${S.totalGates}`]); }
       else if (P.goal === 'defeat') rows.push([P.enemyName || 'defeated', `${S.defeated}/${needOf(P, S)}`]);
       else rows.push([P.pickupName || 'found', `${S.collected}/${needOf(P, S)}`]);
     }
@@ -281,6 +283,7 @@ function finish(ctx: ScriptContext, won: boolean) {
   sfx(ctx.world, won ? 'win' : 'error', { volume: 0.5 });
   if (typeof document !== 'undefined' && document.pointerLockElement) document.exitPointerLock();
   const t = Math.round(S.time);
+  if (ctx.props.hostUi) return;
   S.hud?.showCard(won ? 'Well played' : 'Game over', won ? ctx.props.winText : ctx.props.loseText, [`Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}${ctx.props.hud.includes('score') ? `   Score ${S.score}` : ''}`, ''], 'Play again', 'R restarts', () => restart(ctx));
 }
 
@@ -316,6 +319,22 @@ function hitPlayer(ctx: ScriptContext, reason: string, respawn: boolean) {
   if (respawn && g.player) g.player.body.teleport(g.player.spawn.clone().add(new THREE.Vector3(0, 1.2, 0)));
 }
 
+/** A soft round dot (radial fade), so weather points are blobs and drops rather than squares. */
+let dotTex: THREE.Texture | null = null;
+function softDot(): THREE.Texture | null {
+  if (dotTex || typeof document === 'undefined') return dotTex;
+  const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+  const x = c.getContext('2d')!;
+  const g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.45, 'rgba(255,255,255,0.55)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  x.fillStyle = g;
+  x.fillRect(0, 0, 64, 64);
+  dotTex = new THREE.CanvasTexture(c);
+  return dotTex;
+}
+
 export function registerActors() {
   defineScript('GameRules', {
     props: {
@@ -341,6 +360,8 @@ export function registerActors() {
       cycle: { kind: 'json', default: null, label: 'light over time' },
       spawners: { kind: 'json', default: [] },
       intro: { kind: 'boolean', default: true, label: 'title card' },
+      laps: { kind: 'int', default: 1, min: 1, max: 9, label: 'laps (race)' },
+      hostUi: { kind: 'boolean', default: false, label: 'host page shows menus (no own cards)' },
       nav: { kind: 'json', default: null, label: 'room grid (for the bot)' },
     },
     start(ctx) {
@@ -351,7 +372,7 @@ export function registerActors() {
       g.speedMul = 1; g.jumpMul = 1; g.safe = 0;
       w.services.set('game-sfx', P.sfx);
       const S: RulesState = {
-        hud: null, phase: 'intro', time: 0, left: P.timeLimit, score: 0, lives: P.lives, collected: 0, defeated: 0,
+        hud: null, phase: 'intro', lap: 1, time: 0, left: P.timeLimit, score: 0, lives: P.lives, collected: 0, defeated: 0,
         totalPick: w.withTag('pickup').length, totalEnemy: w.withTag('enemy').length, gate: 0, totalGates: w.withTag('checkpoint').length,
         unlocked: false, music: null, off: [], spawners: [], cycle: null, hudT: 0,
       };
@@ -375,7 +396,7 @@ export function registerActors() {
         S.hud = new GameHud(r.canvas.parentElement ?? document.body, P.accent);
         S.hud.setTop(P.title, P.objective);
         S.hud.hint(P.attack ? 'F or E to zap' : '');
-        if (!auto) S.hud.showCard('Made with Zron Engine', P.title, [P.subtitle, P.objective].filter(Boolean), 'Click to play', P.controls, () => {
+        if (!auto && !P.hostUi) S.hud.showCard('Made with Zron Engine', P.title, [P.subtitle, P.objective].filter(Boolean), 'Click to play', P.controls, () => {
           startPlay(ctx);
           const canvas = r.canvas;
           if (/Mouse look|mouse/.test(P.controls)) (canvas.requestPointerLock?.() as any)?.catch?.(() => {});
@@ -383,7 +404,7 @@ export function registerActors() {
         S.keyDown = (e: KeyboardEvent) => {
           if ((e.target as HTMLElement)?.tagName === 'INPUT' || (e.target as HTMLElement)?.tagName === 'TEXTAREA') return;
           if (S.phase === 'intro' && (e.code === 'Enter' || e.code === 'Space')) startPlay(ctx);
-          else if ((S.phase === 'won' || S.phase === 'lost') && (e.code === 'KeyR' || e.code === 'Enter')) restart(ctx);
+          else if (!P.hostUi && (S.phase === 'won' || S.phase === 'lost') && (e.code === 'KeyR' || e.code === 'Enter')) restart(ctx);
         };
         window.addEventListener('keydown', S.keyDown);
       }
@@ -422,6 +443,16 @@ export function registerActors() {
         w.on('player:respawn', () => { if (S.phase === 'play') { gameState(w).safe = 0; hitPlayer(ctx, 'You fell!', false); } }),
         w.on('game:reach', () => {
           if (S.phase !== 'play') return;
+          if (P.goal === 'race' && S.gate >= S.totalGates && S.lap < P.laps) {
+            // another lap: gates start again from the first
+            S.lap++;
+            S.gate = 0;
+            sfx(w, 'chime');
+            S.hud?.message(S.lap === P.laps ? 'Final lap!' : `Lap ${S.lap}/${P.laps}`, '', 1.6);
+            w.emit('game:lap', S.lap);
+            w.emit('game:gate', 0);
+            return;
+          }
           if (P.goal === 'reach' || S.unlocked || (P.goal === 'race' && S.gate >= S.totalGates)) return finish(ctx, true);
           if (P.goal === 'race') S.hud?.message(`Gate ${S.gate + 1} next`, '', 1.4);
           else if (P.goal !== 'survive') S.hud?.message(P.objective.split(',')[0].replace(/\.$/, ''), 'first', 1.8);
@@ -507,7 +538,8 @@ export function registerActors() {
       ctx.state.t = r() * 6;
       ctx.state.face = (ctx.transform.rotation[1] * Math.PI) / 180;
       ctx.state.wp = null;
-      ctx.state.fire = 1 + r() * 2;
+      // a few seconds' grace before the first shot, and shooters out of step with each other
+      ctx.state.fire = 3.5 + r() * 2.5;
       ctx.state.off = ctx.world.on('game:attack', (ev: any) => {
         if (!ctx.world.isEnabled(ctx.entity)) return;
         const pos = v3(ctx.transform.position);
@@ -559,12 +591,12 @@ export function registerActors() {
         case 'wander': target = wanderPoint(ctx, pos); speed = spd * 0.6; break;
         case 'flee': if (p && dist < 8) { target = pos.clone().add(pos.clone().sub(p).setY(0).normalize().multiplyScalar(3)); speed = spd; } else target = wanderPoint(ctx, pos); break;
         case 'shoot': {
-          if (p && dist < 22) {
+          if (p && dist < 18) {
             S.face = dampAngle(S.face, toPlayer, 5, dt);
             if (dist < 7) { target = pos.clone().add(pos.clone().sub(p).setY(0).normalize().multiplyScalar(2)); speed = spd * 0.7; }
             else if (dist > 14) { target = p.clone(); speed = spd * 0.7; }
             S.fire -= dt;
-            if (S.fire <= 0 && g.safe <= 0) { S.fire = 2.2; shoot(ctx, pos, p); }
+            if (S.fire <= 0 && g.safe <= 0) { S.fire = 2.6 + S.rng() * 1.6; shoot(ctx, pos, p); }
           } else target = wanderPoint(ctx, pos);
           break;
         }
@@ -644,7 +676,7 @@ export function registerActors() {
     props: { index: { kind: 'int', default: 0 }, radius: { kind: 'number', default: 2.6 } },
     start(ctx) {
       ctx.state.cool = 0;
-      ctx.state.off = ctx.world.on('game:gate', (n: any) => { const l = ctx.world.get(ctx.entity, Look); if (l) l.pulse = n === ctx.props.index ? 1.2 : 0; if (n > ctx.props.index && l) l.color = '#5b6678'; });
+      ctx.state.off = ctx.world.on('game:gate', (n: any) => { const l = ctx.world.get(ctx.entity, Look); if (!l) return; l.pulse = n === ctx.props.index ? 1.2 : 0; l.color = n > ctx.props.index ? '#5b6678' : ''; });
       const l = ctx.world.get(ctx.entity, Look);
       if (l && ctx.world.withTag('goal').length && ctx.props.index === 0) l.pulse = 1.2;
     },
@@ -692,7 +724,7 @@ export function registerActors() {
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       const color = { rain: '#9fb4d8', snow: '#ffffff', dust: '#d8c08e', embers: '#ff8a3d', mist: '#dfe6ee' }[kind] ?? '#fff';
-      const mat = new THREE.PointsMaterial({ color, size: kind === 'rain' ? 0.06 : kind === 'mist' ? 6 : kind === 'snow' ? 0.12 : 0.08, transparent: true, opacity: kind === 'mist' ? 0.05 : kind === 'rain' ? 0.55 : 0.8, depthWrite: false, blending: kind === 'embers' ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true, fog: true });
+      const mat = new THREE.PointsMaterial({ map: softDot(), alphaTest: 0.001, color, size: kind === 'rain' ? 0.06 : kind === 'mist' ? 6 : kind === 'snow' ? 0.12 : 0.08, transparent: true, opacity: kind === 'mist' ? 0.05 : kind === 'rain' ? 0.55 : 0.8, depthWrite: false, blending: kind === 'embers' ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true, fog: true });
       if (kind === 'rain') { mat.size = 0.05; }
       const pts = new THREE.Points(geo, mat);
       pts.frustumCulled = false;

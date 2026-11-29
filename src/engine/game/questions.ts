@@ -44,7 +44,7 @@ export function clarify(prompt: string): Question[] {
     ] });
   }
   const hasThreat = d.entities.some((e) => e.kind === 'enemy' || e.kind === 'hazard');
-  if (!hasThreat && spec.rules.goal !== 'race' && words < 25) {
+  if (!hasThreat && !d.peaceful && spec.rules.goal !== 'race' && words < 25) {
     qs.push({ id: 'enemies', text: 'Should anything be against you?', choice: 0, options: [
       { label: 'Nothing, keep it relaxed', add: '' },
       { label: 'A few slow creatures to avoid', add: 'avoid 3 slow wolves' },

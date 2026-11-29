@@ -10,8 +10,18 @@
 - Game scripts: GameRules (goals, timer, lives, score, HUD, title and end cards, light over time, spawners), Collectible, Enemy (idle, wander, patrol, chase, flee, shoot, guard), Npc, Hazard, Goal, Checkpoint, Projectile, Weather. Generated background music.
 - A simple bot (`gameState(world).autopilot`) used by tests and recordings to check levels can be finished.
 - Player page: `?gen=`, `?bot=1`, `?autostart=1`.
+- **2D.** `Sprite` (images and sheets, pivot, flip, order, crisp pixels, glow), `SpriteAnimator` (named frame ranges), `Tilemap` (one draw call per map, solid cells merged into few colliders, `tilesFromText`), `Camera2D` (orthographic, follow with dead zone, look-ahead, bounds, pixel snap), 2D bodies (`RigidBody.plane2d`), movers `Platformer2D` (coyote time, jump buffer, variable jump) and `TopDown2D`, built-in pixel art (six tilesets, sixteen sprite sheets, drawn in code). Editor: 2D view, tile palette with paint, erase and resize.
+- **GameShell**: title menu, how to play, pause, HUD chips, end screen, local high scores.
+- **Example games** in `examples/`: Courtyard Lights (3D exploration), Pixel Run (2D platformer), Bug Swarm (top-down arena), Topple (2D physics puzzle), Neon Laps (3-lap kart race), Fox and the Berries (made with Text to Game), each with a how-it's-made page.
+- Text to Game reads more than single words: negation ("no wolves", "without enemies"), friend or foe from the words around a creature ("a friendly dragon", "hungry wolves roam"), quantities in words ("twenty-five", "half a dozen", "3 to 5"), and relations ("skeletons guard the gems" places them by the gems). New spec fields `entities[].near` and `rules.laps`.
+- Optional **on-device model** for Text to Game: WebLLM runs Qwen2.5 Instruct (1.5B or 0.5B, Apache-2.0) on the GPU through WebGPU, after a one-time download from the model's public page. Its answer is grammar-constrained to a short intent form, which the deterministic builder turns into a spec. Without WebGPU, or before the download, the offline reader is used.
+- Editor: multi-selection (Shift or Ctrl click in the view or hierarchy; the gizmo moves, rotates and scales the whole group; duplicate and delete act on all of it), autosave every 20 seconds while there are unsaved edits.
+- Versioned project format with migrations (`migrateProject`): older files are brought up to date when opened or imported, newer ones are refused with a message. Projects now record the engine version that saved them.
+- **Nested prefabs**: prefabs inside a prefab are stored as references with their root overrides; `updatePrefabInstances(world, name)` rebuilds every instance after a prefab changes, nested ones included.
+- Race laps in `GameRules`; `hostUi` lets a host page show the menus instead of the rule's own cards. New synth sounds: hit, zap, boom, bounce, lose, select.
 
 ### Changed
+- The bot walks straight along its steering direction and slows down near what it is heading for (it used to circle small pickups). Shooting enemies wait a few seconds before their first shot and fire less often.
 - New look for the editor, site and docs: near-black, frosted-glass panels floating over a full-window viewport, one green accent, visible keyboard focus. Optional light theme. Panels collapse (Alt+1, Alt+2, Alt+3).
 - The Vault sample: the jump pad moved to the foot of the upper deck (a straight-up launch from the corridor landed back on the pad and the recording bot looped) and glows less (it washed the screen green with bloom).
 

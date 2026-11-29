@@ -5,6 +5,7 @@
  */
 import * as THREE from 'three';
 import { rng } from '../math';
+import { pixelTexture } from '../twod/art';
 
 export const PROC_TEXTURES = ['grass', 'sand', 'snow', 'dirt', 'rock', 'tiles', 'asphalt', 'metal', 'planks', 'moon', 'mud', 'brick', 'lava-rock', 'floor'] as const;
 
@@ -41,6 +42,8 @@ const BASE: Record<string, string> = { grass: '#5a7a3a', sand: '#d8c08e', snow: 
 export function proceduralTexture(url: string): THREE.Texture {
   const [nameRaw, query] = url.replace(/^proc:/, '').split('?');
   const name = nameRaw.toLowerCase();
+  const pix = pixelTexture(name);
+  if (pix) return pix;
   const tint = new URLSearchParams(query ?? '').get('tint');
   const col = new THREE.Color(tint && /^#[0-9a-f]{6}$/i.test(tint) ? tint : BASE[name] ?? '#888888');
   const S = 512;

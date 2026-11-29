@@ -68,6 +68,7 @@ export const RigidBody = defineComponent(
     gravityScale: { kind: 'number', default: 1, step: 0.1 },
     lockRotation: { kind: 'boolean', default: false },
     ccd: { kind: 'boolean', default: false, label: 'continuous collision' },
+    plane2d: { kind: 'boolean', default: false, label: '2D (XY plane only)' },
   },
   { category: 'Physics' },
 );

@@ -1,6 +1,6 @@
 {
   "name": "zron-engine",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zron Engine: a browser-first 3D game engine and editor, built on three.js, Rapier and Web Audio.",
   "license": "MIT",
   "author": "megazron",
@@ -44,6 +44,7 @@
     "vite": "^8.4.0"
   },
   "devDependencies": {
+    "@mlc-ai/web-llm": "^0.2.89",
     "@types/three": "^0.187.0",
     "playwright": "^1.65.1",
     "typedoc": "^0.28.20",

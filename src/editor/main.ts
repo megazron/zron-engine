@@ -7,6 +7,7 @@ import { starterScene } from './starter';
 import { addAssetFile, buildBundle, download, exportProject, importProject, lastProjectName, listProjects, openProject, resolveAsset, saveProject } from './project';
 import { allPrefabs, instantiate, Transform, MeshRenderer } from '../engine/index';
 import { TextToGamePanel, setKnownProjects } from './textgame';
+import { TilePalette } from './tilepaint';
 
 const ed = new Editor();
 (window as any).__zronEditor = ed;
@@ -123,7 +124,8 @@ const showTab = (t: string) => {
 };
 const bottom = h('div', { class: 'panel bottom' }, tabBar, bottomBody);
 const tg = new TextToGamePanel(ed, () => { renderAssets(); syncToolbar(); void save(); });
-document.getElementById('app')!.append(top, left, view, right, bottom, tg.el);
+const tiles = new TilePalette(ed);
+document.getElementById('app')!.append(top, left, view, right, bottom, tg.el, tiles.el);
 { const saved = localStorage.getItem('zron.panels'); if (saved) for (const c of saved.split(' ')) if (/^no-(left|right|bottom)$/.test(c)) appEl().classList.add(c); }
 showTab('Assets');
 
@@ -172,7 +174,7 @@ function useAsset(url: string, name: string, at?: THREE.Vector3) {
 function groundPoint(ev: DragEvent): THREE.Vector3 {
   const r = canvas.getBoundingClientRect();
   const ray = new THREE.Raycaster();
-  ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), ed.editCam);
+  ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), ed.cam);
   const targets = [...ed.app.sync.nodes.values()].map((n) => n.obj);
   const hit = ray.intersectObjects(targets, true)[0];
   if (hit) return hit.point;
@@ -228,6 +230,8 @@ function syncToolbar() {
   nameIn.value = ed.name;
 }
 for (const ev of ['tool', 'history', 'play', 'project', 'scene']) ed.on(ev, syncToolbar);
+// play mode fills the window (localStorage zron.playMax = 'off' keeps the panels)
+ed.on('play', () => appEl().classList.toggle('play-max', ed.playing && localStorage.getItem('zron.playMax') !== 'off'));
 nameIn.onkeydown = (e) => { e.stopPropagation(); if (e.key === 'Enter') nameIn.blur(); };
 nameIn.onchange = () => { ed.name = nameIn.value.trim() || 'Untitled'; void save(); };
 
@@ -304,6 +308,13 @@ document.addEventListener('pointerlockchange', () => {
   if (!document.pointerLockElement && ed.playing) hud.textContent = 'Click the view to capture the mouse, Esc to stop';
 });
 window.addEventListener('beforeunload', (e) => { if (ed.dirty) e.preventDefault(); });
+// autosave: every 20 seconds while there are unsaved edits (never during play mode, which edits a copy)
+let lastAuto = 0;
+setInterval(() => {
+  if (!ed.dirty || ed.playing || localStorage.getItem('zron.autosave') === 'off') return;
+  void saveProject(ed).then(() => { lastAuto = Date.now(); con.add('i', `autosaved ${ed.name}`); });
+}, 20000);
+(window as any).__zronAutosave = () => lastAuto;
 
 // ---------------- start ----------------
 (async () => {

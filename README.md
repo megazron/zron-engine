@@ -112,7 +112,7 @@ Not close yet, and I would rather say so plainly. [The feature map](https://mega
 
 ## Roadmap
 
-In order: nested prefabs and multiple scenes, navmesh and pathfinding, a particle system, an animation state machine, a game UI layout system, terrain, a material editor, LODs and instancing, an import settings UI, a profiler panel, a plugin API, project format migrations, undo for every editor action, dockable panels. Each lands in a small tagged release with a changelog entry.
+In order: navmesh and pathfinding, a particle system, an animation state machine, multiple scenes per project, a game UI layout system, terrain, a material editor, LODs and instancing, an import settings UI, a profiler panel, a plugin API, undo for every editor action, dockable panels. (Nested prefabs and project format migrations landed in v0.2.) Each lands in a small tagged release with a changelog entry.
 
 ## FAQ
 

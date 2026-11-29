@@ -13,6 +13,9 @@ import { ScriptSystem } from '../scripting/scripts';
 import { PerfMonitor, PerfOverlay } from '../perf/perf';
 import { LookSystem } from '../game/look-system';
 import { SpriteSystem, TilemapSystem, Camera2DSystem } from '../twod/twod';
+import { ParticleSystem } from '../vfx/system';
+import { AnimGraphSystem } from '../animgraph/system';
+import { NavSystem } from '../nav/system';
 
 export interface AppOptions {
   canvas: HTMLCanvasElement;
@@ -70,6 +73,12 @@ export class App {
   readonly sprites: SpriteSystem;
   readonly tilemaps: TilemapSystem;
   readonly camera2d: Camera2DSystem;
+  /** Particle emitters (ParticleEmitter component). */
+  readonly particles: ParticleSystem;
+  /** Animation graphs (AnimGraph component). */
+  readonly animGraphs: AnimGraphSystem;
+  /** Navigation: navmesh, crowd agents, obstacles, behaviours (loads its WASM on first use). */
+  readonly nav: NavSystem;
   readonly input: Input;
   readonly perf = new PerfMonitor();
   readonly overlay: PerfOverlay;
@@ -136,6 +145,16 @@ export class App {
     w.addSystem(this.tilemaps);
     w.addSystem(this.sprites);
     w.addSystem(this.camera2d);
+    this.particles = new ParticleSystem(this.sync, this.renderer);
+    w.services.set('particles', this.particles);
+    w.addSystem(this.particles);
+    this.animGraphs = new AnimGraphSystem(this.sync);
+    w.services.set('animgraph', this.animGraphs);
+    w.addSystem(this.animGraphs);
+    this.nav = new NavSystem();
+    this.nav.scene = this.renderer.scene;
+    w.services.set('nav', this.nav);
+    w.addSystem(this.nav);
     if (opts.autoResize !== false) {
       const fit = () => {
         const r = (opts.canvas.parentElement ?? opts.canvas).getBoundingClientRect();
@@ -162,6 +181,8 @@ export class App {
   /** Builds three objects for the current entities, then compiles every shader behind the loading screen. */
   async prewarm(extra: THREE.Material[] = []) {
     this.world.runPhase('late', 0);
+    // bake the navmesh behind the loading screen when the scene uses navigation
+    await this.nav.prepare(this.world).catch((e) => console.warn('[zron] nav bake failed', e));
     await this.sync.whenLoaded();
     this.prewarmReport = await prewarm(this.renderer, extra);
     return this.prewarmReport;

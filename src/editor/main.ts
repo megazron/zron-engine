@@ -8,6 +8,7 @@ import { addAssetFile, buildBundle, download, exportProject, importProject, last
 import { allPrefabs, instantiate, Transform, MeshRenderer } from '../engine/index';
 import { TextToGamePanel, setKnownProjects } from './textgame';
 import { TilePalette } from './tilepaint';
+import { mountTools } from './tools/index';
 
 const ed = new Editor();
 (window as any).__zronEditor = ed;
@@ -320,6 +321,8 @@ setInterval(() => {
 (async () => {
   await ed.init(canvas);
   ed.app.assets.resolve = resolveAsset;
+  // Navigation, Particles and Animator windows (toolbar buttons after Text to Game); ?tool=nav,fx,anim opens them
+  const tools = mountTools(ed, top, bGen.nextSibling);
   const last = await lastProjectName();
   if (!(last && (await openProject(ed, last)))) {
     ed.loadProject({ format: 'zron-project', version: 1, name: 'Starter', scene: starterScene(), scripts: {} });
@@ -336,6 +339,10 @@ setInterval(() => {
     if (genPrompt.trim()) await tg.generate(genPrompt.trim());
     if (params.has('play')) ed.play();
   } else if (params.has('tg')) tg.toggle(true);
+  for (const t of (params.get('tool') ?? '').split(',')) {
+    const p = t === 'nav' ? tools.nav : t === 'fx' ? tools.fx : t === 'anim' ? tools.anim : null;
+    if (p) document.querySelector<HTMLButtonElement>(`.zt-open[title^="${t === 'nav' ? 'Navigation' : t === 'fx' ? 'Particles' : 'Animation'}"]`)?.click();
+  }
   setInterval(() => {
     const p = ed.app.perf;
     const st = p.stats();
@@ -343,5 +350,5 @@ setInterval(() => {
   }, 500);
   con.add('ok', `Zron Editor ready (WebGL2, ${ed.app.renderer.three.capabilities.maxSamples}x MSAA available)`);
   (window as any).__zronBuild = buildBundle;
-  (window as any).__zron = { ready: true, editor: ed, app: ed.app, textToGame: tg };
+  (window as any).__zron = { ready: true, editor: ed, app: ed.app, textToGame: tg, tools };
 })();

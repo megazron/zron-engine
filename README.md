@@ -130,4 +130,4 @@ In order: nested prefabs and multiple scenes, navmesh and pathfinding, a particl
 
 ## Credits and licence
 
-Zron Engine is [MIT](LICENSE) licensed. It is built on three.js (MIT), Rapier (Apache-2.0), Draco (Apache-2.0), Basis Universal (Apache-2.0), meshoptimizer (MIT) and Vite (MIT).
+Zron Engine is [MIT](LICENSE) licensed. It is built on three.js (MIT), Rapier (Apache-2.0), Draco (Apache-2.0), Basis Universal (Apache-2.0), meshoptimizer (MIT), Recast and Detour (zlib, through recast-navigation-js, MIT) and Vite (MIT).

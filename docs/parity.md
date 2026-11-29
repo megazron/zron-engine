@@ -13,14 +13,14 @@ Where Zron Engine stands, area by area, against the feature areas a mature gener
 | 3D physics | done | Rapier: rigid bodies, colliders, triggers, raycasts, character controller. No joints UI, no cloth. |
 | 2D: sprites, sprite animation, tilemaps, 2D physics, 2D camera | partial | Sprites and sheets, frame-range animation, tilemaps with merged colliders and an editor tile palette, 2D bodies (the 3D solver held to the XY plane), orthographic follow camera, platformer and top-down movers. No sprite atlas packer, no 2D lights, no tile rules or auto-tiling yet. |
 | Animation: skinned clips, blending | done | glTF clips, 1D blend trees, cross-fades, two-bone IK, retarget helper; procedural animation for built-in looks. |
-| Animation state machine editor | planned | Blend trees exist in code; no graph editor. |
+| Animation state machine editor | partial | Animation graphs: layered state machines (parameters bool/float/int/trigger, transitions with conditions, exit times, cross-fades, offsets, interruption, any-state), 1D and 2D blend trees, override layers with bone masks, additive layers, clip events, root motion, two-bone IK hooks; graph editor window with live state display. No sub-state machines, no per-track mask weights, two-bone IK only. |
 | Sequencing / cutscene timeline | planned | |
 | Rendering: PBR, IBL, shadows, post (AO, bloom, grade) | done | WebGL2 is the full path; WebGPU draws without post. |
 | Shader / material graph editor | planned | Materials are parameter-based (standard PBR). |
 | Lighting: baked GI, light probes | planned | Real-time lights plus IBL only. |
 | Terrain: sculpt, paint, foliage | planned | Text-to-game levels use flat ground plus scenery. |
-| Navigation mesh and pathfinding | planned | Game AI today steers with raycasts. |
-| Particles / VFX | partial | Point-based weather (rain, snow, dust, embers) for built games; no particle system editor. |
+| Navigation mesh and pathfinding | partial | Recast/Detour (WASM, loaded on first use): navmesh baked from static colliders in tiles, A* path queries, crowd agents with steering and avoidance, carved moving obstacles, jump links, behaviours (patrol, wander, chase, flee, guard with sight and memory), debug drawing, Navigation window with path tester. Text to Game enemies follow the mesh. One agent size per mesh; no flying or swimming agents; links cross in a straight line with an arc. |
+| Particles / VFX | partial | Instanced particle system: emitter shapes, rate, rate over distance, bursts, over-life curves (size, speed) and colour gradients, gravity, drag, wind, noise, attraction, vortex, plane and collider collisions, sub-emitters, trails, soft particles, texture sheets, prewarm; seven presets; Particles window with curve and gradient editors. CPU simulation (no GPU compute path), particles unlit, no mesh particles. Text to Game weather still uses its own point weather. |
 | Audio: mixer buses, spatial audio, synth | partial | Buses, limiter, HRTF sources, generated music; no mixer UI. |
 | Input: action maps, gamepad, touch | done | Keyboard, mouse, gamepad and touch through one action map. |
 | In-game UI system (layout, widgets, localisation) | partial | GameShell gives menus, pause, HUD chips, end screen and local high scores. No general widget layout system or localisation. |
@@ -36,4 +36,4 @@ Where Zron Engine stands, area by area, against the feature areas a mature gener
 | Collaboration | done (via git) | Projects and scenes are plain JSON files that diff and merge in git. No cloud service. |
 | Accounts, payment, cloud services | out of scope by design | Free and runs in the browser. Nothing needs an account, a key or a payment. |
 
-Zron is not a replacement for the big engines today. This table is the honest map of the gap, and the order in which I am closing it follows what game makers use most: 2D, multi-select, multiple scenes, nested prefabs, navmesh, particles, animation state machines, UI, terrain, material editor, then the rest.
+Zron is not a replacement for the big engines today. This table is the honest map of the gap, and the order in which I am closing it follows what game makers use most: 2D, multi-select, multiple scenes, nested prefabs, navmesh, particles, animation state machines (those three now partial), UI, terrain, material editor, then the rest.

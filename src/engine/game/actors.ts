@@ -776,6 +776,11 @@ function wanderPoint(ctx: ScriptContext, pos: THREE.Vector3): THREE.Vector3 {
 
 function moveTowards(ctx: ScriptContext, pos: THREE.Vector3, target: THREE.Vector3, speed: number, dt: number, free: boolean) {
   const S = ctx.state;
+  // walkers follow the navmesh when one can be baked (around walls, up ramps, across links); else they steer straight
+  if (!free) {
+    const via = (ctx.world.services.get('nav') as { steer?: (e: number, p: number[], g: number[]) => THREE.Vector3 | null } | undefined)?.steer?.(ctx.entity, [pos.x, pos.y, pos.z], [target.x, target.y, target.z]);
+    if (via) target = via;
+  }
   const d = new THREE.Vector3(target.x - pos.x, 0, target.z - pos.z);
   if (gameState(ctx.world).layout === 'side') d.z = -pos.z;
   const l = d.length();

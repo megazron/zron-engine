@@ -34,3 +34,6 @@ export * from './twod/twod';
 export * from './project/migrate';
 export * from './twod/art';
 export * from './twod/platformer';
+export * from './vfx/index';
+export * from './animgraph/index';
+export * from './nav/index';

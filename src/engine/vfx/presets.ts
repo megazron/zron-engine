@@ -89,12 +89,12 @@ export const EFFECT_PRESETS: Record<string, P> = {
     sizeOverLife: { keys: [{ t: 0, v: 0.3, ease: 'smooth' }, { t: 0.25, v: 1 }, { t: 1, v: 1.4 }] },
     speedOverLife: { keys: [{ t: 0, v: 1 }, { t: 0.3, v: 0.25 }, { t: 1, v: 0.05 }] },
     color: {
-      colors: [{ t: 0, c: '#ffffff' }, { t: 0.15, c: '#ffd36a' }, { t: 0.4, c: '#ff5a1c' }, { t: 0.7, c: '#3b2a24' }, { t: 1, c: '#1a1614' }],
-      alpha: [{ t: 0, v: 1 }, { t: 0.6, v: 0.8 }, { t: 1, v: 0 }],
+      colors: [{ t: 0, c: '#ffe7a8' }, { t: 0.15, c: '#ffc85a' }, { t: 0.4, c: '#ff5a1c' }, { t: 0.7, c: '#3b2a24' }, { t: 1, c: '#1a1614' }],
+      alpha: [{ t: 0, v: 0.8 }, { t: 0.6, v: 0.7 }, { t: 1, v: 0 }],
     },
     gravity: -0.05, drag: 1.5, noise: { strength: 1, frequency: 0.8 },
     subEmitters: [{ on: 'birth', effect: 'sparks-burst', count: 3, inherit: 1.2 }],
-    render: { blend: 'additive', look: 'flame', sheet: { cols: 4, rows: 4, mode: 'life', randomStart: true }, soft: 0.6, intensity: 2.5 },
+    render: { blend: 'additive', look: 'flame', sheet: { cols: 4, rows: 4, mode: 'life', randomStart: true }, soft: 0.6, intensity: 1.5 },
   },
   'sparks-burst': {
     name: 'Explosion sparks', duration: 1, loop: false, maxParticles: 300, rate: 0,

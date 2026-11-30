@@ -15,14 +15,16 @@ export const ROWS = [
   '                                    o o o                         <=====>                                   o o o',
   '                                   <=====>                                          o   o                  <=====>',
   '                                                       o o                         SSS SSS',
-  '                        o o         s                 <===>                                                          o o F',
+  '                        o o         s                 <===>                                                          o o',
   '    o o o              <===>       <=====>                    BBBBB                    s           o o o            <===>  SS',
   '  <=======>      o                                  C                               <=====>       <=====>      C           SS',
-  '               o   o                         <=========>     k      <=========>                                    SS      SS',
+  '               o   o                         <=========>     k      <=========>                                          F SS',
   // the spike strip sits in the open between the two low platforms (it was under the first one, cols 82-85: the
   // platform two tiles up cut every jump short, so no jump could clear four spikes there; the bot died in them),
   // and this stretch's slime waits where you drop off the high block, out from under the low platforms
-  // (a slime walking at you under a two-tile ceiling cannot be jumped or stomped)
+  // (a slime walking at you under a two-tile ceiling cannot be jumped or stomped). The flag stands on the last
+  // block: it was up on the high platform behind a stone post that left a one-tile slot under that platform, a
+  // trap the hero could climb into and not get out of
   '  @     b                f   s        k     #############  k k  b  ###########   s      f    ^^^    b   f  k   ###########SS  f',
   '<==============>   <================>  <====#############=========###########=============================================SS====>',
   '################   ##################  ##################################################################################SS#####',
@@ -70,7 +72,7 @@ export function step(w: BotWorld, s: Sim, dir: number, jump: boolean, held: bool
   s.vy = Math.max(s.vy, -30);
   // across: stopped by anything between knee and head
   const nx = s.x + s.vx * DT, edge = nx + Math.sign(s.vx) * r;
-  if (s.vx !== 0 && [0.2, 0.55, 0.95].some((h) => w.solid(edge, s.f + h))) s.vx = 0;
+  if (s.vx !== 0 && [0.2, 0.55, 2 * FOOT - 0.02].some((h) => w.solid(edge, s.f + h))) s.vx = 0;
   else s.x = nx;
   // up and down
   const nf = s.f + s.vy * DT;

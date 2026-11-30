@@ -61,11 +61,11 @@ const bBuild = btn('Build', 'build', () => void build(), 'Build a static web bun
 const bGen = btn('Text to Game', 'spark', () => tg.toggle(), 'Describe a game and get a playable project', 'gen');
 const appEl = () => document.getElementById('app')!;
 const togglePanel = (k: 'left' | 'right' | 'bottom') => { appEl().classList.toggle('no-' + k); localStorage.setItem('zron.panels', appEl().className); };
-const bLeft = h('button', { class: 'btn icon', title: 'Show/hide hierarchy (Alt+1)' }, '\u25E7');
+const bLeft = h('button', { class: 'btn icon pt', title: 'Show/hide hierarchy (Alt+1)' }, '\u25E7');
 bLeft.onclick = () => togglePanel('left');
-const bRight = h('button', { class: 'btn icon', title: 'Show/hide inspector (Alt+2)' }, '\u25E8');
+const bRight = h('button', { class: 'btn icon pt', title: 'Show/hide inspector (Alt+2)' }, '\u25E8');
 bRight.onclick = () => togglePanel('right');
-const bBottom = h('button', { class: 'btn icon', title: 'Show/hide assets and console (Alt+3)' }, '\u2B13');
+const bBottom = h('button', { class: 'btn icon pt', title: 'Show/hide assets and console (Alt+3)' }, '\u2B13');
 bBottom.onclick = () => togglePanel('bottom');
 const setTheme = (t: string) => { document.documentElement.dataset.theme = t; localStorage.setItem('zron.theme', t); };
 setTheme(localStorage.getItem('zron.theme') ?? 'dark');

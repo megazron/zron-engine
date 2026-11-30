@@ -245,7 +245,9 @@ input[type=checkbox] { accent-color: var(--volt); width: 15px; height: 15px; }
 @media (max-width: 1500px) {
   .top { gap: 4px; }
   .top .brand small { display: none; }
-  .top .proj input { width: 110px; }
+  .top .proj input { width: 90px; }
+  /* the panel toggles keep their shortcuts (Alt+1, Alt+2, Alt+3) */
+  .top .btn.pt { display: none; }
   .top .btn { padding: 0 7px; }
   .top .sep { margin: 0 3px; }
 }

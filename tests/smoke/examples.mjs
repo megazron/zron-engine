@@ -10,7 +10,9 @@ if (!existsSync(DIST + '/examples/platformer/index.html')) { console.error('buil
 const server = await preview({ preview: { port: 4794, strictPort: true, host: '127.0.0.1' }, build: { outDir: DIST }, logLevel: 'warn', configFile: false, base: './' });
 const browser = await launchChromium({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required'] });
 const GAMES = [
-  ['platformer', 40, (s) => s.coins > 0 || s.score > 0, (s) => `score ${s.score}, coins ${s.coins}, lives ${s.lives}, time ${s.time.toFixed(0)} s, over ${s.over}`],
+  // Pixel Run must be won: the bot plays to the flag (it once died in a spike strip every run, and a coin was all
+  // this check asked for); up to 150 s because software GL runs the game slower than real time
+  ['platformer', 150, (s) => s.over && s.lives > 0, (s) => `score ${s.score}, coins ${s.coins}, lives ${s.lives}, time ${s.time.toFixed(0)} s, over ${s.over}`, () => window.__zron.state.over],
   ['arena', 30, (s) => s.score > 0, (s) => `score ${s.score}, wave ${s.wave}, hearts ${s.hearts}`],
   ['topple', 40, (s) => s.shots < 3 || s.level > 0, (s) => `level ${s.level + 1}, shots left ${s.shots}, score ${s.score}, state ${s.state}`],
   ['racer', 40, (s) => s && (s.gate > 0 || s.lap > 1), (s) => s ? `lap ${s.lap}, gate ${s.gate}/${s.totalGates}, phase ${s.phase}` : 'no rules'],
@@ -20,7 +22,7 @@ const GAMES = [
 ];
 let failed = 0;
 const lines = [];
-for (const [name, secs, ok, show] of GAMES) {
+for (const [name, secs, ok, show, until] of GAMES) {
   const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e)));
@@ -28,7 +30,8 @@ for (const [name, secs, ok, show] of GAMES) {
   try {
     await page.goto(`http://127.0.0.1:4794/examples/${name}/index.html?autostart=1&bot=1&q=low`);
     await page.waitForFunction(() => window.__zron && window.__zron.ready, null, { timeout: 180000 });
-    await page.waitForTimeout(secs * 1000);
+    if (until) await page.waitForFunction(until, null, { timeout: secs * 1000, polling: 500 }).catch(() => {});
+    else await page.waitForTimeout(secs * 1000);
     const st = await page.evaluate(() => { const z = window.__zron; return z.status ? z.status() : z.state ? JSON.parse(JSON.stringify(z.state)) : {}; });
     const shot = await page.screenshot();
     await page.screenshot({ path: `smoke-example-${name}.png` });

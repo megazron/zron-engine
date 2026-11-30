@@ -2,6 +2,7 @@
 // coins, slimes you can stomp, spikes, pushable crates (2D physics), checkpoints, a flag, lives, a timer,
 // high scores, pause, touch controls and synthesised sound. `?bot=1` lets a simple bot play (recordings).
 import * as THREE from 'three';
+import { ROWS, SLIME_BEAT, botChoose, type BotWorld } from './level';
 import * as Z from '../../src/engine/index';
 import { Transform, Sprite, SpriteAnimator, Tilemap, Camera2D, RigidBody, Collider, Script, TILE, type Entity } from '../../src/engine/index';
 
@@ -23,24 +24,7 @@ const w = app.world;
 shell.progress(0.3);
 
 // ---------------------------------------------------------------- level from text
-// # ground   = grass top   < > grass edges   S stone   B brick   P plank   ^ spikes   f flowers   b bush
-// o coin   s slime   k crate (physics)   C checkpoint   F flag   @ start
-const ROWS = [
-  '',
-  '',
-  '                                                                   o o o',
-  '                                    o o o                         <=====>                                   o o o',
-  '                                   <=====>                                          o   o                  <=====>',
-  '                                                       o o                         SSS SSS',
-  '                        o o         s                 <===>                                                          o o F',
-  '    o o o              <===>       <=====>                    BBBBB                    s           o o o            <===>  SS',
-  '  <=======>      o                                  C                               <=====>       <=====>      C           SS',
-  '               o   o                         <=========>     k      <=========>                                    SS      SS',
-  '  @     b                f   s        k     #############  k k  b  ###########    ^^^^  f     s     b   f  k   ###########SS  f',
-  '<==============>   <================>  <====#############=========###########=============================================SS====>',
-  '################   ##################  ##################################################################################SS#####',
-  '################   ##################  ########################################################################################',
-];
+// The level text and the test bot live in level.ts (a unit test plays the bot through it).
 const LEGEND: Record<string, number> = { '#': TILE.ground, '=': TILE.top, '<': TILE.topLeft, '>': TILE.topRight, S: TILE.stone, B: TILE.brick, P: TILE.plank, '^': TILE.spikes, f: TILE.flowers, b: TILE.bush };
 const SOLID: number[] = [TILE.ground, TILE.top, TILE.topLeft, TILE.topRight, TILE.stone, TILE.brick, TILE.plank, TILE.dark, TILE.moss, TILE.crate, TILE.metal, TILE.ice];
 const T = Z.tilesFromText(ROWS, LEGEND);
@@ -94,10 +78,10 @@ for (const m of marks) {
     w.add(e, Transform, { position: [m.x, m.y - 0.15, 0] });
     w.add(e, Sprite, { image: 'proc:sprite-slime', sheet: [4, 1], size: [0.9, 0.9], order: 6 });
     w.add(e, SpriteAnimator, { clips: Z.SPRITE_SHEETS.slime.clips });
-    // patrol between the walls or edges on either side
+    // patrol between the walls or edges on either side, a few tiles at most
     let x0 = m.x, x1 = m.x;
-    while (x0 > 1 && !solidAt(x0 - 1, m.y) && solidAt(x0 - 1, m.y - 1)) x0--;
-    while (x1 < T.width - 1 && !solidAt(x1 + 1, m.y) && solidAt(x1 + 1, m.y - 1)) x1++;
+    while (x0 > 1 && m.x - x0 < SLIME_BEAT && !solidAt(x0 - 1, m.y) && solidAt(x0 - 1, m.y - 1)) x0--;
+    while (x1 < T.width - 1 && x1 - m.x < SLIME_BEAT && !solidAt(x1 + 1, m.y) && solidAt(x1 + 1, m.y - 1)) x1++;
     slimes.push({ e, x0: x0 - 0.2, x1: x1 + 0.2, dir: 1, dead: 0, home: [m.x, m.y - 0.15] });
   } else if (m.ch === 'k') {
     const e = w.create('Crate');
@@ -199,32 +183,25 @@ app.onFrame.add((dt) => {
   for (const c of checkpoints) if (!c.on && Math.abs(c.x - p.x) < 0.8 && Math.abs(c.y - p.y) < 1.4) { c.on = true; S.spawn.set(c.x, c.y, 0); w.get(c.e, Sprite)!.color = '#ffffff'; w.add(c.e, SpriteAnimator, { clips: Z.SPRITE_SHEETS.flag.clips }); sfx('chime', 0.5); shell.message('Checkpoint'); }
   if (Math.abs(flag.x - p.x) < 1 && Math.abs(flag.y - p.y) < 2) end(true);
   shell.hud([['score', String(S.score)], ['coins', `${S.coins}/${coins.length}`], ['lives', '♥'.repeat(Math.max(0, S.lives))], ['time', Z.formatTime(S.time)]]);
-  if (BOT) botDrive(p, b);
 });
 
-// a simple bot for recordings and the smoke test: run right, jump at gaps, walls, spikes and slimes
+// the test bot (recordings and the smoke test): level.ts simulates the hero's moves ahead and picks the jump
+const botWorld: BotWorld = {
+  solid: (x, y) => solidAt(x, y) || crates.some((c) => { const t = w.get(c.e, Transform)!.position; return Math.abs(t[0] - x) < 0.48 && Math.abs(t[1] - y) < 0.48; }),
+  spike: (x, y) => { const c = Math.floor(x), r = H - 1 - Math.floor(y); return T.data[r * T.width + c] === TILE.spikes; },
+  slimes: [],
+  flag: { x: 0, y: 0 },
+};
+const botMem = { held: false, stuckX: 0, stuckT: 0, back: 0 };
+// it decides every physics step, before the hero's script reads the drive (its look-ahead is in physics steps too)
+if (BOT) w.addSystem({ name: 'pixel-run-bot', phase: 'fixed', order: -20, run: () => { const b = body(); if (b && shell.state === 'playing' && !S.over) botDrive(b.position, b); } });
 function botDrive(p: THREE.Vector3, b: Z.CharacterBody) {
   const ctx = ctxOf();
   if (!ctx) return;
   const d: Z.Drive2D = ctx.state.drive ?? (ctx.state.drive = { x: 1, y: 0, jump: false, held: false });
-  d.x = 1;
-  const foot = p.y - 0.5;
-  const gap = !solidAt(p.x + 1.2, foot - 0.5) && !solidAt(p.x + 2.2, foot - 0.5);
-  const tileWall = solidAt(p.x + 0.9, foot + 0.4) || solidAt(p.x + 0.9, foot + 1.2);
-  // crates are physics bodies, not tiles: the bot used to stand against a stack of them for the rest of the run
-  const crateWall = crates.some((c) => { const t = w.get(c.e, Transform)!.position; return t[0] - p.x > 0.3 && t[0] - p.x < 1.4 && t[1] > foot - 0.2 && t[1] < foot + 1.6; });
-  // and if it has not moved right for a second, it jumps anyway
-  const st = ctx.state.stuck ?? (ctx.state.stuck = { x: p.x, t: 0 });
-  if (p.x > st.x + 0.3) { st.x = p.x; st.t = 0; } else st.t += 1 / 60;
-  const wall = tileWall || crateWall || st.t > 1;
-  if (st.t > 1 && b.grounded) st.t = 0.5;
-  const r = H - 1 - Math.floor(foot - 0.5);
-  // jump at the last moment before a strip of spikes, so the whole jump clears it (jumping two tiles early landed in it)
-  const spikes = [0.9, 1.3].some((k) => T.data[(H - 1 - Math.floor(foot + 0.2)) * T.width + Math.floor(p.x + k)] === TILE.spikes || T.data[r * T.width + Math.floor(p.x + k)] === TILE.spikes);
-  const slime = slimes.some((s) => w.isEnabled(s.e) && s.dead <= 0 && (() => { const t = w.get(s.e, Transform)!.position; return t[0] - p.x > 0.4 && t[0] - p.x < 2.4 && Math.abs(t[1] - foot) < 1; })());
-  if (b.grounded && (gap || wall || spikes || slime)) d.jump = true;
-  // hold jump through the whole rise: releasing it on the first step (still grounded) cut every jump to a short hop
-  d.held = d.jump || (!b.grounded && b.velocity.y > 0);
+  botWorld.flag = flag;
+  botWorld.slimes = slimes.map((s) => { const t = w.get(s.e, Transform)!.position; return { x: t[0], y: t[1], dir: s.dir, x0: s.x0, x1: s.x1, alive: w.isEnabled(s.e) && s.dead <= 0 }; });
+  ctx.state.botSays = botChoose(botWorld, { x: p.x, y: p.y, vx: b.velocity.x, vy: b.velocity.y, grounded: b.grounded }, d, botMem, 1 / 60);
 }
 
 // ---------------------------------------------------------------- go
@@ -240,4 +217,4 @@ app.timeScale = 1;
 app.resetClock();
 app.start();
 shell.menu();
-(window as any).__zron = { ready: true, app, shell, state: S };
+(window as any).__zron = { ready: true, app, shell, state: S, bot: () => ctxOf()?.state.botSays };

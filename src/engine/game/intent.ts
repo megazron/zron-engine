@@ -244,6 +244,9 @@ export function groundIntent(prompt: string, it: Intent): { intent: Intent; fixe
   const attack = !!off.spec.player.attack;
   for (const e of d.entities) {
     if (e.kind === 'prop' || e.kind === 'checkpoint') continue;
+    // "a castle", "a jungle temple", "a cave" name the place far more often than a goal to reach: never add a goal
+    // the model did not give (the measured run gained a door for "castle" and a den for "cave")
+    if (e.kind === 'goal' && !g.things.some((x) => x.look === e.look)) continue;
     const t = g.things.find((x) => x.look === e.look) ?? g.things.find((x) => looksNamed(x.name).has(e.look));
     const role: Role = e.kind === 'enemy' ? (t?.role === 'fight' || (attack && t?.role !== 'avoid') ? 'fight' : 'avoid') : e.kind === 'pickup' ? (t?.role === 'catch' || e.behaviour === 'flee' ? 'catch' : 'collect') : KIND_ROLE[e.kind];
     if (!t) {

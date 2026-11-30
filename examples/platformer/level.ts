@@ -15,8 +15,8 @@ export const ROWS = [
   '                                    o o o                         <=====>                                   o o o',
   '                                   <=====>                                          o   o                  <=====>',
   '                                                       o o                         SSS SSS',
-  '                        o o         s                 <===>                                                          o o',
-  '    o o o              <===>       <=====>                    BBBBB                    s           o o o            <===>  SS',
+  '                        o o         s                 <===>   BBBBB                                                  o o',
+  '    o o o              <===>       <=====>                                             s           o o o            <===>  SS',
   '  <=======>      o                                  C                               <=====>       <=====>      C           SS',
   '               o   o                         <=========>     k      <=========>                                          F SS',
   // the spike strip sits in the open between the two low platforms (it was under the first one, cols 82-85: the
@@ -24,7 +24,8 @@ export const ROWS = [
   // and this stretch's slime waits where you drop off the high block, out from under the low platforms
   // (a slime walking at you under a two-tile ceiling cannot be jumped or stomped). The flag stands on the last
   // block: it was up on the high platform behind a stone post that left a one-tile slot under that platform, a
-  // trap the hero could climb into and not get out of
+  // trap the hero could climb into and not get out of. The bricks over the crates are a row higher for the same
+  // reason: two stacked crates under them left the hero one tile of room, and it was stuck on the crates
   '  @     b                f   s        k     #############  k k  b  ###########   s      f    ^^^    b   f  k   ###########SS  f',
   '<==============>   <================>  <====#############=========###########=============================================SS====>',
   '################   ##################  ##################################################################################SS#####',

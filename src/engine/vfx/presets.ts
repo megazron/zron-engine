@@ -44,7 +44,8 @@ export const EFFECT_PRESETS: Record<string, P> = {
     name: 'Sparks', duration: 1.2, loop: true, maxParticles: 400, rate: 0,
     bursts: [{ time: 0, count: 60 }, { time: 0.6, count: 25 }],
     shape: { type: 'hemisphere', radius: 0.05 },
-    life: [0.5, 1.1], speed: [3, 7], size: [0.025, 0.05], rotation: [0, 0], spin: [0, 0],
+    // 2.5 to 5 cm sparks vanished below a pixel at 9 m in the recording of the sample
+    life: [0.5, 1.1], speed: [3, 7], size: [0.05, 0.09], rotation: [0, 0], spin: [0, 0],
     sizeOverLife: { keys: [{ t: 0, v: 1 }, { t: 1, v: 0.4 }] },
     color: { colors: [{ t: 0, c: '#ffffff' }, { t: 0.3, c: '#ffd36a' }, { t: 1, c: '#ff6b3d' }], alpha: [{ t: 0, v: 1 }, { t: 0.8, v: 1 }, { t: 1, v: 0 }] },
     gravity: 1, drag: 0.5,
@@ -54,7 +55,8 @@ export const EFFECT_PRESETS: Record<string, P> = {
   rain: {
     name: 'Rain', duration: 1, loop: true, prewarm: true, maxParticles: 3000, rate: 1500, space: 'world',
     shape: { type: 'box', size: [30, 0.1, 30] },
-    life: [1.2, 1.4], speed: [0, 0], size: [0.018, 0.024], rotation: [0, 0], spin: [0, 0],
+    // thin enough to read as rain, wide enough to still cover a pixel at 10 m
+    life: [1.2, 1.4], speed: [0, 0], size: [0.03, 0.04], rotation: [0, 0], spin: [0, 0],
     sizeOverLife: { keys: [{ t: 0, v: 1 }, { t: 1, v: 1 }] },
     color: { colors: [{ t: 0, c: '#a9c6e8' }], alpha: [{ t: 0, v: 0 }, { t: 0.1, v: 0.55 }, { t: 1, v: 0.55 }] },
     gravity: 1.6, drag: 0, wind: [-1.5, 0, 0.4],

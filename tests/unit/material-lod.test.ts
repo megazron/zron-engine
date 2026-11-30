@@ -100,6 +100,12 @@ describe('LOD generation', () => {
     expect(lodChain(g, [0.5, 0.2])[1]).toBe(chain[1]); // cached
   });
 
+  it('each level of a sphere has fewer triangles than the one before (the sloppy pass never makes it bigger)', () => {
+    const g = new THREE.SphereGeometry(0.5, 48, 20);
+    const t = lodChain(g, [0.5, 0.2, 0.06], 0.02).map(triangleCount);
+    for (let i = 1; i < t.length; i++) expect(t[i], t.join(' / ')).toBeLessThan(t[i - 1]);
+  });
+
   it('screen size and distance are inverses', () => {
     const d = distanceForScreenSize(2, 0.1, 60);
     expect(screenSizeAt(2, d, 60)).toBeCloseTo(0.1);

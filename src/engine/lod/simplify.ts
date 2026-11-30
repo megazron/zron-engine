@@ -45,7 +45,9 @@ export function simplifyGeometry(geo: THREE.BufferGeometry, o: SimplifyOptions):
   let [out] = MeshoptSimplifier.simplify(index, positions, 3, target, o.error ?? 0.02, flags);
   // the error bound can stop it early; allow a sloppier pass when it kept far too much
   if (out.length > target * 1.6 && (MeshoptSimplifier as any).simplifySloppy) {
-    [out] = (MeshoptSimplifier as any).simplifySloppy(index, positions, 3, null, target, (o.error ?? 0.02) * 4);
+    const [sloppy] = (MeshoptSimplifier as any).simplifySloppy(index, positions, 3, null, target, (o.error ?? 0.02) * 4);
+    // the sloppy pass can come back larger (a sphere's last level had 908 triangles after 367 on the level before)
+    if (sloppy.length >= 3 && sloppy.length < out.length) out = sloppy;
   }
   // compact: keep only the vertices still used
   const remap = new Int32Array(pos.count).fill(-1);

@@ -26,3 +26,16 @@ The engine marks new shader programs itself, which makes compile hitches obvious
 - One shadow-casting directional light, centred on the player, with a 2048 map is a good default.
 - AO is the most expensive post effect. Both samples take `?q=low` to turn it off.
 - Prewarm before play, and preload what the first minute needs.
+
+## Text to Game timings
+
+Measured 2026-11-30 in Chrome 158 on Windows, laptop GPU (NVIDIA RTX A500, 4 GB), editor at 1280 x 720, a build of 2026-11-29.
+
+| Step | Time |
+|---|---|
+| Offline reader: prompt to built level (the fox and berries prompt, 186 entities) | 90 ms |
+| On-device model, Qwen2.5 1.5B Instruct: first download (880 MB) plus start | 52.9 s on this connection (download speed decides most of it) |
+| On-device model: reading one prompt (about 960 prompt tokens, 150 to 280 output tokens) | 11.4 to 20.7 s, median 15.4 s over 11 runs |
+| On-device model: generation speed | 18.5 to 20.7 tokens per second |
+
+The first prompt after the model starts took 20.7 s and the same prompt again took 11.4 s (the first run includes GPU warm-up). The time grows with the length of the answer: short prompts ("a girl picks 12 flowers in a garden") came back in about 12 s, prompts with several roles in 16 to 19 s. The editor shows the time it took under the Generate button.

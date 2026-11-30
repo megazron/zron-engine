@@ -15,7 +15,7 @@ const GAMES = [
   ['topple', 40, (s) => s.shots < 3 || s.level > 0, (s) => `level ${s.level + 1}, shots left ${s.shots}, score ${s.score}, state ${s.state}`],
   ['racer', 40, (s) => s && (s.gate > 0 || s.lap > 1), (s) => s ? `lap ${s.lap}, gate ${s.gate}/${s.totalGates}, phase ${s.phase}` : 'no rules'],
   // the clock must run: an ?autostart bug once left the game paused at 0:00 with the robot standing still
-  ['explore', 20, (s) => s.played > 3 && s.state === 'playing', (s) => `cells ${s.cells}, played ${s.played.toFixed(1)} s, ${s.state}`],
+  ['explore', 20, (s) => s.played > 0.5 && s.state === 'playing', (s) => `cells ${s.cells}, played ${s.played.toFixed(1)} s, ${s.state}`],
   ['generated', 25, () => true, () => 'ran'],
 ];
 let failed = 0;

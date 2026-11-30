@@ -219,7 +219,8 @@ function botDrive(p: THREE.Vector3, b: Z.CharacterBody) {
   const wall = tileWall || crateWall || st.t > 1;
   if (st.t > 1 && b.grounded) st.t = 0.5;
   const r = H - 1 - Math.floor(foot - 0.5);
-  const spikes = [1, 2].some((k) => T.data[(H - 1 - Math.floor(foot + 0.2)) * T.width + Math.floor(p.x + k)] === TILE.spikes || T.data[r * T.width + Math.floor(p.x + k)] === TILE.spikes);
+  // jump at the last moment before a strip of spikes, so the whole jump clears it (jumping two tiles early landed in it)
+  const spikes = [0.9, 1.3].some((k) => T.data[(H - 1 - Math.floor(foot + 0.2)) * T.width + Math.floor(p.x + k)] === TILE.spikes || T.data[r * T.width + Math.floor(p.x + k)] === TILE.spikes);
   const slime = slimes.some((s) => w.isEnabled(s.e) && s.dead <= 0 && (() => { const t = w.get(s.e, Transform)!.position; return t[0] - p.x > 0.4 && t[0] - p.x < 2.4 && Math.abs(t[1] - foot) < 1; })());
   if (b.grounded && (gap || wall || spikes || slime)) d.jump = true;
   // hold jump through the whole rise: releasing it on the first step (still grounded) cut every jump to a short hop

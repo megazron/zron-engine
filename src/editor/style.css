@@ -237,3 +237,6 @@ input[type=checkbox] { accent-color: var(--volt); width: 15px; height: 15px; }
 #app.play-max > .left, #app.play-max > .right, #app.play-max > .bottom { display: none !important; }
 #app.play-max { grid-template-columns: 0 1fr 0 !important; grid-template-rows: 44px 1fr 0 !important; }
 #app .zg .tl, #app .zg .tr, #app .zg .cmp { margin-top: 52px; }
+
+/* the F3 profiler sits in the viewport, clear of the toolbar, hierarchy and inspector */
+#app .zron-perf, .view .zron-perf { left: auto !important; right: 316px !important; top: 62px !important; }

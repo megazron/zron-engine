@@ -200,7 +200,7 @@ input[type=checkbox] { accent-color: var(--volt); width: 15px; height: 15px; }
 .menu, .modal, .toast { background: var(--panel); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); border-color: var(--line2); }
 .toast { border-color: var(--volt); }
 .bar i { background: var(--volt); }
-.view .mode { background: rgba(61, 250, 154, .12); backdrop-filter: var(--glass); }
+.view .mode { top: 62px; background: rgba(61, 250, 154, .12); backdrop-filter: var(--glass); }  /* below the floating toolbar (it sat on top of the Text to Game button) */
 .view.playing { outline-color: rgba(61, 250, 154, .5); }
 .tg { top: 60px; right: 8px; bottom: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); }
 .tg h3 svg { color: var(--volt); }

@@ -39,3 +39,25 @@ Measured 2026-11-30 in Chrome 158 on Windows, laptop GPU (NVIDIA RTX A500, 4 GB)
 | On-device model: generation speed | 18.5 to 20.7 tokens per second |
 
 The first prompt after the model starts took 20.7 s and the same prompt again took 11.4 s (the first run includes GPU warm-up). The time grows with the length of the answer: short prompts ("a girl picks 12 flowers in a garden") came back in about 12 s, prompts with several roles in 16 to 19 s. The editor shows the time it took under the Generate button.
+
+## Text to Game accuracy (on-device model)
+
+The bench is ten prompts in `tests/data/model-bench.json`. Each prompt has a few checks (who you play, the camera,
+the place, the goal, the time limit, and the things that must or must not be in the level); "make a game" is left out
+of the score because it is vague on purpose.
+
+| Reader | Checks right | Prompts fully right |
+|---|---|---|
+| On-device model (Qwen2.5 1.5B), as measured on 2026-11-30 | 34 of 43 (79 %) | 4 of 9 |
+| Offline reader alone (the default) | 41 of 43 (95 %) | 7 of 9 |
+
+What the model got wrong: "a girl" became a goblin, "zaps 10 bugs" became 10 crystals to collect, "survive zombies in a
+ruined city" made the player a hovercraft in a dungeon with a goal to defeat, the cave platformer's 10 gems became
+power-ups, and it added a 60 s timer to three prompts that never asked for one.
+
+Since then the model's reading is checked against the prompt's own words before the level is built
+(`groundIntent` in `src/engine/game/intent.ts`): wherever the offline reader recognises a word (a known noun, a
+number, a place, a time, a camera), that reading wins, and the model only fills in what the reader could not place.
+On the model's measured answers this catches all of the errors above (43 of 43 in `tests/unit/model-grounding.test.ts`,
+using answers rebuilt from the logged run). A fresh GPU run of the model with this check is still to be measured.
+The look library has no seal, snake or unicorn, so those become the nearest look (unicorn: deer) or a stand-in.

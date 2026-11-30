@@ -258,7 +258,6 @@ Z.addTouchControls(app.input, document.getElementById('stage')!);
 hud.hint(best !== null ? `Best time ${fmt(best)}` : 'Collect all six cells');
 app.start();
 app.timeScale = 0;
-hud.ready();
 shell.onPause = (on) => { app.timeScale = on ? 0 : 1; if (on) document.exitPointerLock?.(); };
 shell.onRestart = () => location.reload();
 hud.onStart = () => {
@@ -268,6 +267,7 @@ hud.onStart = () => {
   app.audio?.unlock();
   (app.renderer.canvas as HTMLCanvasElement).requestPointerLock?.()?.catch?.(() => {});
 };
-// ?autostart=1 (tests, recordings) skips the click-to-play card too, not only the title menu
-if (new URLSearchParams(location.search).has('autostart')) (window as any).__zronStart?.();
-(window as any).__zron = { ready: true, app, player, pos: () => [...w.get(player, Transform)!.position], cells: () => got, report, light: w.get(sun, Light) };
+// ready() last: with ?autostart=1 the shell starts at once, and it must find onStart already set (it used to run the
+// empty default, so time stayed at 0 and the robot never moved in the recordings)
+hud.ready();
+(window as any).__zron = { ready: true, app, player, pos: () => [...w.get(player, Transform)!.position], cells: () => got, status: () => ({ cells: got, played, state: shell.state }), report, light: w.get(sun, Light) };

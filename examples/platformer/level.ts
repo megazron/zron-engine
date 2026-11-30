@@ -121,7 +121,7 @@ function plan(w: BotWorld, s0: Sim, t0: number, delay: number, kind: 'none' | 'f
     if (hurtAt(w, s, t0 + t)) return { dead: true, win: false, s, t };
     if (Math.abs(w.flag.x - s.x) < 1 && Math.abs(w.flag.y - (s.f + FOOT)) < 2) return { dead: false, win: true, s, t };
     if (!s.g) airborne = true;
-    if (airborne && jumped && s.g && landedAt < 0 && kind !== 'none') landedAt = t;
+    if (airborne && jumped && s.g && landedAt < 0) landedAt = t;
     if (landedAt >= 0 && t - landedAt > 0.1) break;
   }
   // a jump that never came down inside the horizon is not a plan
@@ -160,8 +160,13 @@ function value(w: BotWorld, o: ReturnType<typeof plan>, t0: number): number {
  * The bot's choice for this frame. `mem` keeps whether the current jump is held and the stuck timer (pass the
  * same object every frame). Returns a word for logs.
  */
-export function botChoose(w: BotWorld, b: BotBody, d: BotDrive, mem: { held: boolean; stuckX: number; stuckT: number; back: number }, dt: number) {
+export function botChoose(w: BotWorld, b0: BotBody, d: BotDrive, mem: { held: boolean; stuckX: number; stuckT: number; back: number; px?: number }, dt: number) {
   d.y = 0;
+  // plan from the speed it really moves at: a character body pressed against a wall still reports the speed it
+  // wants (the bot then waited at a step for ever, sure it was about to arrive)
+  const vx = mem.px === undefined ? b0.vx : Math.abs(b0.x - mem.px) / dt < Math.abs(b0.vx) - 1 ? (b0.x - mem.px) / dt : b0.vx;
+  mem.px = b0.x;
+  const b: BotBody = { ...b0, vx };
   if (b.x > mem.stuckX + 0.3) { mem.stuckX = b.x; mem.stuckT = 0; } else mem.stuckT += dt;
   if (b.grounded) {
     mem.held = false;
@@ -172,8 +177,9 @@ export function botChoose(w: BotWorld, b: BotBody, d: BotDrive, mem: { held: boo
     if (run.win || (!run.dead && run.s.x - b.x > 0.5 && mem.stuckT < 0.8 && reach(w, run.s, run.t) > run.s.x - 0.5)) { d.x = 1; d.jump = false; d.held = false; return 'run'; }
     // otherwise look two plans ahead: run on (a later take-off) or jump now, full or a hop
     let best = -Infinity, pick: { delay: number; kind: 'none' | 'full' | 'hop' } = { delay: 0, kind: 'none' };
+    // not getting anywhere: only take-offs from here count (waiting is what got it stuck)
     for (const k of KINDS)
-      for (const dl of DELAYS) {
+      for (const dl of mem.stuckT > 0.8 ? [0] : DELAYS) {
         const v = value(w, plan(w, s, 0, dl, k, 1, 1.8 + dl), 0);
         // prefer waiting when it is as good: a later take-off keeps more choices open
         if (v > best + 0.3 || (v > best - 0.3 && dl > 0 && pick.delay === 0 && v > -Infinity && mem.stuckT < 0.25)) { if (v > best) best = v; pick = { delay: dl, kind: k }; }
@@ -192,7 +198,8 @@ export function botChoose(w: BotWorld, b: BotBody, d: BotDrive, mem: { held: boo
   const s = fromBody(b, d.held);
   let best = -Infinity, dirBest = 1;
   for (const dir of [1, 0, -1]) {
-    const v = value(w, plan(w, s, 0, 0, 'none', dir, 1.6), 0);
+    const pl = plan(w, s, 0, 0, 'none', dir, 1.6);
+    const v = value(w, pl, 0);
     if (v > best + 0.2) { best = v; dirBest = dir; }
   }
   d.x = dirBest;

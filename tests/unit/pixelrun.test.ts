@@ -38,11 +38,12 @@ describe('Pixel Run', () => {
     const { w, start } = world();
     const s: Sim = { x: start.x, f: start.y - 0.5, vx: 0, vy: 0, g: true, jumping: false };
     const d = { x: 0, y: 0, jump: false, held: false };
-    const mem = { held: false, stuckX: s.x, stuckT: 0, back: 0 };
+    const mem: { held: boolean; stuckX: number; stuckT: number; back: number; px?: number } = { held: false, stuckX: s.x, stuckT: 0, back: 0 };
     let t = 0, hurt = 0, won = false, last = '';
     const log: string[] = [];
     while (t < 120 && !won) {
-      const choice = botChoose(w, { x: s.x, y: s.f + FOOT, vx: s.vx, vy: s.vy, grounded: s.g }, d, mem, 1 / 60);
+      // like the engine's character body, report the speed it is driving at even when a wall holds it
+      const choice = botChoose(w, { x: s.x, y: s.f + FOOT, vx: s.g ? d.x * 7.5 : s.vx, vy: s.vy, grounded: s.g }, d, mem, 1 / 60);
       if (choice !== last) { log.push(`${t.toFixed(2)} x ${s.x.toFixed(1)} ${choice}`); last = choice; }
       step(w, s, d.x, d.jump, d.held);
       t += 1 / 60;

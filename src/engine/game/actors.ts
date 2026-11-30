@@ -549,6 +549,12 @@ export function registerActors() {
       ctx.state.wp = null;
       // a few seconds' grace before the first shot, and shooters out of step with each other
       ctx.state.fire = 3.5 + r() * 2.5;
+      // after any catch, the pack near the player backs off for a few seconds (it used to sit on the respawn and
+      // catch again the moment the short grace ran out: the fox recordings lost lives in twos and threes)
+      ctx.state.offHit = ctx.world.on('game:hit', () => {
+        const pp = playerPos(ctx.world);
+        if (pp && v3(ctx.transform.position).distanceTo(pp) < 16) { ctx.state.tired = 4; ctx.state.chaseT = 0; }
+      });
       ctx.state.off = ctx.world.on('game:attack', (ev: any) => {
         if (!ctx.world.isEnabled(ctx.entity)) return;
         const pos = v3(ctx.transform.position);
@@ -591,7 +597,10 @@ export function registerActors() {
           const sightR = P.behaviour === 'guard' ? Math.min(P.sight, 9) : P.sight;
           const sees = p && dist < sightR && (P.behaviour !== 'guard' || Math.abs(Math.atan2(Math.sin(toPlayer - S.face), Math.cos(toPlayer - S.face))) < 1.1 || dist < 3);
           const far = pos.distanceTo(S.home) > (P.behaviour === 'guard' ? 12 : P.leash);
-          if (sees && !far && g.safe <= 0) { target = p!.clone(); speed = spd; S.alert = 1.5; }
+          // a hunter tires: after 7 s of running you down it drops back to a trot for 3 s, so a player who keeps
+          // moving (walking, not only sprinting) can always break away; it also backs off for a while after a catch
+          if (S.tired > 0) { S.tired -= dt; target = p && dist < 6 ? pos.clone().add(pos.clone().sub(p).setY(0).normalize().multiplyScalar(3)) : wanderPoint(ctx, pos); speed = spd * 0.55; break; }
+          if (sees && !far && g.safe <= 0) { target = p!.clone(); speed = spd; S.alert = 1.5; S.chaseT = (S.chaseT ?? 0) + dt; if (S.chaseT > 7 && P.behaviour === 'chase') { S.tired = 3; S.chaseT = 0; } }
           else if (S.alert > 0) { S.alert -= dt; target = p ? p.clone() : null; speed = spd * 0.9; }
           else if (P.behaviour === 'guard') { target = pos.distanceTo(S.home) > 0.5 ? S.home.clone() : null; if (!target) S.face += dt * 0.6 * Math.sin(S.t * 0.3); }
           else target = wanderPoint(ctx, pos);
@@ -632,7 +641,7 @@ export function registerActors() {
         if (dist < P.radius + 0.45 && dy > -1.5 && dy < top) w.emit('game:hit', { reason: 'Caught!', respawn: true });
       }
     },
-    destroy(ctx) { ctx.state.off?.(); },
+    destroy(ctx) { ctx.state.off?.(); ctx.state.offHit?.(); },
   });
 
   /** A friendly character who turns to the player and says its lines when close. */

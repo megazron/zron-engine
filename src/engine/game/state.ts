@@ -136,13 +136,23 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
       target = door;
     }
   }
+  // open ground: leave a pickup that a hunter is standing over for later, if another is free
+  if (target && g.layout !== 'side' && !g.rooms && !(m.detour && m.detourT > 0) && g.threats.length) {
+    const guarded = (o: THREE.Vector3) => g.threats.some((t) => Math.hypot(t.x - o.x, t.z - o.z) < 3.5);
+    if (guarded(target)) target = g.objectives.find((o) => !m!.skip.has(keyOf(o)) && !guarded(o)) ?? target;
+  }
   const dir = new THREE.Vector3();
   if (target) dir.set(target.x - pos.x, 0, target.z - pos.z);
   else dir.set(-pos.x, 0, -pos.z); // drift back to the middle
+  // the pull to the target is one unit whatever its distance (a far target used to drown out every wolf)
+  if (dir.lengthSq() > 1e-6) dir.normalize();
+  let nearest = Infinity;
   for (const t of g.threats) {
     const d = new THREE.Vector3(pos.x - t.x, 0, pos.z - t.z);
     const l = d.length();
-    if (l < 5 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 1.2 : 3) * (5 - l));
+    nearest = Math.min(nearest, l);
+    if (g.layout !== 'side' && l < 7 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 0.45 : 1.2) * (7 - l));
+    else if (l < 5 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 1.2 : 3) * (5 - l));
   }
   for (const h of g.hazards) {
     const d = new THREE.Vector3(pos.x - h.x, 0, pos.z - h.z);
@@ -213,6 +223,8 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
   if (jump) m.jumpT = 0.5;
   // slow down when close, or it circles a pickup it keeps turning towards and never reaches
   const near = target && !(m.detour && m.detourT > 0) ? Math.hypot(target.x - pos.x, target.z - pos.z) : 99;
-  const speed = hold ? 0 : g.layout === 'side' ? 1 : near < 3.5 ? Math.max(0.3, near / 3.5) : 1;
-  return { dir, jump, run: near > 3.5, speed };
+  // with a hunter close, run and do not slow down for the pickup
+  const chased = g.layout !== 'side' && nearest < 8;
+  const speed = hold ? 0 : g.layout === 'side' || chased ? 1 : near < 3.5 ? Math.max(0.3, near / 3.5) : 1;
+  return { dir, jump, run: near > 3.5 || chased, speed };
 }

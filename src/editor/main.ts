@@ -334,7 +334,8 @@ setInterval(() => {
   ed.app.assets.resolve = resolveAsset;
   // Navigation, Particles and Animator windows (toolbar buttons after Text to Game); ?tool=nav,fx,anim opens them
   const tools = mountTools(ed, top, bGen.nextSibling);
-  const last = await lastProjectName();
+  // ?new opens the Starter scene instead of the last project (links that should always look the same, recordings)
+  const last = new URLSearchParams(location.search).has('new') ? null : await lastProjectName();
   if (!(last && (await openProject(ed, last)))) {
     ed.loadProject({ format: 'zron-project', version: 1, name: 'Starter', scene: starterScene(), scripts: {} });
   }

@@ -532,6 +532,7 @@ export function registerActors() {
       value: { kind: 'int', default: 10 },
       radius: { kind: 'number', default: 0.7 },
       sight: { kind: 'number', default: 13 },
+      leash: { kind: 'number', default: 30, label: 'gives up this far from home' },
       range: { kind: 'number', default: 7, label: 'patrol / roam range' },
       axis: { kind: 'enum', default: 'x', options: ['x', 'z'], label: 'patrol axis' },
       flying: { kind: 'boolean', default: false },
@@ -586,7 +587,7 @@ export function registerActors() {
         case 'chase': case 'guard': {
           const sightR = P.behaviour === 'guard' ? Math.min(P.sight, 9) : P.sight;
           const sees = p && dist < sightR && (P.behaviour !== 'guard' || Math.abs(Math.atan2(Math.sin(toPlayer - S.face), Math.cos(toPlayer - S.face))) < 1.1 || dist < 3);
-          const far = pos.distanceTo(S.home) > (P.behaviour === 'guard' ? 12 : 30);
+          const far = pos.distanceTo(S.home) > (P.behaviour === 'guard' ? 12 : P.leash);
           if (sees && !far && g.safe <= 0) { target = p!.clone(); speed = spd; S.alert = 1.5; }
           else if (S.alert > 0) { S.alert -= dt; target = p ? p.clone() : null; speed = spd * 0.9; }
           else if (P.behaviour === 'guard') { target = pos.distanceTo(S.home) > 0.5 ? S.home.clone() : null; if (!target) S.face += dt * 0.6 * Math.sin(S.t * 0.3); }

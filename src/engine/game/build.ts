@@ -389,6 +389,8 @@ export function buildGame(input: unknown): BuildResult {
           break;
         case 'enemy':
           comps.Script = { name: 'Enemy', props: { behaviour: g.behaviour ?? 'chase', speed: g.speed ?? 'normal', value: g.value ?? 10, radius: 0.55 * size, range: kind === 'platforms' ? Math.max(0.3, (platforms.find((pl) => Math.abs(pl.x - p[0]) < pl.w / 2)?.w ?? 4) / 2 - 2.6) : 6, axis: 'x', flying: FLYERS.has(g.look) } };
+          // survive games: the hunters come for you (with the usual 13 m sight they wandered at the edges and the clip showed nothing happen for two minutes)
+          if (spec.rules.goal === 'survive' && (g.behaviour ?? 'chase') === 'chase') Object.assign(comps.Script.props as object, { sight: 45, leash: 200 });
           break;
         case 'npc':
           comps.Script = { name: 'Npc', props: { name: g.name, lines: g.lines ?? ['Hello!'] } };

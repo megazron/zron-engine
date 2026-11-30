@@ -210,7 +210,14 @@ function botDrive(p: THREE.Vector3, b: Z.CharacterBody) {
   d.x = 1;
   const foot = p.y - 0.5;
   const gap = !solidAt(p.x + 1.2, foot - 0.5) && !solidAt(p.x + 2.2, foot - 0.5);
-  const wall = solidAt(p.x + 0.9, foot + 0.4) || solidAt(p.x + 0.9, foot + 1.2);
+  const tileWall = solidAt(p.x + 0.9, foot + 0.4) || solidAt(p.x + 0.9, foot + 1.2);
+  // crates are physics bodies, not tiles: the bot used to stand against a stack of them for the rest of the run
+  const crateWall = crates.some((c) => { const t = w.get(c.e, Transform)!.position; return t[0] - p.x > 0.3 && t[0] - p.x < 1.4 && t[1] > foot - 0.2 && t[1] < foot + 1.6; });
+  // and if it has not moved right for a second, it jumps anyway
+  const st = ctx.state.stuck ?? (ctx.state.stuck = { x: p.x, t: 0 });
+  if (p.x > st.x + 0.3) { st.x = p.x; st.t = 0; } else st.t += 1 / 60;
+  const wall = tileWall || crateWall || st.t > 1;
+  if (st.t > 1 && b.grounded) st.t = 0.5;
   const r = H - 1 - Math.floor(foot - 0.5);
   const spikes = [1, 2].some((k) => T.data[(H - 1 - Math.floor(foot + 0.2)) * T.width + Math.floor(p.x + k)] === TILE.spikes || T.data[r * T.width + Math.floor(p.x + k)] === TILE.spikes);
   const slime = slimes.some((s) => w.isEnabled(s.e) && s.dead <= 0 && (() => { const t = w.get(s.e, Transform)!.position; return t[0] - p.x > 0.4 && t[0] - p.x < 2.4 && Math.abs(t[1] - foot) < 1; })());

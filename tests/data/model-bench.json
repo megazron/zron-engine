@@ -1,0 +1,15 @@
+{
+  "about": "The ten prompts used to measure the on-device model (docs/performance.md). Each check is one point: player look, controller, place, goal, time limit, and each thing that must (has) or must not (not) be in the built spec as kind:look. A prompt counts as right only when every check passes.",
+  "prompts": [
+    { "prompt": "a squirrel gathers acorns in an autumn park while an owl hunts it", "player": "mouse", "goal": "collect", "has": ["pickup:berry", "enemy:bird"] },
+    { "prompt": "a calm game with no enemies where a girl picks 12 flowers in a garden", "player": "explorer", "goal": "collect", "has": ["pickup:flower"], "notKind": ["enemy"] },
+    { "prompt": "a knight explores a castle and meets a friendly ghost who gives hints; two dragons guard the treasure chest", "player": "knight", "biome": "dungeon", "has": ["goal:chest", "enemy:dragon", "npc:ghost"] },
+    { "prompt": "race a hovercraft around a beach, 3 laps", "player": "hovercraft", "ctl": "vehicle", "biome": "beach", "goal": "race", "timeLimit": 0 },
+    { "prompt": "a unicorn runs through a jungle temple collecting twenty-five gems, avoid snakes", "player": "deer", "goal": "collect", "has": ["pickup:gem"] },
+    { "prompt": "zombies keep coming in waves in a ruined city, survive 3 minutes", "ctlNot": "vehicle", "biome": "city", "goal": "survive", "has": ["enemy:zombie"], "timeLimit": 180 },
+    { "prompt": "a top-down game where a robot zaps 10 bugs in a lab", "player": "robot", "ctl": "top-down", "biome": "lab", "has": ["enemy:spider"], "not": ["pickup:crystal"] },
+    { "prompt": "make a game", "vague": true },
+    { "prompt": "a penguin slides around an icy island collecting fish, no timer, avoid seals", "player": "penguin", "goal": "collect", "has": ["pickup:shell"], "hasKind": ["enemy"], "timeLimit": 0 },
+    { "prompt": "side-scrolling platformer in a cave with spikes and bats, collect 10 gems", "ctl": "side-scroller", "biome": "cave", "goal": "collect", "has": ["pickup:gem", "enemy:bat", "hazard:spikes"], "timeLimit": 0 }
+  ]
+}

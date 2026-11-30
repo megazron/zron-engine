@@ -14,7 +14,7 @@ import {
   GENRES, CONTROLLERS, BIOMES, TIMES, WEATHERS, PALETTES, SIZES, GOALS, BEHAVIOURS, SPEEDS, LOOKS, CREATURE_LOOKS, VEHICLE_LOOKS,
   PICKUP_LOOKS, PROP_LOOKS, GOAL_LOOKS, HAZARD_LOOKS, validateSpec, LOOKS_FOR, nearest, cleanText, type GameSpec, type EntitySpec,
 } from './spec';
-import { generateOffline, type OfflineResult } from './offline';
+import { generateOffline, looksNamed, wordStems, type OfflineResult } from './offline';
 
 export const INTENT_ROLES = ['collect', 'catch', 'avoid', 'fight', 'friend', 'goal', 'hazard', 'powerup', 'scenery'] as const;
 type Role = (typeof INTENT_ROLES)[number];
@@ -89,7 +89,7 @@ export function intentSystemPrompt(): string {
   return [
     'You turn a short game description into a JSON form for a small 3D game engine. Answer with the JSON only.',
     'Rules:',
-    '- Use only the allowed values. Pick the closest one for anything not listed (a squirrel is a "mouse", a unicorn is a "deer", treasure to collect is "coin", a jungle is "forest", a castle is "dungeon").',
+    '- Use only the allowed values. Pick the closest one for anything not listed (a squirrel is a "mouse", a unicorn is a "deer", a girl, boy or person is an "explorer", treasure to collect is "coin", a jungle is "forest", a castle is "dungeon").',
     '- player.look is who the player is. Never put the player in things.',
     '- things are the other parts of the game with a role: collect (pick up), catch (runs away, you grab it), avoid (an enemy that hurts you), fight (an enemy you defeat), friend (talks to you, give "says"), goal (where you finish), hazard (a trap or lava), powerup, scenery (trees, rocks, houses).',
     '- Respect negation: if the description says "no X" or "without X", leave X out. If it says no enemies, add no avoid or fight things.',
@@ -195,17 +195,92 @@ export function intentToPrompt(it: Intent): string {
   return parts.join(', ');
 }
 
+const KIND_ROLE: Record<EntitySpec['kind'], Role> = { pickup: 'collect', enemy: 'avoid', npc: 'friend', goal: 'goal', hazard: 'hazard', powerup: 'powerup', prop: 'scenery', checkpoint: 'scenery' };
+
+/**
+ * Grounding. A small model reads loosely: on the test prompts "a girl" became a goblin, "zaps 10 bugs" became 10
+ * crystals to collect, "survive zombies" made the player a hovercraft, gems to collect became power-ups, and it added
+ * timers nobody asked for. So wherever the offline reader found something in the prompt's own words (a noun it knows,
+ * a number, a place or time word, a camera), that reading wins. The model keeps what the reader could not place:
+ * words it does not know, names, titles, what friends say. Every change is listed in `fixes`.
+ */
+export function groundIntent(prompt: string, it: Intent): { intent: Intent; fixes: string[] } {
+  const g: Intent = JSON.parse(JSON.stringify(it));
+  const fixes: string[] = [];
+  const off = generateOffline(prompt);
+  const d = off.detected;
+  const named = looksNamed(prompt);
+  const words = wordStems(prompt);
+  const set = <K extends keyof Intent>(k: K, v: Intent[K], why: string) => { if (g[k] !== v) { fixes.push(`${String(k)}: ${String(g[k])} -> ${String(v)} (${why})`); g[k] = v; } };
+  const sayWords = (name: string) => name.toLowerCase().split(/[^a-z0-9-]+/).filter((w) => w.length > 2 && words.has(w));
+
+  const vehicle = (l: string) => (VEHICLE_LOOKS as readonly string[]).includes(l);
+  // "make a game": the reader found nothing to check against, so the model's invention stands
+  if (!d.playerLook && !d.entities.length && !d.biome && !d.controller) {
+    if (vehicle(g.player.look)) set('camera', 'vehicle', 'the player drives');
+    else if (g.camera === 'vehicle') set('camera', 'third-person', 'the player does not drive');
+    return { intent: g, fixes };
+  }
+  // who you play
+  const wantPlayer = d.playerLook ?? (named.has(g.player.look) ? g.player.look : off.spec.player.look);
+  if (wantPlayer !== g.player.look) { fixes.push(`player: ${g.player.look} -> ${wantPlayer} (${d.playerLook ? 'the prompt names it' : 'the prompt does not name a ' + g.player.look})`); g.player.look = wantPlayer; if (!d.playerLook) g.player.name = ''; }
+  if (d.controller) set('camera', d.controller, 'the prompt says so');
+  else if (vehicle(g.player.look)) set('camera', 'vehicle', 'the player drives');
+  else if (g.camera === 'vehicle') set('camera', 'third-person', 'the player does not drive');
+
+  // where and when
+  if (d.biome) set('place', d.biome, 'place word in the prompt');
+  if (d.time) set('time', d.time, 'time word in the prompt');
+  if (d.weather) set('weather', d.weather, 'weather word in the prompt');
+  if (d.palette) set('mood', d.palette, 'mood word in the prompt');
+  if (d.size) set('size', d.size, 'size word in the prompt');
+  if (d.genre) set('genre', d.genre, 'the prompt\'s verbs');
+  if (d.timeLimit !== undefined) set('timeLimit', d.timeLimit, 'the prompt gives the time');
+  else if (g.timeLimit && !/\b(seconds?|secs?|minutes?|mins?|timer|time limit|clock|hurry|quick(ly)?|before|until|race against)\b/i.test(prompt)) set('timeLimit', 0, 'no time limit asked for');
+  if (d.lives !== undefined) set('lives', d.lives, 'the prompt gives the lives');
+  else if (!/\b(lives|life|hearts?)\b/i.test(prompt)) set('lives', 3, 'no lives asked for');
+
+  // the things the reader recognised keep their look and role; the same thing is found by look or by its name
+  const attack = !!off.spec.player.attack;
+  for (const e of d.entities) {
+    if (e.kind === 'prop' || e.kind === 'checkpoint') continue;
+    const t = g.things.find((x) => x.look === e.look) ?? g.things.find((x) => looksNamed(x.name).has(e.look));
+    const role: Role = e.kind === 'enemy' ? (t?.role === 'fight' || (attack && t?.role !== 'avoid') ? 'fight' : 'avoid') : e.kind === 'pickup' ? (t?.role === 'catch' || e.behaviour === 'flee' ? 'catch' : 'collect') : KIND_ROLE[e.kind];
+    if (!t) {
+      g.things.push({ name: e.name, role, look: e.look, count: e.count, behaviour: e.behaviour ?? 'idle', speed: e.speed ?? 'normal', near: '', says: '' });
+      fixes.push(`added ${e.name} (${role}, ${e.look} x${e.count}): the prompt names it`);
+      continue;
+    }
+    if (t.look !== e.look) { fixes.push(`${t.name || t.look}: look ${t.look} -> ${e.look}`); t.look = e.look; }
+    if (ROLE_KIND[t.role as Role] !== e.kind) { fixes.push(`${t.name || t.look}: ${t.role} -> ${role}`); t.role = role; }
+  }
+  // things the prompt never mentions, in name or look, are the model's invention (scenery may be added freely)
+  g.things = g.things.filter((t) => {
+    if (t.role === 'scenery' || named.has(t.look) || sayWords(t.name).length) return true;
+    fixes.push(`dropped ${t.name || t.look} (${t.role}): not in the prompt`);
+    return false;
+  });
+  if (d.peaceful) g.things = g.things.filter((t) => { const bad = t.role === 'avoid' || t.role === 'fight'; if (bad) fixes.push(`dropped ${t.name || t.look}: the prompt says no enemies`); return !bad; });
+
+  // the goal follows what is left
+  if (/\bsurviv/i.test(prompt) && g.goal !== 'survive') set('goal', 'survive', 'the prompt says survive');
+  else if (g.goal === 'collect' && !g.things.some((t) => t.role === 'collect' || t.role === 'catch')) set('goal', off.spec.rules.goal, 'nothing to collect');
+  else if (g.goal === 'defeat' && !g.things.some((t) => t.role === 'fight')) set('goal', off.spec.rules.goal, 'nothing to defeat');
+  return { intent: g, fixes };
+}
+
 export interface IntentResult extends OfflineResult { intent: Intent; plain: string }
 
 /**
  * Intent -> spec. The plain-words version goes through the offline reader (templates, scenery, HUD, sound,
  * titles all come from there), then the intent's own fields are laid on top, and `validateSpec` checks it.
  */
-export function specFromIntent(prompt: string, it: Intent): IntentResult {
+export function specFromIntent(prompt: string, modelIntent: Intent): IntentResult {
+  const { intent: it, fixes } = groundIntent(prompt, modelIntent);
   const plain = intentToPrompt(it);
   const base = generateOffline(plain);
   const s: GameSpec = JSON.parse(JSON.stringify(base.spec));
-  const notes = [`model read it as: ${it.summary || plain}`];
+  const notes = [`model read it as: ${it.summary || plain}`, ...fixes.map((f) => 'checked against the words: ' + f)];
   s.prompt = prompt.slice(0, 600);
   s.genre = it.genre as GameSpec['genre'];
   s.player.controller = it.camera as GameSpec['player']['controller'];

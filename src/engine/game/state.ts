@@ -48,6 +48,8 @@ export function gameState(world: World): GameState {
 export const SPEED_TABLE = { slow: { walk: 3.0, run: 4.6 }, normal: { walk: 4.2, run: 6.6 }, fast: { walk: 5.4, run: 8.2 } };
 
 interface BotMemory {
+  /** Where the target was last step (a running animal is chased flat out, not approached slowly). */
+  prevTarget?: THREE.Vector3;
   last: THREE.Vector3; stuck: number; side: number; t: number; jumpT: number;
   /** Progress towards the current target: best distance so far and how long since it improved. */
   key: string; best: number; noGain: number; fails: number;
@@ -234,6 +236,9 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
   const near = target && !(m.detour && m.detourT > 0) ? Math.hypot(target.x - pos.x, target.z - pos.z) : 99;
   // with a hunter close, run and do not slow down for the pickup
   const chased = g.layout !== 'side' && nearest < 8;
-  const speed = hold ? 0 : g.layout === 'side' || chased ? 1 : near < 3.5 ? Math.max(0.3, near / 3.5) : 1;
-  return { dir, jump, run: near > 3.5 || chased, speed };
+  // a target that runs away (pigs, chickens) is chased at full speed: slowing down near it let it get away
+  const fleeing = !!(target && m.prevTarget && dt > 0 && Math.hypot(target.x - m.prevTarget.x, target.z - m.prevTarget.z) / dt > 1 && Math.hypot(target.x - m.prevTarget.x, target.z - m.prevTarget.z) < 1);
+  m.prevTarget = target ? target.clone() : undefined;
+  const speed = hold ? 0 : g.layout === 'side' || chased || fleeing ? 1 : near < 3.5 ? Math.max(0.3, near / 3.5) : 1;
+  return { dir, jump, run: near > 3.5 || chased || fleeing, speed };
 }

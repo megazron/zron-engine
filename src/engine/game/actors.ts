@@ -273,7 +273,7 @@ function gateIndex(w: World, e: Entity): number {
   return s?.props?.index ?? 0;
 }
 
-function finish(ctx: ScriptContext, won: boolean) {
+function finish(ctx: ScriptContext, won: boolean, caught = false) {
   const S: RulesState = ctx.state.r;
   if (S.phase === 'won' || S.phase === 'lost') return;
   S.phase = won ? 'won' : 'lost';
@@ -284,7 +284,7 @@ function finish(ctx: ScriptContext, won: boolean) {
   if (typeof document !== 'undefined' && document.pointerLockElement) document.exitPointerLock();
   const t = Math.round(S.time);
   if (ctx.props.hostUi) return;
-  S.hud?.showCard(won ? 'Well played' : 'Game over', won ? ctx.props.winText : ctx.props.loseText, [`Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}${ctx.props.hud.includes('score') ? `   Score ${S.score}` : ''}`, ''], 'Play again', 'R restarts', () => restart(ctx));
+  S.hud?.showCard(won ? 'Well played' : 'Game over', won ? ctx.props.winText : caught && /night|time/i.test(ctx.props.loseText) ? 'Caught! Try again?' : ctx.props.loseText, [`Time ${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}${ctx.props.hud.includes('score') ? `   Score ${S.score}` : ''}`, ''], 'Play again', 'R restarts', () => restart(ctx));
 }
 
 function restart(ctx: ScriptContext) {
@@ -298,6 +298,8 @@ function startPlay(ctx: ScriptContext) {
   if (S.phase !== 'intro') return;
   S.phase = 'play';
   gameState(ctx.world).playing = true;
+  // a short grace at the start, so nothing can catch you before you have moved (a recording lost a life after 3 s)
+  gameState(ctx.world).safe = 2.5;
   S.hud?.hideCard();
   const a = audioOf(ctx.world);
   try { a?.unlock(); } catch { /* no audio */ }
@@ -314,7 +316,8 @@ function hitPlayer(ctx: ScriptContext, reason: string, respawn: boolean) {
   g.safe = 1.6;
   S.hud?.flash();
   sfx(ctx.world, 'thud', { volume: 0.5 });
-  if (S.lives <= 0) return finish(ctx, false);
+  // out of lives: say so, not "Night fell" (a fox caught with 1:43 left was told night had fallen)
+  if (S.lives <= 0) return finish(ctx, false, true);
   S.hud?.message(reason, `${S.lives} ${S.lives === 1 ? 'life' : 'lives'} left`, 1.8);
   if (respawn && g.player) g.player.body.teleport(g.player.spawn.clone().add(new THREE.Vector3(0, 1.2, 0)));
 }

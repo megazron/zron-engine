@@ -14,7 +14,7 @@ import {
   GENRES, CONTROLLERS, BIOMES, TIMES, WEATHERS, PALETTES, SIZES, GOALS, BEHAVIOURS, SPEEDS, LOOKS, CREATURE_LOOKS, VEHICLE_LOOKS,
   PICKUP_LOOKS, PROP_LOOKS, GOAL_LOOKS, HAZARD_LOOKS, validateSpec, LOOKS_FOR, nearest, cleanText, type GameSpec, type EntitySpec,
 } from './spec';
-import { generateOffline, looksNamed, wordStems, type OfflineResult } from './offline';
+import { generateOffline, holdsForATime, looksNamed, wordStems, type OfflineResult } from './offline';
 
 export const INTENT_ROLES = ['collect', 'catch', 'avoid', 'fight', 'friend', 'goal', 'hazard', 'powerup', 'scenery'] as const;
 type Role = (typeof INTENT_ROLES)[number];
@@ -267,6 +267,7 @@ export function groundIntent(prompt: string, it: Intent): { intent: Intent; fixe
 
   // the goal follows what is left
   if (/\bsurviv/i.test(prompt) && g.goal !== 'survive') set('goal', 'survive', 'the prompt says survive');
+  else if (holdsForATime(prompt) && g.goal !== 'survive') set('goal', 'survive', 'the prompt holds out for a set time');
   else if (g.goal === 'collect' && !g.things.some((t) => t.role === 'collect' || t.role === 'catch')) set('goal', off.spec.rules.goal, 'nothing to collect');
   else if (g.goal === 'defeat' && !g.things.some((t) => t.role === 'fight')) set('goal', off.spec.rules.goal, 'nothing to defeat');
   return { intent: g, fixes };

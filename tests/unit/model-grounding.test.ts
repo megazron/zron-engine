@@ -85,3 +85,34 @@ test('"no other enemies" keeps the enemies already named', async () => {
   expect(s.entities.filter((e) => e.kind === 'enemy').map((e) => e.look)).toEqual(['dragon']);
   expect(generateOffline('a calm walk in a meadow, no enemies, collect 5 flowers').spec.entities.some((e) => e.kind === 'enemy')).toBe(false);
 });
+
+test('holding out for a set time is surviving, not defeating (the model read a defended tower as "defeat")', async () => {
+  const { specFromIntent, parseIntent, generateOffline } = await import('../../src/engine/game/index');
+  // the model's answer from the GPU run of 2026-11-30, as logged
+  const wizard = intent({ player: 'wizard', name: 'Wizard', place: 'dungeon', goal: 'defeat', genre: 'arena', timeLimit: 120, things: [{ name: 'Goblins', role: 'fight', look: 'goblin', count: 8 }, { name: 'Tower', role: 'scenery', look: 'tower', count: 1 }, { name: 'Wizard', role: 'powerup', look: 'wizard', count: 1 }] });
+  const r = specFromIntent('a wizard defends a tower from goblins for 2 minutes', parseIntent(JSON.stringify(wizard))!);
+  expect(r.spec.rules.goal).toBe('survive');
+  expect(r.spec.rules.timeLimit).toBe(120);
+  for (const p of ['defend the castle from orcs for 90 seconds', 'protect the village until dawn', 'hold the fort against zombies for 3 minutes', 'keep the farm safe from wolves for 2 minutes', 'last 3 minutes against the zombies'])
+    expect(generateOffline(p).spec.rules.goal, p).toBe('survive');
+  // and not when nothing is held for a time
+  for (const p of ['two dragons guard the treasure chest', 'collect the last 5 gems in 90 seconds', 'defeat 4 goblins that guard the gate'])
+    expect(generateOffline(p).spec.rules.goal, p).not.toBe('survive');
+});
+
+test('the held-out prompts, offline reader alone (printed for docs/performance.md; never tuned on)', async () => {
+  const { generateOffline } = await import('../../src/engine/game/index');
+  const hold = (await import('../data/model-bench-holdout.json')).default as { prompts: (B & { set: string })[] };
+  for (const set of ['holdout6', 'after7']) {
+    let ok = 0, all = 0, full = 0, n = 0;
+    const lines: string[] = [];
+    for (const b of hold.prompts.filter((p) => p.set === set)) {
+      const c = checks(b, generateOffline(b.prompt).spec);
+      const good = c.filter((x) => x[1]).length;
+      ok += good; all += c.length; n++; if (good === c.length) full++;
+      lines.push(`${good}/${c.length} ${b.prompt} ${c.filter((x) => !x[1]).map((x) => x[0]).join(', ')}`);
+    }
+    console.log(`offline reader, ${set}: checks ${ok}/${all}, prompts fully right ${full}/${n}\n` + lines.join('\n'));
+    expect(all).toBeGreaterThan(0);
+  }
+});

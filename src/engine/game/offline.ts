@@ -147,6 +147,14 @@ const SKIP_AFTER = /^(who|that|which|will|can|always|also|often|sometimes|try|tr
 const THREAT_WORDS = /^(enemies|enemy|monsters?|baddies|villains?|foes?|threats?|danger|dangers|combat|fighting|violence|anyone|anything|nobody|baddy)$/;
 const HAZARD_WORDS = /^(hazards?|traps?|obstacles?)$/;
 
+/** A defend / protect / hold verb with a time span: the player holds out for that long ("guard the gate for 60 s"). */
+export function holdsForATime(text: string): boolean {
+  const t = ' ' + text.toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ') + ' ';
+  const hold = /\b(defend|defends|defending|protect|protects|protecting|guard the|guards the|guarding the|guard its|guards its|guard his|guards his|guard her|guards her|guard their|hold off|holds off|holding off|hold the|holds the|hold back|fend off|fends off|repel|repels|withstand|withstands|keep (the |your |its |his |her |their )?[a-z]+ safe|keeps (the |its |his |her |their )?[a-z]+ safe|stay alive|stays alive|hold out|holds out|outlast|outlasts)\b/;
+  const span = /\b(for|during|over|in|lasting)( the next| about| at least)? (\d+|a|an|one|two|three|four|five|six|ten|ninety|sixty|thirty)( and a half)? (seconds?|secs?|s|minutes?|mins?|min)\b|\b(until|till|til) (dawn|morning|sunrise|daybreak|help arrives|help comes|the (timer|clock|time) runs out|time runs out|the end|rescue)\b|\b\d+ (seconds?|secs?|minutes?|mins?)\b/;
+  return hold.test(t) && span.test(t);
+}
+
 /** Reads a prompt and returns a valid spec plus notes on what it recognised. */
 export function generateOffline(prompt: string): OfflineResult {
   const notes: string[] = [];
@@ -163,7 +171,11 @@ export function generateOffline(prompt: string): OfflineResult {
   bump('race', /\b(race|racing|racer|lap|laps|circuit|rally|drift|grand prix|time trial)\b/, 4);
   bump('race', /\b(drive|driving|car|cars|kart|karts|truck|track)\b/, 2);
   bump('platformer', /\b(platformer|platforming|platforms?|side[- ]?scroll\w*|2d|jump between|leap)\b/, 4);
-  bump('survival', /\b(survive|survival|surviving|last|hold out|outlast|stay alive|until dawn|until morning|waves?)\b/, 3);
+  // "last" only as a verb of time ("last 3 minutes", "last the night"), not "the last gem"
+  bump('survival', /\b(survive|survival|surviving|hold out|outlast|stay alive|until dawn|until morning|waves?|lasts? (for )?(\d+|a|an|one|two|three) (seconds?|secs?|minutes?|mins?|nights?|rounds?)|lasts? (until|till|the night)|last as long)\b/, 3);
+  // "defends a tower for 2 minutes", "protect the village until dawn", "hold off the horde for 90 seconds": holding
+  // something for a set time is surviving, not defeating everything (a wizard defending a tower got a defeat goal)
+  if (holdsForATime(text)) score.survival += 6;
   // "drones that shoot lasers" describes the enemy, not what you do: it does not make the game a shooter
   const actText = text.replace(/\b(that|who|which|they|it)\s+(shoot|shoots|fire|fires|throw|throws|spit|spits|zap|zaps)\b/g, ' ');
   if (/\b(arena|fight|fighting|battle|defeat|destroy|kill|zap|shoot|shooter|blast|beat up|smash|stomp|brawl|combat|boss)\b/.test(actText)) score.arena += 3;

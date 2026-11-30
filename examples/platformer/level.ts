@@ -25,7 +25,7 @@ export const ROWS = [
   // (a slime walking at you under a two-tile ceiling cannot be jumped or stomped). The flag stands on the last
   // block: it was up on the high platform behind a stone post that left a one-tile slot under that platform, a
   // trap the hero could climb into and not get out of
-  '  @     b                f   s        k     #############  k k  b  ###########   s      f     ^^^   b   f  k   ###########SS  f',
+  '  @     b                f   s        k     #############  k k  b  ###########   s      f    ^^^    b   f  k   ###########SS  f',
   '<==============>   <================>  <====#############=========###########=============================================SS====>',
   '################   ##################  ##################################################################################SS#####',
   '################   ##################  ########################################################################################',
@@ -131,7 +131,7 @@ function plan(w: BotWorld, s0: Sim, t0: number, delay: number, kind: 'none' | 'f
   return { dead: false, win: false, s, t };
 }
 
-const DELAYS = [0, 0.1, 0.2, 0.3, 0.45, 0.6];
+const DELAYS = [0, 0.05, 0.1, 0.15, 0.2, 0.3, 0.45, 0.6];
 const KINDS = ['full', 'hop'] as const;
 const WIN = 1e6;
 
@@ -169,7 +169,8 @@ export function botChoose(w: BotWorld, b0: BotBody, d: BotDrive, mem: { held: bo
   const vx = mem.px === undefined ? b0.vx : Math.abs(b0.x - mem.px) / dt < Math.abs(b0.vx) - 1 ? (b0.x - mem.px) / dt : b0.vx;
   mem.px = b0.x;
   const b: BotBody = { ...b0, vx };
-  if (b.x > mem.stuckX + 0.3) { mem.stuckX = b.x; mem.stuckT = 0; } else mem.stuckT += dt;
+  // stuck means not moving at all (backing off for a run-up is moving)
+  if (Math.abs(b.x - mem.stuckX) > 0.3) { mem.stuckX = b.x; mem.stuckT = 0; } else mem.stuckT += dt;
   if (b.grounded) {
     mem.held = false;
     if (mem.back > 0) { mem.back -= dt; d.x = -1; d.jump = false; d.held = false; return 'back'; }

@@ -11,10 +11,11 @@ await page.waitForFunction(() => window.__zron && window.__zron.ready, null, { t
 await page.evaluate(() => window.__zron.app.stop());
 const CASES = JSON.parse(process.env.CASES || '[["a third-person game where a fox collects glowing berries in a misty forest before nightfall, avoid wolves", ["make it night, more wolves"]], ["a fox collects 12 berries in a misty forest before sunset, avoid 3 wolves", ["make it sunny, with no mist"]], ["a fox collects 12 berries in a misty forest before sunset, avoid 3 wolves", ["make it night", "more wolves"]]]');
 const SEEDS = (process.env.SEEDS || '1,2,3,4,5,6,7,8').split(',').map(Number);
+for (const mode of (process.env.MODES || 'bot').split(','))
 for (const [prompt, refines] of CASES) {
   const base = await page.evaluate(([p, r]) => window.__zron.specOf(p, r), [prompt, refines]);
   const groups = base.entities.map((e) => `${e.count} ${e.name} (${e.kind} ${e.behaviour ?? ''} ${e.speed ?? ''})`).join(', ');
-  console.log(`\n== ${prompt} + ${JSON.stringify(refines)}\n   goal ${base.rules.goal} time ${base.rules.timeLimit} lives ${base.rules.lives} player ${base.player.controller} ${base.player.speed}; ${groups}`);
+  console.log(`\n== [${mode}] ${prompt} + ${JSON.stringify(refines)}\n   goal ${base.rules.goal} time ${base.rules.timeLimit} lives ${base.rules.lives} player ${base.player.controller} ${base.player.speed}; ${groups}`);
   let wins = 0;
   for (const seed of SEEDS) {
     const out = await page.evaluate(([spec, seed, bot]) => {
@@ -34,10 +35,10 @@ for (const [prompt, refines] of CASES) {
       }
       const s = z.status();
       return { phase: r.phase, t, lives: s.lives, got: `${s.collected}/${s.totalPick}`, minD, lines };
-    }, [base, seed, process.env.IDLE ? false : true]);
+    }, [base, seed, mode === 'bot']);
     if (out.phase === 'won') wins++;
     console.log(`  seed ${seed}: ${out.phase} at ${out.t.toFixed(0)} s, lives ${out.lives}, got ${out.got}, nearest wolf ever ${out.minD.toFixed(1)} m\n${out.lines.join('\n')}`);
   }
-  console.log(`  bot won ${wins} of ${SEEDS.length}`);
+  console.log(`  ${mode} won ${wins} of ${SEEDS.length}`);
 }
 await browser.close(); server.httpServer.close();

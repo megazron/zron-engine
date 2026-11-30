@@ -26,7 +26,12 @@ This is **v0.2**. It is young and solo-built, it is not a replacement for the la
 - **Entity-component-system**: schema-driven components, cached live queries, systems in phases, hierarchy, scenes as JSON, prefabs with overrides.
 - **Rendering** on [three.js](https://threejs.org) (WebGL2): PBR materials, image-based lighting from a procedural sky or an `.hdr`, soft shadows, AgX/ACES tonemapping, MSAA, GTAO ambient occlusion, bloom and a colour grade. An experimental WebGPU path draws scenes without the post chain.
 - **Physics** with [Rapier](https://rapier.rs) (WASM): rigid bodies, colliders, triggers, raycasts and a character controller (steps, slopes, moving platforms).
-- **Animation**: glTF skinned clips, 1D blend trees with phase sync, cross-fades, two-bone IK and a retarget helper. A built-in skinned robot character for prototypes.
+- **Animation**: glTF skinned clips, blend trees with phase sync, cross-fades, two-bone IK and a retarget helper. **Animation graphs**: layered state machines with transitions and exit times, edited in the Animator panel with live parameters. A built-in skinned robot character (idle, walk, run, jump, fall) for prototypes.
+- **Navigation and AI**: navmesh baking from the level's colliders (Recast and Detour), path queries, steering with local avoidance, moving obstacles, off-mesh jump links, and ready behaviours: patrol, wander, chase, flee, guard.
+- **Particles**: emitters with shapes, bursts, curves over life, forces, collisions, sub-emitters, trails and soft particles; presets for fire, smoke, sparks, rain, magic and explosions; one draw call per emitter.
+- **Terrain**: sculpt, smooth, flatten, paint up to eight layers, cut holes and plant instanced foliage, with a collider that matches the ground.
+- **Material editor**: node-graph materials compiled to GLSL that keep lights, shadows and fog, with a live preview and a starter library.
+- **Big scenes**: generated LODs (meshoptimizer), instancing, distance and optional occlusion culling. The stress sample draws 50 000 trees and rocks.
 - **Audio**: Web Audio buses with a limiter, HRTF spatial sources that follow entities, and a synth for effects without files.
 - **Input**: keyboard, mouse, gamepad and touch through action maps.
 - **Assets**: glTF/GLB, Draco, meshopt, KTX2/Basis, preloading with progress and priority streaming.
@@ -36,7 +41,7 @@ This is **v0.2**. It is young and solo-built, it is not a replacement for the la
 - **CLI**: `zron new`, `zron dev`, `zron build`, `zron gen`, on top of Vite.
 - **2D**: sprites and sprite sheets, frame animation, tilemaps with an editor tile palette, 2D physics (bodies held to the XY plane on the same solver), an orthographic follow camera, platformer and top-down movers, built-in pixel art drawn in code.
 - **Game shell**: title menu, how to play, pause, end screen and local high scores, so a prototype feels like a game.
-- **Text to Game**: describe a game ("a fox collects glowing berries in a misty forest before nightfall, avoid wolves") and get a playable project you can then edit. A declarative [game spec](https://megazron.github.io/zron-engine/docs/text-to-game.html) is filled in by a rule-based reader of your words that runs in your browser (free, no account, no key; it asks a few questions when something essential is unclear), validated against a closed schema, and built from a template library of genres, controls, primitive-built looks and safe behaviours. It never runs generated code, and it does not invent new kinds of games.
+- **Text to Game**: describe a game ("a fox collects glowing berries in a misty forest before nightfall, avoid wolves") and get a playable project you can then edit. A declarative [game spec](https://megazron.github.io/zron-engine/docs/text-to-game.html) is filled in by a rule-based reader of your words that runs in your browser (free, no account, no key; it asks a few questions when something essential is unclear), validated against a closed schema, and built from a template library of genres, controls, primitive-built looks and safe behaviours. It never runs generated code, and it does not invent new kinds of games. Optionally a small open model (Qwen2.5 Instruct, Apache-2.0) can read the prompt instead, on your own GPU through WebGPU after a one-time download; its reading is checked against the prompt's words, and the [measured accuracy](docs/performance.md#text-to-game-accuracy-on-device-model) says why the offline reader stays the default.
 
 ## Example games
 

@@ -144,20 +144,29 @@ export function botSteer(world: World, g: GameState, pos: THREE.Vector3, dt: num
   const dir = new THREE.Vector3();
   if (target) dir.set(target.x - pos.x, 0, target.z - pos.z);
   else dir.set(-pos.x, 0, -pos.z); // drift back to the middle
-  // the pull to the target is one unit whatever its distance (a far target used to drown out every wolf)
-  if (dir.lengthSq() > 1e-6) dir.normalize();
-  let nearest = Infinity;
-  for (const t of g.threats) {
-    const d = new THREE.Vector3(pos.x - t.x, 0, pos.z - t.z);
-    const l = d.length();
-    nearest = Math.min(nearest, l);
-    if (g.layout !== 'side' && l < 7 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 0.45 : 1.2) * (7 - l));
-    else if (l < 5 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 1.2 : 3) * (5 - l));
-  }
   for (const h of g.hazards) {
     const d = new THREE.Vector3(pos.x - h.x, 0, pos.z - h.z);
     const l = d.length();
     if (g.layout !== 'side' && l < 2.6 && l > 0.01) dir.addScaledVector(d.normalize(), 2.6 - l);
+  }
+  let nearest = Infinity;
+  if (g.layout === 'side') {
+    for (const t of g.threats) {
+      const d = new THREE.Vector3(pos.x - t.x, 0, pos.z - t.z);
+      const l = d.length();
+      nearest = Math.min(nearest, l);
+      if (l < 5 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 1.2 : 3) * (5 - l));
+    }
+  } else {
+    // open ground: the pull to the target is one unit whatever its distance (a far target used to drown out
+    // every wolf), and hunters push from 7 m
+    if (dir.lengthSq() > 1e-6) dir.normalize();
+    for (const t of g.threats) {
+      const d = new THREE.Vector3(pos.x - t.x, 0, pos.z - t.z);
+      const l = d.length();
+      nearest = Math.min(nearest, l);
+      if (l < 7 && l > 0.01) dir.addScaledVector(d.normalize(), (target ? 0.45 : 1.2) * (7 - l));
+    }
   }
   if (g.layout === 'side') { dir.z = 0; dir.x = Math.sign(dir.x || 1); }
   if (dir.lengthSq() < 0.01) dir.set(1, 0, 0);

@@ -158,8 +158,9 @@ await check('editor-tools', 'editor/index.html', async (page) => {
     const gen = [...document.querySelectorAll('#zron-lod-tool .btn')].find((b) => b.textContent === 'Generate LODs');
     if (!gen) throw new Error('LOD panel has no Generate LODs button');
     gen.click();
-    await new Promise((r) => setTimeout(r, 1200));
-    const li = app.lod.info(ball);
+    // the simplifier loads its WASM on first use: give a slow runner up to 8 s
+    let li = null;
+    for (let i = 0; i < 40 && !(li && li.levels >= 3); i++) { await new Promise((r) => setTimeout(r, 200)); li = app.lod.info(ball); }
     if (!li || li.levels < 3 || !(li.triangles[1] < li.triangles[0])) throw new Error('LODs not generated: ' + JSON.stringify(li));
     return { h0, h1, errs, lod: li.triangles.join('/') };
   });

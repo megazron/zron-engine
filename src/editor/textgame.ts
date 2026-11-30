@@ -35,7 +35,7 @@ export class TextToGamePanel {
   private useModel = false;
   private modelId = LM.MODELS[0].id;
   /** The last model read (for tests and the timing note). */
-  lastRead: { ms: number; promptTokens: number; outputTokens: number; tokPerS: number; summary: string; plain: string } | null = null;
+  lastRead: { ms: number; promptTokens: number; outputTokens: number; tokPerS: number; summary: string; plain: string; raw: unknown; fixes: string[] } | null = null;
   open = false;
 
   constructor(private ed: Editor, private onBuilt: () => void) {
@@ -191,7 +191,7 @@ export class TextToGamePanel {
     const g = specFromIntent(text, r.intent!);
     const p = this.load(g.spec);
     const t = r.timing;
-    this.lastRead = { ms: t.ms, promptTokens: t.promptTokens, outputTokens: t.outputTokens, tokPerS: t.tokPerS, summary: r.intent!.summary, plain: g.plain };
+    this.lastRead = { ms: t.ms, promptTokens: t.promptTokens, outputTokens: t.outputTokens, tokPerS: t.tokPerS, summary: r.intent!.summary, plain: g.plain, raw: r.intent, fixes: g.notes.filter((n) => n.startsWith('checked against the words: ')).map((n) => n.slice(27)) };
     this.say(`Built "${p.name}": the model read it in ${(t.ms / 1000).toFixed(1)} s, ${p.scene.entities.length} entities. Press Play.`, 'ok');
     this.setNotes('What the model understood', [
       r.intent!.summary,

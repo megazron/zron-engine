@@ -40,6 +40,7 @@ type Kind = EntitySpec['kind'];
 /** Word -> look. Plurals are handled by `stem`. */
 const CREATURES: Record<string, string> = {
   robot: 'robot', android: 'robot', mech: 'robot', fox: 'fox', vixen: 'fox', wolf: 'wolf', wolve: 'wolf', hound: 'wolf', coyote: 'wolf', cat: 'cat', kitten: 'cat', kitty: 'cat', tiger: 'cat', lion: 'cat',
+  unicorn: 'deer', horse: 'deer', pony: 'deer', ponie: 'deer', goat: 'deer',
   dog: 'dog', puppy: 'dog', pup: 'dog', rabbit: 'rabbit', bunny: 'rabbit', bunnie: 'rabbit', hare: 'rabbit', deer: 'deer', stag: 'deer', elk: 'deer', bear: 'bear', boar: 'boar', pig: 'boar', hog: 'boar',
   mouse: 'mouse', mice: 'mouse', rat: 'mouse', hamster: 'mouse', squirrel: 'mouse', knight: 'knight', guard: 'knight', soldier: 'knight', warrior: 'knight', paladin: 'knight', wizard: 'wizard', mage: 'wizard', witch: 'wizard', sorcerer: 'wizard',
   explorer: 'explorer', adventurer: 'explorer', hero: 'explorer', heroine: 'explorer', kid: 'explorer', girl: 'explorer', boy: 'explorer', villager: 'explorer', farmer: 'explorer', person: 'explorer', people: 'explorer', ranger: 'explorer', scientist: 'explorer', astronaut: 'explorer', pirate: 'explorer', ninja: 'explorer', thief: 'explorer', man: 'explorer', woman: 'explorer', child: 'explorer', children: 'explorer',
@@ -79,6 +80,22 @@ function stem(w: string): string[] {
 function lookup(dict: Record<string, string>, w: string): string | undefined {
   for (const s of stem(w)) if (dict[s]) return dict[s];
   return undefined;
+}
+
+/** Every look the prompt's own words name ("girls" -> explorer, "acorns" -> berry), for checking a model's reading. */
+export function looksNamed(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const w of text.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(Boolean)) {
+    for (const d of [CREATURES, VEHICLES, PICKUPS, PROPS, HAZARDS, GOALS]) { const l = lookup(d, w); if (l) out.add(l); }
+  }
+  return out;
+}
+
+/** The prompt's words with simple plurals taken off ("wolves" gives wolve, wolf), for "did the prompt say this?". */
+export function wordStems(text: string): Set<string> {
+  const out = new Set<string>();
+  for (const w of text.toLowerCase().replace(/[^a-z0-9\s-]/g, ' ').split(/\s+/).filter(Boolean)) for (const s of stem(w)) out.add(s);
+  return out;
 }
 
 /** A small string hash, so the seed (and so the layout) follows the prompt. */
@@ -192,7 +209,8 @@ export function generateOffline(prompt: string): OfflineResult {
     for (let j = start; j < Math.min(words.length, start + 4); j++) {
       const x = words[j];
       if (x === ',' || (/^(and|but|then|while|so|because|to|is|are|with)$/.test(x) && j > start)) break;
-      if (THREAT_WORDS.test(x)) { noThreats = true; break; }
+      // "no other enemies" keeps the ones already named
+      if (THREAT_WORDS.test(x)) { if (!words.slice(start, j).some((y) => /^(other|extra|further|additional|new)$/.test(y))) noThreats = true; break; }
       if (HAZARD_WORDS.test(x)) { noHazards = true; break; }
       if (lookup(CREATURES, x) || lookup(PICKUPS, x) || lookup(PROPS, x) || HAZARDS[x] || lookup(HAZARDS, x) || lookup(VEHICLES, x)) { negated.add(j); break; }
     }
@@ -235,6 +253,8 @@ export function generateOffline(prompt: string): OfflineResult {
     const two = w + '-' + next;
     const veh = lookup(VEHICLES, w), cre = lookup(CREATURES, w), pk = lookup(PICKUPS, w), pr = lookup(PROPS, w), hz = HAZARDS[w] ?? lookup(HAZARDS, w), gl = GOALS[two] ?? lookup(GOALS, w), pw = POWER[two] ?? POWER[w] ?? (lookup(POWER as any, w) as any);
     if (!veh && !cre && !pk && !pr && !hz && !gl && !pw) continue;
+    // "a treasure chest", "the gold door": the first word only describes the goal that follows
+    if (pk && !cre && !veh && !/s$/.test(w) && lookup(GOALS, next)) continue;
     if (negated.has(i)) { note(`${w}: left out (you said no ${w})`); continue; }
     let role = roleAt(i);
     // adjectives right before a creature decide friend or foe ("a friendly dragon", "hungry wolves")
@@ -256,7 +276,7 @@ export function generateOffline(prompt: string): OfflineResult {
         const youNext = /^(you|player|your|us|me|intruders|anyone|everyone|thieves|visitors)$/.test(obj) || (obj === 'the' && words[j + 2] === 'player');
         const couldBePlayer = role === null && !(/s$/.test(w) && !/ss$/.test(w)) && playerLook === null;
         if (role === 'enemy' || youNext || ab === 'guard' || !couldBePlayer) { role = 'enemy'; after = ab; }
-        if (ab === 'guard') for (let k = j + 1; k < Math.min(words.length, j + 4); k++) if (lookup(PICKUPS, words[k]) || lookup(GOALS, words[k]) || lookup(PROPS, words[k])) { nearWord = k; break; }
+        if (ab === 'guard') for (let k = j + 1; k < Math.min(words.length, j + 4); k++) if (lookup(PICKUPS, words[k]) || lookup(GOALS, words[k]) || lookup(PROPS, words[k])) { nearWord = lookup(PICKUPS, words[k]) && lookup(GOALS, words[k + 1] ?? '') ? k + 1 : k; break; }
       } else if (AFTER_NPC.test(v) && role === null && playerLook !== null) role = 'npc';
     }
     const plural = /s$/.test(w) && !/ss$/.test(w);

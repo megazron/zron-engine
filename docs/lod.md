@@ -54,7 +54,14 @@ The F3 overlay gains lines for LOD groups (how many at each level, how many hidd
 
 ## Budgets
 
-Measured on the owner's laptop GPU (NVIDIA RTX A500 Laptop, Windows Chrome, 1280 x 720 canvas) with the Fifty Thousand sample flying its loop: see the release notes and [performance](performance.html) for the latest numbers; the headless tests only prove it works, not how fast.
+Measured on 2026-11-30 on my laptop GPU (NVIDIA RTX A500 Laptop, 4 GB, Windows Chrome 158, 1280 x 720 canvas, a 60 Hz display with vsync, so 60 fps is the ceiling) with the Fifty Thousand sample flying its loop (`window.__zron.bench()`, 600 frames each, occlusion culling off):
+
+| Run | Avg frame | p95 | Worst | Draw calls | Triangles drawn | Visible cells | Instances in fields |
+|---|---|---|---|---|---|---|---|
+| 1 (just after start) | 16.8 ms (59.6 fps) | 19.3 ms | 64.9 ms | 413 | 1.38 M | 124 of 1461 | 50 600 |
+| 2 (30 s later) | 16.7 ms (60.0 fps) | 17.3 ms | 22.3 ms | 514 | 1.26 M | 206 of 1461 | 50 600 |
+
+So 50 000 trees and rocks hold the display's 60 fps on this GPU, with one 65 ms hitch in the first 600 frames (shader and impostor warm-up). The headless tests only prove it works, not how fast; a weaker GPU will be slower, and the per-level counts drop most instances to the impostor level at a distance.
 
 ## Limits (honest list)
 

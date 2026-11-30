@@ -24,7 +24,9 @@ void main() {
   vec3 vv = (modelViewMatrix * vec4(iVel, 0.0)).xyz;
   float l = length(vv.xy);
   vec2 dir = l > 1e-4 ? vv.xy / l : vec2(0.0, 1.0);
-  vec2 side = vec2(-dir.y, dir.x);
+  // (side, dir) must keep the quad's winding: side = dir turned clockwise. The old (-dir.y, dir.x) mirrored
+  // the quad, so every velocity-aligned particle (sparks, rain) faced away and FrontSide culled it.
+  vec2 side = vec2(dir.y, -dir.x);
   mvPosition.xy += side * q.x * s + dir * q.y * (s + length(iVel) * uStretch);
 #elif defined(ALIGN_HORIZONTAL)
   float c = cos(iMisc.y), sn = sin(iMisc.y);

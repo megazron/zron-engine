@@ -63,7 +63,31 @@ await check('sample-particles', 'samples/particles/index.html', async (page) => 
   await page.waitForTimeout(800);
   const progs = await page.evaluate(() => window.__zron.report.programsAfter);
   const bytes = await notBlank(page);
-  return `${st.particles} particles in ${st.emitters} emitters, ${progs} programs prewarmed, shot ${bytes} B`;
+  // velocity-aligned particles (sparks, rain) must reach the screen: the spark fountain's pixels with its
+  // mesh shown minus the same frame region with it hidden (they were culled as back faces for a whole release)
+  await page.evaluate(() => window.__zron.focus(1));
+  await page.waitForTimeout(5000);
+  const lit = await page.evaluate(async () => {
+    const z = window.__zron, app = z.app, cam = app.renderer.camera;
+    const mesh = app.particles.live.get(z.emitters[1]).root.rend.mesh;
+    const c = app.renderer.three.domElement;
+    const box = (() => { const v = new (cam.position.constructor)(-8, 2, 0).project(cam); return [((v.x + 1) / 2) * c.width, ((1 - v.y) / 2) * c.height]; })();
+    const grab = () => new Promise((res) => requestAnimationFrame(() => {
+      app.renderer.three.render(app.renderer.scene, cam);
+      const g = document.createElement('canvas'); g.width = 240; g.height = 240;
+      const x = g.getContext('2d'); x.drawImage(c, box[0] - 120, box[1] - 120, 240, 240, 0, 0, 240, 240);
+      res(x.getImageData(0, 0, 240, 240).data);
+    }));
+    app.timeScale = 0;
+    mesh.visible = true; const a = await grab();
+    mesh.visible = false; const b = await grab();
+    mesh.visible = true; app.timeScale = 1;
+    let n = 0;
+    for (let i = 0; i < a.length; i += 4) if (a[i] + a[i + 1] + a[i + 2] - (b[i] + b[i + 1] + b[i + 2]) > 60) n++;
+    return { n, count: app.particles.sim(z.emitters[1]).count };
+  });
+  if (lit.n < 20) throw new Error(`spark fountain draws nothing (${lit.n} lit pixels for ${lit.count} sparks)`);
+  return `${st.particles} particles in ${st.emitters} emitters, ${progs} programs prewarmed, sparks light ${lit.n} px, shot ${bytes} B`;
 });
 
 await check('sample-character', 'samples/character/index.html', async (page) => {

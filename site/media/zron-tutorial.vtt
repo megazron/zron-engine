@@ -1,0 +1,357 @@
+WEBVTT
+
+1
+00:00:03.299 --> 00:00:06.309
+In the next few minutes I am going to
+
+2
+00:00:06.309 --> 00:00:09.319
+make a small game from nothing, with Zron Engine.
+
+3
+00:00:09.319 --> 00:00:12.329
+A fox, some berries, a few wolves, and a
+
+4
+00:00:12.329 --> 00:00:12.998
+sunset clock.
+
+5
+00:00:15.398 --> 00:00:18.462
+There is nothing to install. The editor runs in
+
+6
+00:00:18.462 --> 00:00:21.526
+a browser tab. This is it, opened on the
+
+7
+00:00:21.526 --> 00:00:22.888
+Text to Game panel.
+
+8
+00:00:23.588 --> 00:00:26.997
+I describe the game in one sentence. A fox
+
+9
+00:00:26.997 --> 00:00:30.406
+collects twelve berries in a misty forest before sunset,
+
+10
+00:00:30.406 --> 00:00:31.922
+and avoids three wolves.
+
+11
+00:00:32.621 --> 00:00:36.573
+Make. The offline reader works on this computer. No
+
+12
+00:00:36.573 --> 00:00:38.769
+server, no account, no key.
+
+13
+00:00:39.469 --> 00:00:43.132
+When something is unclear, it asks instead of guessing.
+
+14
+00:00:43.132 --> 00:00:45.573
+One click answers it. Then build.
+
+15
+00:00:46.473 --> 00:00:50.022
+And that is a whole level. Ground, trees, mist,
+
+16
+00:00:50.022 --> 00:00:53.570
+the berries, the wolves, the rules, a title card
+
+17
+00:00:53.570 --> 00:00:54.359
+and music.
+
+18
+00:00:56.759 --> 00:00:59.810
+Now I refine it with words. Make it night.
+
+19
+00:00:59.810 --> 00:01:02.861
+It changes only what I asked for, and tells
+
+20
+00:01:02.861 --> 00:01:04.217
+me what it changed.
+
+21
+00:01:05.218 --> 00:01:08.907
+More wolves. Hmm, maybe not. Undo takes it straight
+
+22
+00:01:08.907 --> 00:01:09.317
+back.
+
+23
+00:01:15.418 --> 00:01:18.203
+Everything it made is ordinary scene data. I close
+
+24
+00:01:18.203 --> 00:01:20.988
+the panel and look round the level with the
+
+25
+00:01:20.988 --> 00:01:21.298
+mouse.
+
+26
+00:01:21.998 --> 00:01:24.992
+Here is a wolf in the hierarchy. The inspector
+
+27
+00:01:24.992 --> 00:01:27.653
+shows its script settings. I make it slow.
+
+28
+00:01:28.353 --> 00:01:31.210
+The game rules are an entity too. I give
+
+29
+00:01:31.210 --> 00:01:34.067
+the player a longer time limit, one hundred and
+
+30
+00:01:34.067 --> 00:01:34.702
+fifty seconds.
+
+31
+00:01:35.402 --> 00:01:38.957
+And one more berry: select one, Control D, and
+
+32
+00:01:38.957 --> 00:01:40.142
+there are two.
+
+33
+00:01:42.542 --> 00:01:45.376
+Now I press Play. It runs right here, in
+
+34
+00:01:45.376 --> 00:01:48.210
+the same tab. For this video the built-in test
+
+35
+00:01:48.210 --> 00:01:51.044
+bot plays, so you can see the whole level
+
+36
+00:01:51.044 --> 00:01:51.674
+get finished.
+
+37
+00:01:53.174 --> 00:01:56.033
+The bot heads for the nearest berry, steers round
+
+38
+00:01:56.033 --> 00:01:58.575
+the trees, and keeps away from the wolves.
+
+39
+00:02:24.374 --> 00:02:27.076
+When I stop, the scene goes back exactly to
+
+40
+00:02:27.076 --> 00:02:29.177
+how it was before I pressed play.
+
+41
+00:02:31.578 --> 00:02:34.612
+The last step is Build. It packs the player,
+
+42
+00:02:34.612 --> 00:02:37.646
+the scene and the assets into one zip of
+
+43
+00:02:37.646 --> 00:02:40.680
+static files. Put it on any web host and
+
+44
+00:02:40.680 --> 00:02:41.692
+people can play.
+
+45
+00:02:44.177 --> 00:02:46.309
+Before I finish, a quick tour of what else
+
+46
+00:02:46.309 --> 00:02:48.441
+is in the box, so you know what you
+
+47
+00:02:48.441 --> 00:02:49.151
+can build on.
+
+48
+00:02:50.177 --> 00:02:53.155
+The engine comes with six example games. Each one
+
+49
+00:02:53.155 --> 00:02:56.132
+is a single file you can read in one
+
+50
+00:02:56.132 --> 00:02:56.463
+sitting.
+
+51
+00:02:57.677 --> 00:03:00.742
+Courtyard Lights is a third-person level: a robot, physics
+
+52
+00:03:00.742 --> 00:03:03.806
+props, sound that comes from where things are, and
+
+53
+00:03:03.806 --> 00:03:04.828
+a gate puzzle.
+
+54
+00:03:06.677 --> 00:03:10.468
+Pixel Run is two D. A tile map, animated
+
+55
+00:03:10.468 --> 00:03:13.837
+sprites, crates, checkpoints, and enemies you can stomp.
+
+56
+00:03:15.677 --> 00:03:19.584
+Bug Swarm is a top-down arena. Waves of bugs,
+
+57
+00:03:19.584 --> 00:03:20.886
+aiming, and power-ups.
+
+58
+00:03:22.677 --> 00:03:25.511
+Topple is a physics puzzle. Stacked blocks, and you
+
+59
+00:03:25.511 --> 00:03:27.716
+fling a ball to knock them down.
+
+60
+00:03:29.677 --> 00:03:32.265
+Neon Laps is a kart race at night, three
+
+61
+00:03:32.265 --> 00:03:33.990
+laps through every gate, in order.
+
+62
+00:03:36.677 --> 00:03:39.763
+And Fox and the Berries was made with Text
+
+63
+00:03:39.763 --> 00:03:42.505
+to Game, from one sentence and three refinements.
+
+64
+00:03:44.677 --> 00:03:48.993
+Characters run on animation graphs. The built-in robot idles,
+
+65
+00:03:48.993 --> 00:03:53.310
+walks, runs, jumps and falls, and blends between them.
+
+66
+00:03:54.677 --> 00:03:57.763
+In the animator, each state is a box and
+
+67
+00:03:57.763 --> 00:04:00.849
+each arrow is a transition. I change a parameter,
+
+68
+00:04:00.849 --> 00:04:02.563
+and the live state follows.
+
+69
+00:04:04.177 --> 00:04:08.055
+Particles cover fire, smoke, sparks, rain, magic and explosions,
+
+70
+00:04:08.055 --> 00:04:11.071
+and each emitter is one draw call.
+
+71
+00:04:12.677 --> 00:04:16.290
+Navigation bakes a walkable mesh from the level. Agents
+
+72
+00:04:16.290 --> 00:04:19.902
+find paths, steer round each other, patrol and chase.
+
+73
+00:04:21.677 --> 00:04:24.549
+Terrain is sculpted and painted with a brush, with
+
+74
+00:04:24.549 --> 00:04:27.421
+plants drawn by instancing and a collider that matches
+
+75
+00:04:27.421 --> 00:04:28.059
+the ground.
+
+76
+00:04:30.177 --> 00:04:33.155
+Materials can be node graphs. Connect a few nodes
+
+77
+00:04:33.155 --> 00:04:35.471
+and the preview updates as you go.
+
+78
+00:04:37.177 --> 00:04:40.668
+For big scenes there are generated levels of detail,
+
+79
+00:04:40.668 --> 00:04:44.159
+instancing and culling. This one draws fifty thousand trees
+
+80
+00:04:44.159 --> 00:04:44.935
+and rocks.
+
+81
+00:04:46.677 --> 00:04:49.747
+One more option. Instead of the offline reader, Text
+
+82
+00:04:49.747 --> 00:04:52.816
+to Game can use a small language model that
+
+83
+00:04:52.816 --> 00:04:55.886
+runs on your own graphics card, in the browser.
+
+84
+00:04:57.177 --> 00:05:00.430
+It downloads once, the panel shows the size first,
+
+85
+00:05:00.430 --> 00:05:03.682
+and after that it works offline. What you type
+
+86
+00:05:03.682 --> 00:05:05.127
+never leaves the browser.
+
+87
+00:05:12.278 --> 00:05:16.713
+That is the loop. Describe, refine, edit by hand,
+
+88
+00:05:16.713 --> 00:05:21.148
+play, build. Zron Engine is free, and open source.
+
+89
+00:05:21.148 --> 00:05:22.626
+Go make something.

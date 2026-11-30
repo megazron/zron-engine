@@ -222,10 +222,12 @@ export function generateOffline(prompt: string): OfflineResult {
     for (let j = i - 1; j >= Math.max(0, i - 5); j--) {
       const w = words[j];
       if (w === ',') break;
-      if (ROLE_PLAYER.test(w) && (j === i - 1 || j === i - 2) ) return 'player';
+      // "play as a fox", "where you"; but "where two dragons" counts dragons, it does not name the player
+      if (ROLE_PLAYER.test(w) && (j === i - 1 || (j === i - 2 && /^(a|an|the|your|my|our)$/.test(words[i - 1])))) return 'player';
       if (ROLE_ENEMY.test(w)) return 'enemy';
       if (ROLE_PICKUP.test(w)) return 'pickup';
-      if (ROLE_NPC.test(w)) return 'npc';
+      // "with a wizard" is company; "a cave with spikes and bats" just lists what is there
+      if (ROLE_NPC.test(w) && (w !== 'with' || j >= i - 2)) return 'npc';
       if (ROLE_GOAL.test(w) && (j >= i - 3)) return 'goal';
       if (/^(and|or|then|while|but|before|after|in|on|through|across)$/.test(w) && j < i - 1) break;
     }
@@ -310,7 +312,7 @@ export function generateOffline(prompt: string): OfflineResult {
   pickFirst<GameSpec['world']['biome']>([
     [/\b(space|outer space|moon|lunar|mars|planet|asteroids?|orbit|galaxy|starship|space station)\b/, 'space'],
     [/\b(volcano|volcanic|lava|magma|inferno|hell)\b/, 'volcano'],
-    [/\b(dungeon|castle|crypt|tomb|catacombs?|prison|keep|temple)\b/, 'dungeon'],
+    [/\b(dungeon|castle|crypt|tomb|catacombs?|prison|temple)\b|\b(the|a|castle) keep\b/, 'dungeon'],
     [/\b(cave|cavern|caves|mine|mines|underground|grotto)\b/, 'cave'],
     [/\b(lab|laboratory|factory|facility|warehouse|office|bunker|spaceport|reactor)\b/, 'lab'],
     [/\b(city|town|street|streets|downtown|cyber\w*|neon city|rooftops?|village)\b/, 'city'],

@@ -403,7 +403,7 @@ export function registerActors() {
         S.hud = new GameHud(r.canvas.parentElement ?? document.body, P.accent);
         S.hud.setTop(P.title, ctx.state.objective);
         S.hud.hint(P.attack ? 'F or E to zap' : '');
-        if (!auto && !P.hostUi) S.hud.showCard('Made with Zron Engine', P.title, [P.subtitle, P.objective].filter(Boolean), 'Click to play', P.controls, () => {
+        if (!auto && !P.hostUi) S.hud.showCard('Made with Zron Engine', P.title, [P.subtitle, ctx.state.objective ?? P.objective].filter(Boolean), 'Click to play', P.controls, () => {
           startPlay(ctx);
           const canvas = r.canvas;
           if (/Mouse look|mouse/.test(P.controls)) (canvas.requestPointerLock?.() as any)?.catch?.(() => {});

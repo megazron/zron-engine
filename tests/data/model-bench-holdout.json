@@ -1,0 +1,259 @@
+{
+ "about": "Held-out prompts for the on-device model (docs/performance.md): never used to tune the reader or the grounding check. The first six were measured on 2026-11-30 (finisher 3); the twenty marked 'set: after7' were written on 2026-11-30 before the time-limited defend/survive fix was tested on anything, and were then run once. Same check format as model-bench.json.",
+ "prompts": [
+  {
+   "prompt": "a robot explores a space station collecting 6 batteries, avoid drones",
+   "player": "robot",
+   "biome": "space",
+   "goal": "collect",
+   "has": [
+    "pickup:battery",
+    "enemy:drone"
+   ],
+   "set": "holdout6"
+  },
+  {
+   "prompt": "a wizard defends a tower from goblins for 2 minutes",
+   "player": "wizard",
+   "goal": "survive",
+   "has": [
+    "enemy:goblin"
+   ],
+   "timeLimit": 120,
+   "set": "holdout6"
+  },
+  {
+   "prompt": "race a car through a desert canyon, 2 laps",
+   "player": "car",
+   "ctl": "vehicle",
+   "biome": "desert",
+   "goal": "race",
+   "set": "holdout6"
+  },
+  {
+   "prompt": "a bee collects 15 flowers in a meadow while avoiding birds",
+   "player": "bee",
+   "goal": "collect",
+   "has": [
+    "pickup:flower",
+    "enemy:bird"
+   ],
+   "timeLimit": 0,
+   "set": "holdout6"
+  },
+  {
+   "prompt": "a boy escapes a haunted house without being caught by ghosts",
+   "player": "explorer",
+   "has": [
+    "enemy:ghost"
+   ],
+   "set": "holdout6"
+  },
+  {
+   "prompt": "a top-down game where a knight defeats 6 skeletons in a dungeon",
+   "player": "knight",
+   "ctl": "top-down",
+   "biome": "dungeon",
+   "has": [
+    "enemy:skeleton"
+   ],
+   "not": [
+    "pickup:crystal"
+   ],
+   "set": "holdout6"
+  },
+  {
+   "prompt": "a knight protects the village gate from skeletons for 90 seconds",
+   "player": "knight",
+   "goal": "survive",
+   "timeLimit": 90,
+   "has": [
+    "enemy:skeleton"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "hold off the zombie horde until help arrives in 3 minutes",
+   "goal": "survive",
+   "timeLimit": 180,
+   "has": [
+    "enemy:zombie"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a robot guards the lab from spiders for one minute",
+   "player": "robot",
+   "biome": "lab",
+   "goal": "survive",
+   "timeLimit": 60,
+   "has": [
+    "enemy:spider"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "stay alive in a snowy forest for 2 minutes while wolves hunt you",
+   "goal": "survive",
+   "timeLimit": 120,
+   "has": [
+    "enemy:wolf"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a cat defends its garden from crows for 60 seconds",
+   "player": "cat",
+   "goal": "survive",
+   "timeLimit": 60,
+   "has": [
+    "enemy:bird"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "keep the campfire safe from goblins for 2 minutes",
+   "goal": "survive",
+   "timeLimit": 120,
+   "has": [
+    "enemy:goblin"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a bear catches 10 fish in a meadow",
+   "player": "bear",
+   "biome": "meadow",
+   "goal": "collect",
+   "has": [
+    "pickup:shell"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a spaceship races through space, 3 laps",
+   "player": "spaceship",
+   "ctl": "vehicle",
+   "biome": "space",
+   "goal": "race",
+   "set": "after7"
+  },
+  {
+   "prompt": "a mouse sneaks through a kitchen to steal cheese without waking the cat",
+   "player": "mouse",
+   "has": [
+    "enemy:cat"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "find the golden key in a dark cave and reach the exit door, avoid bats",
+   "biome": "cave",
+   "has": [
+    "pickup:key",
+    "goal:door",
+    "enemy:bat"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a top-down game where a wizard collects 8 crystals in a swamp",
+   "player": "wizard",
+   "ctl": "top-down",
+   "biome": "swamp",
+   "goal": "collect",
+   "has": [
+    "pickup:crystal"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "first-person: an explorer collects 5 relics in a desert temple, avoid scorpions",
+   "player": "explorer",
+   "ctl": "first-person",
+   "biome": "desert",
+   "goal": "collect",
+   "has": [
+    "pickup:crystal",
+    "enemy:spider"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a dog fetches 6 bones in a park while avoiding bees, no timer",
+   "player": "dog",
+   "goal": "collect",
+   "timeLimit": 0,
+   "has": [
+    "enemy:bee"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a penguin escapes from a volcano before the lava rises, 90 seconds",
+   "player": "penguin",
+   "biome": "volcano",
+   "timeLimit": 90,
+   "set": "after7"
+  },
+  {
+   "prompt": "defeat 5 goblins in an arena with a sword",
+   "goal": "defeat",
+   "has": [
+    "enemy:goblin"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a calm game where a rabbit picks 20 carrots in a meadow, no enemies",
+   "player": "rabbit",
+   "biome": "meadow",
+   "goal": "collect",
+   "has": [
+    "pickup:apple"
+   ],
+   "notKind": [
+    "enemy"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "a side-scrolling platformer where a fox collects 15 coins and avoids spikes",
+   "player": "fox",
+   "ctl": "side-scroller",
+   "goal": "collect",
+   "has": [
+    "pickup:coin",
+    "hazard:spikes"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "drive a truck around a city, 2 laps",
+   "player": "truck",
+   "ctl": "vehicle",
+   "biome": "city",
+   "goal": "race",
+   "set": "after7"
+  },
+  {
+   "prompt": "a ghost haunts a graveyard collecting 10 souls at night",
+   "player": "ghost",
+   "goal": "collect",
+   "has": [
+    "pickup:orb"
+   ],
+   "set": "after7"
+  },
+  {
+   "prompt": "an astronaut survives on an alien planet for 3 minutes while aliens chase her",
+   "player": "explorer",
+   "goal": "survive",
+   "timeLimit": 180,
+   "has": [
+    "enemy:alien"
+   ],
+   "set": "after7"
+  }
+ ]
+}

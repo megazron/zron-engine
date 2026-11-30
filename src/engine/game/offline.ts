@@ -255,6 +255,8 @@ export function generateOffline(prompt: string): OfflineResult {
     const two = w + '-' + next;
     const veh = lookup(VEHICLES, w), cre = lookup(CREATURES, w), pk = lookup(PICKUPS, w), pr = lookup(PROPS, w), hz = HAZARDS[w] ?? lookup(HAZARDS, w), gl = GOALS[two] ?? lookup(GOALS, w), pw = POWER[two] ?? POWER[w] ?? (lookup(POWER as any, w) as any);
     if (!veh && !cre && !pk && !pr && !hz && !gl && !pw) continue;
+    // "dragons guard the chest": here guard is what they do, not a knight
+    if (/^guards?$/.test(w) && (lookup(CREATURES, words[i - 1] ?? '') || /^(who|that|which|to|will|they)$/.test(words[i - 1] ?? ''))) continue;
     // "a treasure chest", "the gold door": the first word only describes the goal that follows
     if (pk && !cre && !veh && !/s$/.test(w) && lookup(GOALS, next)) continue;
     if (negated.has(i)) { note(`${w}: left out (you said no ${w})`); continue; }

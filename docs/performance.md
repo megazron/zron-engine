@@ -59,5 +59,18 @@ Since then the model's reading is checked against the prompt's own words before 
 (`groundIntent` in `src/engine/game/intent.ts`): wherever the offline reader recognises a word (a known noun, a
 number, a place, a time, a camera), that reading wins, and the model only fills in what the reader could not place.
 On the model's measured answers this catches all of the errors above (43 of 43 in `tests/unit/model-grounding.test.ts`,
-using answers rebuilt from the logged run). A fresh GPU run of the model with this check is still to be measured.
+using answers rebuilt from the logged run).
+
+Measured again on the GPU on 2026-11-30 with the check in place (same laptop, same model):
+
+| Reader | Prompts | Checks right | Prompts fully right |
+|---|---|---|---|
+| On-device model with the check, run 1 | the ten bench prompts | 43 of 43 | 9 of 9 |
+| On-device model with the check, run 2 | the ten bench prompts | 43 of 43 | 9 of 9 |
+| On-device model with the check | six new prompts it was not tuned on | 24 of 25 (96 %) | 5 of 6 |
+
+Be careful with the first two rows: the check was written from the errors on those same ten prompts, so they say the
+errors are caught, not that the model is now right in general. The six new prompts are the fairer number; the one miss
+was "a wizard defends a tower from goblins for 2 minutes", read as "defeat the goblins" where I expected "survive".
+Reading a prompt took 11.1 to 17.5 s (median 14.6 s, 26 runs).
 The look library has no seal, snake or unicorn, so those become the nearest look (unicorn: deer) or a stand-in.

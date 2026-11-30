@@ -94,8 +94,12 @@ await check('stress', 'samples/stress/index.html?q=low&n=20000', async (page) =>
   if (s.lod.visibleCells >= s.lod.cells) throw new Error('no cell was culled');
   if (s.lod.groups !== 24) throw new Error('boulder LOD groups: ' + s.lod.groups);
   await page.evaluate(() => window.__zron.occlusion(true));
-  await page.waitForTimeout(1500);
-  const occ = await page.evaluate(() => ({ tests: window.__zron.app.lod.occlusion.tests, tris: window.__zron.app.lod.occlusion.occluderTriangles }));
+  // software GL on a busy runner can take several seconds to draw the first occlusion frame
+  let occ = { tests: 0, tris: 0 };
+  for (let i = 0; i < 20 && !(occ.tests && occ.tris); i++) {
+    await page.waitForTimeout(500);
+    occ = await page.evaluate(() => ({ tests: window.__zron.app.lod.occlusion.tests, tris: window.__zron.app.lod.occlusion.occluderTriangles }));
+  }
   if (!occ.tests || !occ.tris) throw new Error('occlusion did not run: ' + JSON.stringify(occ));
   await notBlank(page);
   return `${s.lod.instances} instances, cells ${s.lod.visibleCells}/${s.lod.cells}, ${s.calls} draws, occlusion ${occ.tests} tests (software GL, so no fps claim)`;
@@ -147,8 +151,9 @@ await check('editor-tools', 'editor/index.html', async (page) => {
     ed.select(cube);
     T.matEd.applyToSelection();
     T.matEd.toggle(false);
-    await new Promise((r) => setTimeout(r, 400));
-    const mat = app.sync.object(cube).children.find((c) => c.isMesh)?.material;
+    // a slow runner may need a few frames before the synced mesh has the graph material
+    let mat = null;
+    for (let i = 0; i < 25 && !mat?.userData?.zGraph; i++) { await new Promise((r) => setTimeout(r, 200)); mat = app.sync.object(cube).children.find((c) => c.isMesh)?.material; }
     if (!mat?.userData?.zGraph) throw new Error('graph material not on the cube');
     // LOD panel: generate LODs on a sphere (a box has 12 triangles: nothing to simplify)
     const ball = ed.addEntity('sphere');

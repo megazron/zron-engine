@@ -26,7 +26,7 @@ export const ROWS = [
   // block: it was up on the high platform behind a stone post that left a one-tile slot under that platform, a
   // trap the hero could climb into and not get out of. The bricks over the crates are a row higher for the same
   // reason: two stacked crates under them left the hero one tile of room, and it was stuck on the crates
-  '  @     b                f   s        k     #############  k k  b  ###########   s      f    ^^^    b   f  k   ###########SS  f',
+  '  @     b                f   s        k     #############  k k  b  ###########  ^^^     f     s     b   f  k   ###########SS  f',
   '<==============>   <================>  <====#############=========###########=============================================SS====>',
   '################   ##################  ##################################################################################SS#####',
   '################   ##################  ########################################################################################',

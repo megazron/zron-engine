@@ -25,7 +25,7 @@ export const ROWS = [
   // (a slime walking at you under a two-tile ceiling cannot be jumped or stomped). The flag stands on the last
   // block: it was up on the high platform behind a stone post that left a one-tile slot under that platform, a
   // trap the hero could climb into and not get out of
-  '  @     b                f   s        k     #############  k k  b  ###########   s      f    ^^^    b   f  k   ###########SS  f',
+  '  @     b                f   s        k     #############  k k  b  ###########   s      f     ^^^   b   f  k   ###########SS  f',
   '<==============>   <================>  <====#############=========###########=============================================SS====>',
   '################   ##################  ##################################################################################SS#####',
   '################   ##################  ########################################################################################',

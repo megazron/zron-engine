@@ -178,7 +178,7 @@ export function generateOffline(prompt: string): OfflineResult {
   if (holdsForATime(text)) score.survival += 6;
   // "drones that shoot lasers" describes the enemy, not what you do: it does not make the game a shooter
   const actText = text.replace(/\b(that|who|which|they|it)\s+(shoot|shoots|fire|fires|throw|throws|spit|spits|zap|zaps)\b/g, ' ');
-  if (/\b(arena|fight|fighting|battle|defeat|destroy|kill|zap|shoot|shooter|blast|beat up|smash|stomp|brawl|combat|boss)\b/.test(actText)) score.arena += 3;
+  if (/\b(arena|fights?|fighting|battles?|defeats?|destroys?|kills?|zaps?|shoots?|shooter|blasts?|beat up|beats up|smash|smashes|stomps?|brawl|combat|boss)\b/.test(actText)) score.arena += 3;
   // "collect 12 stars": a counted thing to collect is the main goal
   bump('collect', /\b(collect|gather|find|grab|pick up|harvest|catch|loot)s? (all )?(the )?\d+\b/, 2);
   bump('escape', /\b(escape|maze|labyrinth|prison|locked|break out|get out|dungeon|crypt|exit)\b/, 3);
@@ -245,11 +245,15 @@ export function generateOffline(prompt: string): OfflineResult {
     }
     return null;
   };
+  // a number belongs to the next noun only: "a tower from goblins" is one tower and some goblins (the "a" used to
+  // reach past "tower from" and make it one goblin)
   const qty = (i: number): number | null => {
     for (let j = i - 1; j >= Math.max(0, i - 3); j--) {
       const w = words[j];
       if (/^\d+$/.test(w)) return Math.min(40, Number(w));
       if (w in NUMBERS) return NUMBERS[w];
+      if (w === ',' || /^(from|with|and|or|by|to|of|in|on|at|for|against|while|avoid|avoiding|near|past|through|into|than|but|then)$/.test(w)) return null;
+      if (lookup(CREATURES, w) || lookup(PICKUPS, w) || lookup(PROPS, w) || lookup(GOALS, w) || lookup(VEHICLES, w) || lookup(HAZARDS, w)) return null;
     }
     return null;
   };

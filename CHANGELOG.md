@@ -1,6 +1,17 @@
 # Changelog
 
-## Unreleased (v0.2 in progress)
+## 0.2.0 (2026-11-30)
+
+### Fixed (found by watching GPU recordings, 2026-11-30)
+- Text to Game: the optional on-device model's reading is checked against the prompt's own words (measured 34 of 43 checks before, 24 of 25 on six new prompts after; see docs/performance.md). Offline reader: "where two dragons", "a cave with spikes and bats", "zombies keep coming", "dragons guard the chest", "no other enemies" read correctly.
+- Game rules: "Caught!" when out of lives (not "Night fell"); 2.5 s of grace when play starts; the title card names the real pickup count; survive games' hunters see 45 m.
+- Editor: Add > Terrain sinks the new hills to the existing ground; the toolbar fits a 1280 px window; the material editor is opaque and below the toolbar; the F3 panel and the PLAYING label no longer cover the toolbar or the hierarchy; `?new` opens the Starter scene.
+- LODs: a level is never bigger than the one before. Materials: the Hologram starter no longer blooms into a white blob. Weather: mist is the fog alone (the puff sprites read as grey blobs).
+- Examples: Courtyard Lights with `?autostart` really starts; Pixel Run's bot jumps crates; the explosion preset no longer flashes the frame white.
+
+### Known problems
+- Particles sample: the spark fountain and rain stations look empty on a real GPU (cause not found yet).
+- The built-in test bot dies in Pixel Run's ground spikes and loses to chasing wolves; it is a test helper, not an opponent.
 
 ### Added
 - **Navigation and AI.** Navmesh baking from the scene's static colliders (Recast through recast-navigation-js, MIT, WASM loaded on first use), tiled with a tile cache; A* path queries (`app.nav.path`, `closest`, `randomPoint`); `NavAgent` crowd agents with steering, separation and avoidance; `NavObstacle` carving that follows moving entities; `NavLink` jumps and drops with an arc; `NavBrain` behaviours patrol, wander, chase, flee and guard (sight range, field of view, line of sight, memory); debug drawing; a Navigation window (bake, settings, path tester, quick-add); `steer()` for script movers. Text to Game enemies now route along the mesh. Sample: AI and navigation.

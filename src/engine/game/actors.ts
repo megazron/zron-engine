@@ -743,11 +743,11 @@ export function registerActors() {
       const R = 22;
       const pos = new Float32Array(n * 3);
       const rnd = rng(17);
-      for (let i = 0; i < n; i++) { pos[i * 3] = (rnd() - 0.5) * R * 2; pos[i * 3 + 1] = rnd() * 14; pos[i * 3 + 2] = (rnd() - 0.5) * R * 2; }
+      for (let i = 0; i < n; i++) { pos[i * 3] = (rnd() - 0.5) * R * 2; pos[i * 3 + 1] = rnd() * (kind === 'mist' ? 2.5 : 14); pos[i * 3 + 2] = (rnd() - 0.5) * R * 2; }
       const geo = new THREE.BufferGeometry();
       geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
       const color = { rain: '#9fb4d8', snow: '#ffffff', dust: '#d8c08e', embers: '#ff8a3d', mist: '#dfe6ee' }[kind] ?? '#fff';
-      const mat = new THREE.PointsMaterial({ map: softDot(), alphaTest: 0.001, color, size: kind === 'rain' ? 0.06 : kind === 'mist' ? 4 : kind === 'snow' ? 0.12 : 0.08, transparent: true, opacity: kind === 'mist' ? 0.05 : kind === 'rain' ? 0.55 : 0.8, depthWrite: false, blending: kind === 'embers' ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true, fog: true });
+      const mat = new THREE.PointsMaterial({ map: softDot(), alphaTest: 0.001, color, size: kind === 'rain' ? 0.06 : kind === 'mist' ? 6 : kind === 'snow' ? 0.12 : 0.08, transparent: true, opacity: kind === 'mist' ? 0.03 : kind === 'rain' ? 0.55 : 0.8, depthWrite: false, blending: kind === 'embers' ? THREE.AdditiveBlending : THREE.NormalBlending, sizeAttenuation: true, fog: true });
       if (kind === 'rain') { mat.size = 0.05; }
       const pts = new THREE.Points(geo, mat);
       pts.frustumCulled = false;
@@ -766,8 +766,10 @@ export function registerActors() {
         let x = a.getX(i), y = a.getY(i), z = a.getZ(i);
         y -= fall * dt;
         x += Math.sin(t * 0.7 + i) * drift * dt + (W.kind === 'dust' ? drift * dt : 0);
-        if (y < 0) y += 14;
-        if (y > 14) y -= 14;
+        // mist hugs the ground (puffs floating at head height read as blurry discs in the recordings)
+        const top = W.kind === 'mist' ? 2.5 : 14;
+        if (y < 0) y += top;
+        if (y > top) y -= top;
         // wrap round the camera
         const cx = cam.position.x, cz = cam.position.z;
         if (x - cx > W.R) x -= W.R * 2; else if (x - cx < -W.R) x += W.R * 2;

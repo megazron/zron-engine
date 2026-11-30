@@ -102,6 +102,12 @@ await check('stress', 'samples/stress/index.html?q=low&n=20000', async (page) =>
 });
 
 await check('editor-tools', 'editor/index.html', async (page) => {
+  // at 1280 x 720 (a common laptop window) every toolbar button, Build last, must be on screen
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await page.waitForTimeout(300);
+  const right = await page.evaluate(() => document.querySelector('button[title^="Build a static"]').getBoundingClientRect().right);
+  if (right > 1280) throw new Error(`toolbar runs off the screen at 1280 px: Build ends at ${right.toFixed(0)} px`);
+  await page.setViewportSize({ width: 960, height: 540 });
   // use the editor's own Add menu path instead of reaching into modules
   await page.click('.top .btn:has-text("Add")');
   await page.click('.menu .mi:has-text("Terrain")');

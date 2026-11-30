@@ -240,3 +240,12 @@ input[type=checkbox] { accent-color: var(--volt); width: 15px; height: 15px; }
 
 /* the F3 profiler sits in the viewport, clear of the toolbar, hierarchy and inspector */
 #app .zron-perf, .view .zron-perf { left: auto !important; right: 316px !important; top: 62px !important; }
+
+/* at 1280 px the toolbar ran off the right edge and hid Build: drop the "Editor" tag, a narrower project name, tighten buttons */
+@media (max-width: 1500px) {
+  .top { gap: 4px; }
+  .top .brand small { display: none; }
+  .top .proj input { width: 110px; }
+  .top .btn { padding: 0 7px; }
+  .top .sep { margin: 0 3px; }
+}

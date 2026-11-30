@@ -30,8 +30,8 @@
     <canvas id="demo"></canvas>
     <div class="shade"></div>
     <div class="wrap"><div class="copy">
-      <span class="tag">v0.1 · open source · MIT</span>
-      <h1>Make 3D games that <em>live in the browser.</em></h1>
+      <span class="tag">v0.2 · open source · MIT</span>
+      <h1>Make 3D and 2D games that <em>live in the browser.</em></h1>
       <p class="lead">Zron Engine is a TypeScript game engine and visual editor built for the web first. Physically based rendering, physics, skinned animation, spatial audio and an editor that runs in a tab. A build is just a folder of static files.</p>
       <div class="cta">
         <a class="btn primary" href="editor/index.html">Open the editor</a>
@@ -43,8 +43,18 @@
     <div class="demo-hint" id="demo-stats"></div>
   </header>
 
+  <section id="watch"><div class="wrap">
+    <div class="eyebrow">Watch it</div>
+    <h2>See it before you open it.</h2>
+    <p class="sub">Both videos are real recordings of the engine in Chrome on a laptop GPU. Where a bot plays a game for the camera, the video says so.</p>
+    <div class="videos">
+      <figure><video controls preload="metadata" playsinline poster="media/trailer-poster.jpg" src="media/zron-trailer.mp4"></video><figcaption>Trailer</figcaption></figure>
+      <figure><video controls preload="metadata" playsinline poster="media/tutorial-poster.jpg" src="TUTORIAL_URL"><track kind="captions" src="media/zron-tutorial.vtt" srclang="en" label="English" default /></video><figcaption>Tutorial: one game from nothing, then a tour (<a href="TUTORIAL_URL">download</a>)</figcaption></figure>
+    </div>
+  </div></section>
+
   <section id="features"><div class="wrap">
-    <div class="eyebrow">What is in v0.1</div>
+    <div class="eyebrow">What is in v0.2</div>
     <h2>A focused engine, not a wrapper.</h2>
     <p class="sub">Rendering is three.js and physics is Rapier, both excellent and both credited below. On top of them I built the parts that make it an engine: the entity system, the editor, the asset pipeline, and the tooling games need to ship.</p>
     <div class="grid" id="feature-grid"></div>
@@ -77,8 +87,8 @@
 
   <section id="samples"><div class="wrap">
     <div class="eyebrow">Samples</div>
-    <h2>Two small games made with it.</h2>
-    <p class="sub">Both are in the repo as plain TypeScript, use only built-in shapes and procedural textures (no downloaded art), and run here on GitHub Pages. Keyboard and mouse, gamepad or touch.</p>
+    <h2>Six example games and two samples.</h2>
+    <p class="sub">The six example games are each one readable file with a title menu, pause, an end screen and local high scores: <a href="examples/explore/index.html">Courtyard Lights</a> (3D exploration), <a href="examples/platformer/index.html">Pixel Run</a> (2D platformer), <a href="examples/arena/index.html">Bug Swarm</a> (2D top-down arena), <a href="examples/topple/index.html">Topple</a> (2D physics puzzle), <a href="examples/racer/index.html">Neon Laps</a> (3D kart racing) and <a href="examples/generated/index.html">Fox and the Berries</a> (made with Text to Game). <a href="docs/examples.html">How each one is made</a>. The two samples below came first. All of them are in the repo as plain TypeScript, use only built-in shapes and procedural textures (no downloaded art), and run here on GitHub Pages. Keyboard and mouse, gamepad or touch.</p>
     <div class="samples">
       <div class="sample"><div class="shot" style="background-image:url(brand/shot-courtyard.jpg)"></div><div class="body">
         <h3>The Courtyard</h3><p>Third-person exploration in a sunlit stone courtyard. Push crates and barrels, listen to the fountain, find six energy cells to open the gate. Your best time is saved.</p>
@@ -126,8 +136,8 @@ app.world.add(box, Z.Collider, {});
       <p>Zron is a young, solo-built engine. It is not a replacement for the big commercial engines and does not try to match their feature lists. What it aims to be is the best place to make a 3D game that runs in a browser: fast to load, nothing to install, built from web technology all the way down.</p>
       <ul>
         <li>The WebGL2 renderer is the default and has the full post-processing chain. The WebGPU path draws scenes but does not have post effects yet.</li>
-        <li>The editor edits scenes, components and scripts; there is no visual material graph, terrain tool or animation timeline yet.</li>
-        <li>Physics is Rapier. Animation covers glTF skinned clips, 1D blend trees, two-bone IK and a name-based retarget helper, not full-body IK or motion matching.</li>
+        <li>The editor has a material graph, terrain tools, an animator, particle and navigation panels; there is no cutscene timeline and no prefab editing mode yet.</li>
+        <li>Physics is Rapier. Animation covers glTF skinned clips, layered state machines with blend trees, two-bone IK and a name-based retarget helper, not full-body IK or motion matching.</li>
         <li>Text to Game builds games from a fixed template library (eight genres, five control schemes, built-in looks and behaviours). It does not invent new kinds of games or make art, and the offline generator matches words rather than understanding them.</li>
         <li>The API will change before 1.0. The full, honest <a href="docs/parity.html">feature map</a> lists every area a big engine covers and where Zron stands on each.</li>
       </ul>
@@ -139,14 +149,14 @@ app.world.add(box, Z.Collider, {});
     <h2>Where it goes next.</h2>
     <p class="sub">Plans, not promises. Order follows what the samples and early users run into.</p>
     <div class="road">
-      <div class="card now"><h3>v0.1 <span class="pill">now</span></h3><ul>
+      <div class="card"><h3>v0.1</h3><ul>
         <li class="done">ECS, scenes, prefabs</li><li class="done">PBR, IBL, shadows, post</li><li class="done">Rapier physics, character controller</li><li class="done">Skinned animation, blend trees, IK</li><li class="done">Audio mixer, input maps, saves</li><li class="done">Shader prewarm, perf tools</li><li class="done">Browser editor, CLI, two samples</li><li class="done">Text to Game (offline, with questions)</li></ul></div>
-      <div class="card"><h3>v0.2 <span class="pill">next</span></h3><ul>
-        <li>Publish to npm</li><li>WebGPU post chain (node-based)</li><li>Editor: prefab overrides, multi-select</li><li>Animation state machine asset</li><li>Texture compression in the build (KTX2)</li></ul></div>
-      <div class="card"><h3>v0.3</h3><ul>
-        <li>Terrain and foliage</li><li>Navmesh and AI steering</li><li>Particle system with editor preview</li><li>UI toolkit for menus and HUDs</li></ul></div>
+      <div class="card now"><h3>v0.2 <span class="pill">now</span></h3><ul>
+        <li class="done">2D: sprites, tilemaps, 2D physics</li><li class="done">Navmesh, steering, AI behaviours</li><li class="done">Particles with editor panel</li><li class="done">Animation state machines and animator</li><li class="done">Terrain and foliage</li><li class="done">Material graph editor</li><li class="done">LODs, instancing, culling</li><li class="done">Six example games, on-device model option</li></ul></div>
+      <div class="card"><h3>v0.3 <span class="pill">next</span></h3><ul>
+        <li>Publish to npm</li><li>WebGPU post chain (node-based)</li><li>Prefab editing mode, box select</li><li>Texture compression in the build (KTX2)</li><li>UI toolkit for menus and HUDs</li></ul></div>
       <div class="card"><h3>Later</h3><ul>
-        <li>Visual material editor</li><li>Multiplayer transport (WebRTC / WebTransport)</li><li>Timeline for cutscenes</li><li>Desktop wrapper for offline builds</li></ul></div>
+        <li>Multiplayer transport (WebRTC / WebTransport)</li><li>Timeline for cutscenes</li><li>Desktop wrapper for offline builds</li></ul></div>
     </div>
   </div></section>
 
@@ -160,7 +170,9 @@ app.world.add(box, Z.Collider, {});
       <tr><td><a href="https://rapier.rs">Rapier</a></td><td>Physics (WASM build)</td><td>Apache-2.0</td></tr>
       <tr><td><a href="https://google.github.io/draco/">Draco</a></td><td>Mesh decompression</td><td>Apache-2.0</td></tr>
       <tr><td><a href="https://github.com/BinomialLLC/basis_universal">Basis Universal</a></td><td>KTX2 texture transcoding</td><td>Apache-2.0</td></tr>
-      <tr><td><a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a></td><td>Meshopt decoding</td><td>MIT</td></tr>
+      <tr><td><a href="https://github.com/zeux/meshoptimizer">meshoptimizer</a></td><td>Meshopt decoding, LOD simplification</td><td>MIT</td></tr>
+      <tr><td><a href="https://github.com/isaac-mason/recast-navigation-js">recast-navigation-js</a> (<a href="https://github.com/recastnavigation/recastnavigation">Recast and Detour</a>)</td><td>Navmesh baking and path queries (WASM)</td><td>MIT (Recast: zlib)</td></tr>
+      <tr><td><a href="https://github.com/mlc-ai/web-llm">WebLLM</a></td><td>The optional on-device model for Text to Game</td><td>Apache-2.0</td></tr>
       <tr><td><a href="https://vite.dev">Vite</a></td><td>Dev server and builds in the CLI</td><td>MIT</td></tr>
     </table>
   </div></section>

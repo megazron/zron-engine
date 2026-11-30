@@ -115,7 +115,7 @@ export const MATERIAL_PRESETS: Record<string, MaterialGraph> = {
     ['k', 'add', 860, 120],
     ['col', 'param', 700, 260, { name: 'colour', kind: 'color', value: '#3dfa9a' }],
     ['c2', 'multiply', 1040, 180],
-    ['bright', 'multiply', 1200, 180, {}, { b: 2.2 }],
+    ['bright', 'multiply', 1200, 180, {}, { b: 0.85 }],
     ['fl', 'noise', 540, 360, {}, { scale: 1 }],
     ['flick', 'remap', 700, 360, {}, { inMin: -1, inMax: 1, outMin: 0.75, outMax: 1 }],
     ['a', 'multiply', 1040, 320],

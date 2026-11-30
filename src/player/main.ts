@@ -62,6 +62,12 @@ function testHooks(app: Z.App) {
       app.loadScene(p.scene);
       return p.scene.entities.length;
     },
+    /** The spec a prompt gives, with offline refinements applied in order (what the editor panel would make). */
+    specOf(prompt: string, refines: string[] = []) {
+      let spec = Z.generateOffline(prompt).spec;
+      for (const r of refines) spec = Z.applyOps(spec, Z.refineOffline(spec, r).ops).spec;
+      return spec;
+    },
     /** Advances the simulation by `seconds` in fixed steps without rendering (fast even on software GL). */
     simulate(seconds: number, dt = 1 / 30) {
       const w = app.world;

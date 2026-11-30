@@ -1,6 +1,7 @@
 # Pixel Run: how it's made
 
-A 2D platformer in one file, [main.ts](main.ts), about 250 lines.
+A 2D platformer in two files: [main.ts](main.ts) (the game, about 230 lines) and [level.ts](level.ts) (the level
+text and the test bot).
 
 **Level.** The level is text: each character is a tile (`#` ground, `=` grass top, `^` spikes...) or a thing
 (`o` coin, `s` slime, `k` crate, `C` checkpoint, `F` flag, `@` start). `Z.tilesFromText` turns the rows into tile
@@ -15,7 +16,7 @@ and fall clips and flips the sprite.
 
 **Things.** Coins, slimes and checkpoints are plain entities with sprites; the game loop (`app.onFrame`) checks
 distances. A slime is squashed when you land on it while falling, otherwise it costs a life. Slimes walk until
-there is a wall or an edge. Crates are 2D rigid bodies (`RigidBody.plane2d`), so you can push them and stand on them.
+there is a wall or an edge, three tiles at most either side of where they start. Crates are 2D rigid bodies (`RigidBody.plane2d`), so you can push them and stand on them.
 Spikes are found by looking up the tile under your feet.
 
 **Camera.** `Camera2D` follows the hero with smoothing, a dead zone, a little look-ahead, and stays inside the level.
@@ -23,5 +24,8 @@ Spikes are found by looking up the tile under your feet.
 **Around it.** `GameShell` gives the menu, pause (`Esc`), the end screen and the high-score table. Touch controls
 come from `addTouchControls`. All sounds are synthesised (`app.audio.synth`).
 
-**Bot.** With `?bot=1` a 20-line bot runs right and jumps at gaps, walls, spikes and slimes. It is how the clips and
-tests play the level; it is not clever.
+**Bot.** With `?bot=1` a test bot plays. Every physics step it simulates the hero's own moves (the `Platformer2D`
+numbers) a second or two ahead: run on, a full jump now or a little later, a short hop, then one more move after
+landing. It takes the plan that gets furthest without touching spikes, a hole or a slime, and in the air it steers
+for the landing. `tests/unit/pixelrun.test.ts` runs it through the level in those rules and fails if it cannot
+reach the flag without losing a life, so a level edit that makes a jump unfair is caught before anyone plays it.

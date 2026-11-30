@@ -739,7 +739,9 @@ export function registerActors() {
     start(ctx) {
       const r = ctx.get<Renderer>('renderer');
       const kind = ctx.props.kind as string;
-      const n = Math.round((kind === 'rain' ? 2400 : kind === 'mist' ? 160 : 1400) * ctx.props.amount);
+      // mist is the fog alone: soft sprites, at any size or height, read as grey blobs in every recording
+      if (kind === 'mist') return;
+      const n = Math.round((kind === 'rain' ? 2400 : 1400) * ctx.props.amount);
       const R = 22;
       const pos = new Float32Array(n * 3);
       const rnd = rng(17);

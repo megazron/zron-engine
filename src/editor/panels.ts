@@ -67,12 +67,25 @@ export const ADD_ITEMS = (ed: Editor) => [
 ];
 
 function addTerrain(ed: Editor) {
+  let e = 0 as Entity;
   ed.change(() => {
-    const e = ed.world.create('Terrain');
+    e = ed.world.create('Terrain');
     ed.world.add(e, Transform, { position: [0, 0, 0] });
     ed.world.add(e, Z.Terrain);
     ed.select(e);
   });
+  // New terrain starts as hills up to 30 m tall. Once it is built, sink it so its surface at the scene origin is at
+  // y = 0: a level that is already there (and its player) then stands on the ground instead of under it.
+  const t0 = performance.now();
+  const sink = () => {
+    const h = ed.app.terrain.data(e) ? ed.app.terrain.heightAt(0, 0) : null;
+    if (h === null) { if (performance.now() - t0 < 5000) requestAnimationFrame(sink); return; }
+    const t = ed.world.get(e, Transform);
+    if (!t || Math.abs(h) < 0.01) return;
+    t.position[1] -= h;
+    ed.world.changed(e, Transform);
+  };
+  requestAnimationFrame(sink);
 }
 
 // ---------------- hierarchy ----------------

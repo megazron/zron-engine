@@ -112,6 +112,9 @@ await check('editor-tools', 'editor/index.html', async (page) => {
     const data = app.terrain.data(e);
     if (!data) throw new Error('terrain not built after Add > Terrain');
     if (!document.querySelector('#zron-terrain-tool.on')) throw new Error('terrain tool panel not shown');
+    // a new terrain is sunk so its surface at the origin is at y = 0 (the level already there stands on it)
+    const wy = app.terrain.heightAt(0, 0);
+    if (wy === null || Math.abs(wy) > 0.05) throw new Error('new terrain surface at the origin is at ' + wy + ' m, not 0');
     const h0 = data.heightAt(0, 0);
     T.terrainTool.tool = 'raise';
     ed.beginChange();

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1 (unreleased)
+
+### Fixed
+- Particles: velocity-aligned particles (the spark fountain, rain, the explosion's sparks) were drawn mirrored, so every quad faced away from the camera and was culled. They show now; the parity smoke counts the spark fountain's pixels.
+- Pixel Run: the spike strip sat under a platform two tiles up, so no jump over it could clear it; the flag sat behind a stone post that left a one-tile slot the hero could climb into and not leave; two stacked crates under the bricks did the same. The level is fixed, slimes pace a short beat, and the test bot plans its jumps by simulating the hero's own moves. A unit test plays it to the flag in those rules, and the examples smoke now needs a win in the real engine.
+- Text to Game, wolves and other hunters: they tire after 7 s of running you down and the pack backs off for a few seconds after a catch (they used to wait at the respawn). The bot no longer lets a far pickup drown out a near wolf, runs when chased and leaves a pickup a wolf stands over for later. Measured over 8 layouts each: the fox games went from 8 of 24 bot wins to 24 of 24; standing still in a survive game still loses.
+- Text to Game reader: holding out for a set time ("defends a tower for 2 minutes", "protect the village until dawn", "hold off the horde for 90 seconds") is a survive goal, in the offline reader and in the check on the on-device model's reading. A number belongs to the next noun only ("a tower from goblins" made one goblin); "fights", "zaps", "defeats" count as fighting words.
+
 ## 0.2.0 (2026-11-30)
 
 ### Fixed (found by watching GPU recordings, 2026-11-30)

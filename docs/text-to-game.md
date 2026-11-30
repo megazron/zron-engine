@@ -22,6 +22,7 @@ Free, instant, no account, no key, works without a network: everything runs in y
 - **Friend or foe** from the words around a creature: "a friendly dragon" is someone to talk to, "hungry wolves roam" are enemies that wander, "a fox chases chickens" makes the fox you and the chickens the catch.
 - **Quantities in words**: "twenty-five coins", "half a dozen keys", "3 to 5 goblins", "between 2 and 6 bats".
 - **Relations**: "skeletons guard the gems" places the skeletons around the gems (spec field `near`) and makes them guards.
+- **Holding out**: "defend the tower for 2 minutes", "protect the village until dawn", "hold off the horde for 90 seconds" make a survive game with that timer, not a game about defeating everything.
 
 It is still a reader of patterns, not of meaning: unusual phrasing gets the template. The panel lists what it recognised, so you can see why you got what you got.
 
@@ -59,6 +60,7 @@ You can also edit the spec JSON in the panel directly and press **Apply spec**.
 | player.controller | third-person, first-person, top-down, side-scroller, vehicle |
 | entity kinds | pickup, powerup, enemy, npc, prop, hazard, goal, checkpoint |
 | enemy behaviours | idle, wander, patrol, chase, flee, shoot, guard |
+| hunters | a chaser tires after 7 s on your heels (a trot for 3 s), and the pack backs off for 4 s after a catch, so a player who keeps moving can break away |
 | rules.goal | collect, reach, survive, defeat, score, race; plus timer, lives, checkpoints, "then reach the goal" |
 | HUD | score, timer, lives, counter, objective, compass |
 | music moods | calm, tense, upbeat, eerie, heroic, none (generated live, no files) |

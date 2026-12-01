@@ -74,3 +74,25 @@ errors are caught, not that the model is now right in general. The six new promp
 was "a wizard defends a tower from goblins for 2 minutes", read as "defeat the goblins" where I expected "survive".
 Reading a prompt took 11.1 to 17.5 s (median 14.6 s, 26 runs).
 The look library has no seal, snake or unicorn, so those become the nearest look (unicorn: deer) or a stand-in.
+
+### Held-out prompts, network off (2026-12-01)
+
+Twenty more prompts (`tests/data/model-bench-holdout.json`, set `after7`) were written and committed before I tried
+any fix on them, and nothing was tuned on them afterwards. All 26 prompts in that file (these 20 plus the six above,
+which did shape the "defend for a set time" fix and so no longer count as held out) were read by the model in one GPU
+session in Chrome with the network switched off in DevTools after the page and the model had loaded; a fetch to the
+internet from the page failed before and after the run.
+
+| Reader | Prompts | Checks right | Prompts fully right |
+|---|---|---|---|
+| On-device model with the check | the 20 held-out prompts | 74 of 77 (96 %) | 17 of 20 |
+| Offline reader alone (the default) | the 20 held-out prompts | 72 of 77 (94 %) | 15 of 20 |
+| On-device model with the check | the six prompts above (no longer held out) | 25 of 25 | 6 of 6 |
+
+The model's misses: "hold off the zombie horde until help arrives" made the player a zombie and put no zombies in the
+level; "find the golden key in a dark cave and reach the exit door" built a den, not a door; "an explorer collects 5
+relics in a desert temple" was set in a dungeon. The offline reader's misses are different ones ("a knight protects the
+village gate" plays a robot, "a spaceship races" is a kart, "an astronaut survives ... for 3 minutes" is a collect
+game). They are left as they are so the set stays held out. Reading one prompt took 12.1 to 17.7 s (median 15.0 s,
+26 runs, 15 to 19.7 tokens per second).
+

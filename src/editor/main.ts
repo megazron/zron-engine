@@ -5,7 +5,7 @@ import { Hierarchy, Inspector, Console, ScriptPanel, ADD_ITEMS, h, menu, toast }
 import { icon } from './icons';
 import { starterScene } from './starter';
 import { addAssetFile, buildBundle, download, exportProject, importProject, lastProjectName, listProjects, openProject, resolveAsset, saveProject } from './project';
-import { allPrefabs, instantiate, Transform, MeshRenderer } from '../engine/index';
+import { allPrefabs, instantiate, Transform, MeshRenderer, loadRecast } from '../engine/index';
 import { TextToGamePanel, setKnownProjects } from './textgame';
 import { TilePalette } from './tilepaint';
 import { mountTools } from './tools/index';
@@ -361,6 +361,10 @@ setInterval(() => {
     hud.textContent = `${ed.playing ? 'play' : 'edit'}  ${st.fps.toFixed(0)} fps  ${p.calls} draws  ${(p.triangles / 1000).toFixed(1)}k tris  ${ed.world.entities.length} entities`;
   }, 500);
   con.add('ok', `Zron Editor ready (WebGL2, ${ed.app.renderer.three.capabilities.maxSamples}x MSAA available)`);
+  // the navigation library is a lazy chunk; fetch it once the editor is up, so a game with chasing enemies still
+  // builds and plays if the connection drops after the page loaded (an offline take showed the chunk failing)
+  const warmNav = () => loadRecast().catch(() => {});
+  if ('requestIdleCallback' in window) (window as any).requestIdleCallback(warmNav, { timeout: 4000 }); else setTimeout(warmNav, 2000);
   (window as any).__zronBuild = buildBundle;
   (window as any).__zron = { ready: true, editor: ed, app: ed.app, textToGame: tg, tools };
 })();

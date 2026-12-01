@@ -35,7 +35,8 @@ const TIMES: Record<GameSpec['world']['time'], TimeP> = {
   dawn: { sun: [80, 10], sunColor: '#ffc8a0', sunI: 2.4, hemi: 0.55, exposure: 1.0, skyMul: 0.85, skyTint: '#f8b8a0' },
   day: { sun: [215, 48], sunColor: '#fff1dc', sunI: 3.4, hemi: 0.6, exposure: 1.0, skyMul: 1, skyTint: '#ffffff' },
   dusk: { sun: [250, 9], sunColor: '#ffa868', sunI: 2.6, hemi: 0.5, exposure: 1.0, skyMul: 0.8, skyTint: '#ff9a6a' },
-  night: { sun: [160, 32], sunColor: '#9fb4ff', sunI: 1.4, hemi: 0.75, exposure: 1.25, skyMul: 0.2, skyTint: '#5a6aa8' },
+  // moonlight bright enough to see the ground, the trees and the hunters (the 0.75 / 1.25 night was near black on video)
+  night: { sun: [160, 38], sunColor: '#a8bcff', sunI: 2.0, hemi: 1.15, exposure: 1.5, skyMul: 0.24, skyTint: '#5a6aa8' },
 };
 
 const PALETTES: Record<GameSpec['world']['palette'], { contrast: number; saturation: number; temperature: number; tint: number; vignette: number; lift: number; accent: string; bloom: number }> = {
@@ -450,7 +451,7 @@ export function buildGame(input: unknown): BuildResult {
   // white worlds (snow, desert, mist) already sit near the top of the tone curve: full bloom washed them out
   const bright = !night && (spec.world.biome === 'snow' || spec.world.biome === 'desert' || ['snow', 'mist', 'fog', 'dust'].includes(spec.world.weather));
   const render = {
-    toneMapping: 'agx', exposure: T.exposure * (indoor ? 1.1 : 1), environment: 'sky', envIntensity: night || indoor ? 0.55 : 0.95, background: 'environment', sky,
+    toneMapping: 'agx', exposure: T.exposure * (indoor ? 1.1 : 1), environment: 'sky', envIntensity: indoor ? 0.55 : night ? 0.8 : 0.95, background: 'environment', sky,
     shadows: true, shadowMapSize: 2048, bloom: { enabled: true, strength: bright ? PAL.bloom * 0.45 : PAL.bloom, radius: 0.5, threshold: bright ? 1.0 : 0.92 }, ao: { enabled: false, radius: 0.5, intensity: 1 },
     grade: { contrast: PAL.contrast, saturation: PAL.saturation, temperature: PAL.temperature + (spec.world.time === 'dusk' || spec.world.time === 'dawn' ? 0.15 : 0), tint: PAL.tint, vignette: PAL.vignette, lift: PAL.lift },
     fog: { enabled: true, color: fogColor, near: fogNear, far: fogFar }, pixelRatio: 1, msaa: 4,
@@ -479,8 +480,9 @@ function faceAlong(p: V3, path: V3[]): number {
 function cycleEnds(spec: GameSpec, sunI: number) {
   const from = TIMES[spec.world.time], to = TIMES[spec.world.cycle === 'to-night' ? 'night' : 'day'];
   const end = (t: TimeP, i: number) => ({ sun: i, sunColor: t.sunColor, sky: t.hemi, exposure: t.exposure, fog: shadeHex(mixHex(BIOMES[spec.world.biome].fog, t.skyTint, 0.4), Math.max(0.2, t.skyMul)) });
-  const a = end(from, sunI), b = end(to, to.sunI * (spec.world.cycle === 'to-night' ? 0.55 : 1));
-  if (spec.world.cycle === 'to-night') { b.exposure = 0.7; b.sky = 0.25; }
+  const a = end(from, sunI), b = end(to, to.sunI * (spec.world.cycle === 'to-night' ? 0.8 : 1));
+  // nightfall ends in moonlight you can still play in (0.7 exposure / 0.25 sky was near black in the fox recording)
+  if (spec.world.cycle === 'to-night') { b.exposure = 1.1; b.sky = 0.7; }
   return { from: a, to: b };
 }
 

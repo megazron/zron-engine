@@ -46,8 +46,10 @@ for (const s of SPOTS) {
   block(w, s.name + ' rim', [s.x, plinthH + 0.01, 1.5], [3, 0.02, 0.06], { color: '#000', emissive: '#3dfa9a', glow: 2.5, collider: false, shadow: false });
   const e = w.create(s.name);
   w.add(e, Transform, { position: [s.x, s.y, 0] });
-  const over: Partial<Z.EffectDef> | null = s.preset === 'rain' ? { shape: { type: 'box', size: [7, 0.1, 7] }, rate: 900, maxParticles: 1800, collision: { enabled: true, mode: 'plane', planeY: 0.12, bounce: 0, lifeLoss: 1 } } : null;
-  w.add(e, Z.ParticleEmitter, { preset: over ? 'custom' : s.preset, effect: over ? { ...Z.effectPreset('rain'), ...over } : null });
+  const over: Partial<Z.EffectDef> | null = s.preset === 'rain' ? { shape: { type: 'box', size: [7, 0.1, 7] }, rate: 900, maxParticles: 1800, collision: { enabled: true, mode: 'plane', planeY: 0.12, bounce: 0, lifeLoss: 1 } }
+    // the preset is a hit burst; a fountain sprays all the time, upward, on top of the two bursts
+    : s.preset === 'sparks' ? { rate: 220, maxParticles: 900, shape: { type: 'cone', radius: 0.08, angle: 22 }, speed: [4, 8] } : null;
+  w.add(e, Z.ParticleEmitter, { preset: over ? 'custom' : s.preset, effect: over ? { ...Z.effectPreset(s.preset), ...over } : null });
   emitters.push(e);
 }
 // the campfire also smokes (a second emitter on the same spot) and glows

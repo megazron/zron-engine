@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Zron Engine</title>
+<defs><linearGradient id="zg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3DFA9A"/><stop offset="1" stop-color="#2BB8FF"/></linearGradient><linearGradient id="gl" x1="0" y1="2" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="#07090F"/>
+<rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="url(#gl)" stroke="#3DFA9A" stroke-opacity=".35" stroke-width="1"/>
+<path d="M10 20L10 10L20 10" fill="none" stroke="#E6ECF2" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M44 54L54 54L54 44" fill="none" stroke="#E6ECF2" stroke-width="3" stroke-linecap="butt" stroke-linejoin="round"/>
+<path d="M18 20L44 20L20 44L46 44" fill="none" stroke="url(#zg)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="18" cy="20" r="4.2" fill="url(#zg)"/>
+<circle cx="46" cy="44" r="4.2" fill="url(#zg)"/>
+<circle cx="18" cy="20" r="1.8" fill="#07090F"/>
+<circle cx="46" cy="44" r="1.8" fill="#07090F"/>
+</svg>

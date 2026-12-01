@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Zron Engine</title>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="#000000"/>
+<path d="M10 13.5L12.5 11L29 11L33.5 17L54 17L54 25.5L26.5 45L54 45L54 53L10 53L10 44.5L37.5 25L10 25Z" fill="#FFFFFF"/>
+<circle cx="15" cy="17" r="1.7" fill="#000000"/>
+<circle cx="20" cy="17" r="1.7" fill="#000000"/>
+<circle cx="25" cy="17" r="1.7" fill="#000000"/>
+</svg>

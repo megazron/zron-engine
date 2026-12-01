@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Zron Engine</title>
+<defs><linearGradient id="zg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3DFA9A"/><stop offset="1" stop-color="#2BB8FF"/></linearGradient><linearGradient id="gl" x1="0" y1="2" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="#07090F"/>
+<rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="url(#gl)" stroke="#3DFA9A" stroke-opacity=".35" stroke-width="1"/>
+<path d="M11 11L53 11L53 19L19 19L19 24L11 24Z" fill="url(#zg)"/>
+<path d="M53 53L11 53L11 45L45 45L45 40L53 40Z" fill="url(#zg)"/>
+<path d="M43 21L51 21L21 43L13 43Z" fill="url(#zg)"/>
+</svg>

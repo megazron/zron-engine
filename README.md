@@ -1,6 +1,8 @@
 <p align="center"><img src="brand/logo-dark.svg" alt="Zron Engine" width="420"></p>
 
-<p align="center"><b>A browser-first 3D game engine and editor, written in TypeScript.</b><br>
+<p align="center"><b>Make web games that play in any browser.</b><br>
+No API keys. No accounts. Runs entirely on your machine.<br>
+A free, open-source 3D and 2D game engine and editor, written in TypeScript.<br>
 <a href="https://megazron.github.io/zron-engine/">Website</a> ·
 <a href="https://megazron.github.io/zron-engine/editor/">Editor</a> ·
 <a href="https://megazron.github.io/zron-engine/samples/courtyard/">The Courtyard</a> ·

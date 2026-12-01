@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+<title>Zron Engine</title>
+<defs><linearGradient id="zg" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#3DFA9A"/><stop offset="1" stop-color="#2BB8FF"/></linearGradient><linearGradient id="gl" x1="0" y1="2" x2="0" y2="40" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".16"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></linearGradient></defs>
+<rect x="2" y="2" width="60" height="60" rx="14" fill="#07090F"/>
+<rect x="2.5" y="2.5" width="59" height="59" rx="13.5" fill="url(#gl)" stroke="#3DFA9A" stroke-opacity=".35" stroke-width="1"/>
+<rect x="9.0" y="9.0" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="9.0" y="21.2" width="10.4" height="10.4" rx="2.6" fill="#172A22"/>
+<rect x="9.0" y="33.4" width="10.4" height="10.4" rx="2.6" fill="#172A22"/>
+<rect x="9.0" y="45.599999999999994" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="21.2" y="9.0" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="21.2" y="21.2" width="10.4" height="10.4" rx="2.6" fill="#172A22"/>
+<rect x="21.2" y="33.4" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="21.2" y="45.599999999999994" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="33.4" y="9.0" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="33.4" y="21.2" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="33.4" y="33.4" width="10.4" height="10.4" rx="2.6" fill="#172A22"/>
+<rect x="33.4" y="45.599999999999994" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="45.599999999999994" y="9.0" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+<rect x="45.599999999999994" y="21.2" width="10.4" height="10.4" rx="2.6" fill="#172A22"/>
+<rect x="45.599999999999994" y="33.4" width="10.4" height="10.4" rx="2.6" fill="#172A22"/>
+<rect x="45.599999999999994" y="45.599999999999994" width="10.4" height="10.4" rx="2.6" fill="url(#zg)"/>
+</svg>

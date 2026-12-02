@@ -202,6 +202,8 @@ input[type=checkbox] { accent-color: var(--volt); width: 15px; height: 15px; }
 .bar i { background: var(--volt); }
 .view .mode { top: 62px; background: rgba(61, 250, 154, .12); backdrop-filter: var(--glass); }  /* below the floating toolbar (it sat on top of the Text to Game button) */
 .view.playing { outline-color: rgba(61, 250, 154, .5); }
+.view.playing .mode { animation: zmode-fade 3.2s ease-in forwards; pointer-events: none; }  /* says PLAYING, then gets out of the way of a game's own HUD (it sat behind the compass) */
+@keyframes zmode-fade { 0%, 75% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
 .tg { top: 60px; right: 8px; bottom: 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--panel); backdrop-filter: var(--glass); -webkit-backdrop-filter: var(--glass); }
 .tg h3 svg { color: var(--volt); }
 .tg-chip:hover { border-color: var(--volt); }
